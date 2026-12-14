@@ -33,11 +33,21 @@ finally {
     if ($okBoot) { Dismount-WindowsImage -Path $bootMount -Save -CheckIntegrity | Out-Null } else { Dismount-WindowsImage -Path $bootMount -Discard }
 }
 
-Log 'wim -> esd (recovery compression)'
+Log 'wim -> esd (recovery compression via dism.exe)'
 $installEsd = Join-Path $P.IsoDir 'sources\install.esd'
 if (Test-Path $installEsd) { Remove-Item $installEsd -Force }
-Export-WindowsImage -SourceImagePath $P.BaseWim -SourceIndex 1 -DestinationImagePath $installEsd -CompressionType Recovery | Out-Null
-Log ('install.esd: ' + [math]::Round((Get-Item $installEsd).Length / 1MB) + ' MB')
+$esdOk = $false
+# dism.exe is used instead of Export-WindowsImage: PS DISM cmdlet throws KeyNotFoundException on Recovery compression
+$null = & dism.exe /English /Export-Image /SourceImageFile:$($P.BaseWim) /SourceIndex:1 /DestinationImageFile:$($installEsd) /Compress:recovery /CheckIntegrity 2>&1 | Out-String
+if ($LASTEXITCODE -eq 0 -and (Test-Path $installEsd)) {
+    $esdOk = $true
+    Log ('install.esd: ' + [math]::Round((Get-Item $installEsd).Length / 1MB) + ' MB')
+} else {
+    Warn ('esd export failed (exit ' + $LASTEXITCODE + ') -> falling back to plain install.wim copy')
+    if (Test-Path $installEsd) { Remove-Item $installEsd -Force -ErrorAction SilentlyContinue }
+    Copy-Item -Path $P.BaseWim -Destination (Join-Path $P.IsoDir 'sources\install.wim') -Force
+    Log 'install.wim copied instead of esd'
+}
 
 Log 'building ISO with oscdimg'
 $adk = @(
