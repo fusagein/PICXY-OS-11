@@ -1,4 +1,10 @@
+# name=StartValue  (4 = Disabled)
 XblAuthManager=4
 XblGameSave=4
 XboxNetApiSvc=4
 XboxGipSvc=4
+BDESVC=4
+WbioSrvc=4
+NgcSvc=4
+NgcCtnrSvc=4
+WalletService=4

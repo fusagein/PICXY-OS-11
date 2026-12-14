@@ -15,8 +15,9 @@
 | 20 | Export تک‌ادیشن + کپی payload به `work/iso` + `$OEM$` و autounattend |
 | 30 | Add-WindowsPackage → KB5030219 → 22621.2283 |
 | 40 | حذف provisioned Appx / capabilities / DISM packages / SystemApps |
+| 45 | حذف WinRE + باقی‌مانده‌ها + فونت‌های حذفی + `StartComponentCleanup /ResetBase` |
 | 50 | رجیستری آفلاین: Kill-Switchها، Defender، Update lock، Services، Tasks، Gaming |
-| 60 | تزریق firstrun + `install.esd` (Recovery) + oscdimg ISO |
+| 60 | تزریق firstrun + `preset/registry/*.reg` · خروجی **LZX max** و در صورت نیاز **LZMS solid** با wimlib · oscdimg ISO |
 | 70 | پاکسازی نهایی + BUILD_INFO + تقسیم 7z → Release |
 
 ## ملاحظات
@@ -24,4 +25,17 @@
 - بعد از حذف Defender هیچ گزینه‌ای برای بازگشت نیست (پکیج‌ها و فایل‌ها واقعاً پاک شده‌اند).
 - Windows Update به‌صورت چندلایه قفل است: سرویس‌ها (wuauserv/bits/UsoSvc/WaaSMedic/DoSvc/InstallService = Disabled) + پالیسی‌ها + حذف تسک‌های UpdateOrchestrator/WaaSMedic.
 - `keep_store` / `keep_xbox` در `config/PICXY-Build.json` قابل تغییر است.
-- دیسک/لوکال اکانت: `PICXY` / `PICXY`.
+- اکانت: `ADMIN` / بدون رمز · نام کامپیوتر `PICXY-OS` · لیبل درایو `OS` · منطقه زمانی `Iran Standard Time`.
+
+## معنای «حذف ریشه‌ای»
+هر آیتم در ستون «حذف» با `Remove-WindowsPackage` / `Remove-WindowsCapability` + حذف payload انجام می‌شود؛
+هیچ‌کدام فقط «غیرفعال» نمی‌شوند. در JSON خروجی هم `removal.mode = "root"` و `removal.reversible = false` است.
+
+## هدف حجم (بتا)
+`PICXY_TARGET_ISO_GB=3` در ورک‌فلو ست می‌شود؛ فاز ۶۰ اندازه هر خروجی را لاگ می‌کند و اگر ISO بالای ۳ گیگ بماند
+`::warning` می‌دهد تا در خلاصه ران دیده شود.
+
+## ریسک‌های بتا
+- حذف WinRE یعنی Recovery Environment در دسترس نیست؛ بازگشت فقط با فلش نصب.
+- حذف BitLocker/Hello یعنی رمزنگاری دیسک نداریم.
+- پچ `aero.msstyles` در این نسخه نیست؛ نتیجه: چند گلیف آبی داخل تم باقی می‌ماند.

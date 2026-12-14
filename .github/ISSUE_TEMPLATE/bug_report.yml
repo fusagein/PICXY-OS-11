@@ -1,0 +1,21 @@
+name: Bug report
+description: Something in the image or the build failed
+labels: [bug]
+body:
+  - type: input
+    id: build
+    attributes: {label: Release tag / build number, placeholder: build-42}
+    validations: {required: true}
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did it fail?
+      options: [Build / CI, Install (setup), First logon (firstrun), Daily use, Look / theme]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: logs, screenshots, error codes}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected}

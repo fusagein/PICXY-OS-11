@@ -1,8 +1,8 @@
 work/
-artifacts/
 out/
-*.iso
 *.wim
 *.esd
+*.iso
 *.msu
-*.part*
+__pycache__/
+*.pyc

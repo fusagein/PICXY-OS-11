@@ -1,0 +1,22 @@
+﻿Windows Registry Editor Version 5.00
+
+; Disable the controller button shortcut for Xbox Game Bar
+[HKEY_CURRENT_USER\Software\Microsoft\GameBar]
+"UseNexusForGameBarEnabled"=dword:00000000
+
+; Add a per-user fallback handler so missing Game Bar links do not show an app error
+[HKEY_CURRENT_USER\Software\Classes\ms-gamebar]
+@="URL:ms-gamebar"
+"URL Protocol"=""
+"NoOpenWith"=""
+
+[HKEY_CURRENT_USER\Software\Classes\ms-gamebar\shell\open\command]
+@="%SystemRoot%\\System32\\systray.exe"
+
+[HKEY_CURRENT_USER\Software\Classes\ms-gamebarservices]
+@="URL:ms-gamebarservices"
+"URL Protocol"=""
+"NoOpenWith"=""
+
+[HKEY_CURRENT_USER\Software\Classes\ms-gamebarservices\shell\open\command]
+@="%SystemRoot%\\System32\\systray.exe"

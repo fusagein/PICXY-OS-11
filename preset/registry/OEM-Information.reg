@@ -1,0 +1,7 @@
+﻿Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation]
+"Manufacturer"="PICXY Team"
+"Model"="PICXY-OS 11"
+"SupportHours"="24/7"
+"SupportURL"="https://picxystudio.com/support"

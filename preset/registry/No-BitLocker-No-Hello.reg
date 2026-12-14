@@ -1,0 +1,23 @@
+﻿Windows Registry Editor Version 5.00
+
+; BitLocker / Device Encryption off from the root
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE]
+"UseAdvancedStartup"=dword:00000000
+"EnableBDEWithNoTPM"=dword:00000000
+"UseTPM"=dword:00000000
+"UseTPMPIN"=dword:00000000
+"UseTPMKey"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\BitLocker]
+"PreventDeviceEncryption"=dword:00000001
+
+; Windows Hello / PIN / biometrics off
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\PassportForWork]
+"Enabled"=dword:00000000
+"DisablePostLogonProvisioning"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Biometrics]
+"Enabled"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System]
+"AllowDomainPINLogon"=dword:00000000

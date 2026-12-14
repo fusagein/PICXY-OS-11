@@ -1,0 +1,1300 @@
+{
+  "project": "PICXY-OS 11",
+  "schema": "picxy-studio/2",
+  "created": "2026-12-14",
+  "profile": "balanced",
+  "preset": "NTLite 2025.8.10552",
+  "build": {
+    "installAs": "wim",
+    "noEsd": true,
+    "wimCompress": "max",
+    "edition": "Pro x64",
+    "base": "22621.2283",
+    "targetIsoGb": 3
+  },
+  "removeComponents": [
+    "aarsvc",
+    "accountscontrol",
+    "afunix",
+    "appv",
+    "asimov",
+    "audit",
+    "azman32",
+    "bingsearch",
+    "branchcacheclient",
+    "c5e2524a-ea46-4f67-841f-6a9465d9d515",
+    "certmgr32",
+    "clouddesktop",
+    "cloudid",
+    "cloudnotifications",
+    "commmc32",
+    "compmgmt32",
+    "copilotpwa",
+    "dcsvc",
+    "desktopactivitymoderator",
+    "desktopimgdownldr",
+    "deviceexperience",
+    "devicemanagement",
+    "devicepicker",
+    "devicesync",
+    "deviceupdatecenter",
+    "devmgmt32",
+    "diskdiagnosis",
+    "diskmgmt32",
+    "dmenrollmentsvc",
+    "dmwappushsvc",
+    "domainclientssvc",
+    "dvdplay",
+    "embeddedexperience",
+    "embeddedmode",
+    "entappsvc",
+    "enterprisedataprotection",
+    "eudcedit",
+    "eventviewer32",
+    "exchangeactivesync",
+    "f46d4000-fd22-4db4-ac8e-4e1ddde828fe",
+    "fciclient",
+    "filerevocationmanager",
+    "firstlogonanim",
+    "flipgridpwa",
+    "folderredirection",
+    "fontpreviewer32",
+    "fsmgmt32",
+    "hbaapi",
+    "help",
+    "hwsupport_infrared",
+    "hwsupport_internetprintingclient",
+    "hwsupport_scanner",
+    "hwsupport_smartcard",
+    "hwsupport_telephony",
+    "hwsupport_wia",
+    "ias",
+    "iis",
+    "ikeext",
+    "imapiv232",
+    "iscsi",
+    "isoburn",
+    "kerneldebug",
+    "la57",
+    "langime",
+    "langimejp",
+    "laps",
+    "lcu",
+    "location",
+    "lpasvc",
+    "lusrmgr32",
+    "mapcontrol",
+    "mediaplayer",
+    "mediaplayer32",
+    "mediaplayernetworksharing",
+    "mediaplayernetworksharing32",
+    "messagingsvc",
+    "microsoft.windows.callingshellapp",
+    "microsoft.windows.contentdeliverymanager",
+    "microsoft.windows.parentalcontrols",
+    "microsoft.windows.peopleexperiencehost",
+    "microsoft.windows.printqueueactioncenter",
+    "microsoft.windows.secureassessmentbrowser",
+    "midi",
+    "mixedreality",
+    "mmga",
+    "mobiledevicemanagement",
+    "mobilepc",
+    "mobilepc_location",
+    "mobilepc_networkprojection",
+    "mobilepc_sensors",
+    "msmq",
+    "naturalauthentication",
+    "naturallanglegacy",
+    "ndiscap",
+    "ndisimplat",
+    "ndu",
+    "netcmd32",
+    "netqos",
+    "netsh32",
+    "nettopology",
+    "nfc",
+    "nfsclient",
+    "offlinefiles",
+    "opclib",
+    "outlookpwa",
+    "payments",
+    "peertopeer",
+    "penservice",
+    "perfmon",
+    "performancerecorder",
+    "perftools",
+    "phonesvc",
+    "photocodec32",
+    "photoviewer32",
+    "pickerhost32",
+    "picturepassword",
+    "pktmon",
+    "pla",
+    "print3d32",
+    "printworkflow",
+    "projfs",
+    "proximity",
+    "pushnotificationssvc",
+    "pushtoinstall",
+    "rasauto",
+    "rascmd",
+    "rdc",
+    "rdmaping",
+    "rdpclient32",
+    "rdpserver",
+    "rdpserverlic",
+    "reliabilityanalysis",
+    "remoteaccessservice",
+    "remoteactivex32",
+    "remoteassistance",
+    "remotefx",
+    "remoteportredirector",
+    "retaildemo",
+    "rotationmanager",
+    "screensavers",
+    "sendmail",
+    "servicesmmc32",
+    "sharedpc",
+    "sharemediacpl",
+    "simpletcp",
+    "skypeortc",
+    "sleepstudy",
+    "smartworkflows",
+    "smbdirect",
+    "smsrouter",
+    "snmp",
+    "spellchecking",
+    "srumon",
+    "startexperiencesapp",
+    "stepsrecorder",
+    "stici",
+    "sustainabilityservice",
+    "sysprep",
+    "tabletextservice",
+    "tabletpc",
+    "targetedcontent32",
+    "taskmanager32",
+    "taskschdmsc32",
+    "textprediction",
+    "tftpclient",
+    "tpmmmc32",
+    "tzautoupdate",
+    "uev",
+    "universalprintsvc",
+    "wallpaperdefault",
+    "wcn",
+    "webclient",
+    "wfmmc32",
+    "wificloudstore",
+    "wifinetworkmanager",
+    "windows.cbspreview",
+    "windows.devicesflow32",
+    "windows.printdialog",
+    "winocr",
+    "winrm",
+    "wiredautoconfig",
+    "wordpad32",
+    "wpdbusenum",
+    "wwanautoconfig",
+    "windowsupdate",
+    "microsoft.microsoftedge",
+    "microsoft.xboxgamecallableui",
+    "accessibility",
+    "accessibility_cursors",
+    "accessibility_magnifier",
+    "accessibility_narrator",
+    "easeofaccessthemes",
+    "osk_acc",
+    "livecaptions",
+    "voiceaccess",
+    "microsoft.ecapp",
+    "microsoft.windows.narratorquickstart",
+    "winresume",
+    "systemrestore",
+    "biometric",
+    "facerecognition",
+    "microsoft.bioenrollment",
+    "wallet"
+  ],
+  "disableWindowsFeatures": [
+    "MicrosoftWindowsPowerShellISE",
+    "WCF-Services45",
+    "WCF-TCP-PortSharing45",
+    "Printing-Foundation-Features",
+    "Printing-PrintToPDFServices-Features",
+    "Printing-XPSServices-Features",
+    "FaxService",
+    "XPS-Viewer",
+    "SMB1Protocol",
+    "SMB1Protocol-Client",
+    "SMB1Protocol-Server",
+    "SmbDirect",
+    "Microsoft-Hyper-V-All",
+    "HypervisorPlatform",
+    "VirtualMachinePlatform",
+    "Microsoft-Windows-Subsystem-Linux",
+    "Containers",
+    "Containers-DisposableClientVM",
+    "TelnetClient",
+    "SimpleTCP",
+    "SNMP",
+    "WorkFolders-Client",
+    "NFS-Client",
+    "IIS-WebServerRole",
+    "IIS-FTPServer",
+    "MSMQ-Container",
+    "MSRDC-Infrastructure",
+    "Hello-Face",
+    "Windows-Defender-ApplicationGuard",
+    "Microsoft.Windows.Sense.Client",
+    "Language.OCR~~~en-US",
+    "Language.TextToSpeech~~~en-US",
+    "Client-DeviceLockdown",
+    "AppServerClient",
+    "Windows-Identity-Foundation",
+    "MSIX-PackagingTool",
+    "Internet-Explorer-Optional-amd64",
+    "WindowsMediaPlayer",
+    "Language.Handwriting~~~en-US",
+    "Language.Speech~~~en-US"
+  ],
+  "compatibility": {
+    "keep": [
+      "AppGuard",
+      "YubiKey",
+      "Bluetooth",
+      "USBCamera",
+      "FileSharing",
+      "iCloud",
+      "Kaspersky",
+      "AppxSupport",
+      "NetworkDiscovery",
+      "NightLight",
+      "OOBE",
+      "Printing",
+      "Recommended-All",
+      "RDPServer",
+      "SamsungSwitch",
+      "Scanning",
+      "ShellSearchSupport",
+      "Spotify",
+      "DefaultFonts",
+      "TeamViewer",
+      "Recommended-Tablet",
+      "USBModem",
+      "VisualStudio",
+      "Activation",
+      "WindowsStore",
+      "WLAN"
+    ],
+    "drop": [
+      "Battle.net",
+      "CapFrameX",
+      "Discord",
+      "EAC",
+      "Netflix",
+      "NvidiaSetup",
+      "SFC",
+      "USB",
+      "VideoPlayback",
+      "VPN",
+      "VSS",
+      "WinSetup"
+    ]
+  },
+  "tweaks": {
+    "EventLogs": {
+      "mode": "remove",
+      "except": []
+    },
+    "Privacy": {
+      "mode": "remove",
+      "except": []
+    },
+    "AutoLogger": {
+      "mode": "remove",
+      "except": []
+    },
+    "WindowsUpdate": {
+      "mode": "remove",
+      "except": []
+    },
+    "WindowsUpdateTasks": {
+      "mode": "remove",
+      "except": []
+    },
+    "PowerAndShutdown": {
+      "mode": "remove",
+      "except": []
+    },
+    "CrashControl": {
+      "mode": "remove",
+      "except": []
+    },
+    "StartTweaks": {
+      "mode": "remove",
+      "except": []
+    },
+    "DesktopTweaks": {
+      "mode": "remove",
+      "except": []
+    },
+    "System": {
+      "mode": "remove",
+      "except": []
+    },
+    "Explorer": {
+      "mode": "remove",
+      "except": []
+    },
+    "services": {
+      "mode": "remove",
+      "except": [
+        "BITS\\BITS",
+        "BcastDVRUserService\\BcastDVRUserService",
+        "iphlpsvc\\iphlpsvc",
+        "IpxlatCfgSvc\\IpxlatCfgSvc",
+        "NgcSvc\\NgcSvc",
+        "NgcCtnrSvc\\NgcCtnrSvc",
+        "defragsvc\\defragsvc",
+        "SysMain\\SysMain",
+        "wuauserv\\wuauserv",
+        "XboxGipSvc\\XboxGipSvc",
+        "XblAuthManager\\XblAuthManager",
+        "XblGameSave\\XblGameSave",
+        "XboxNetApiSvc\\XboxNetApiSvc"
+      ]
+    },
+    "Tree\\Microsoft\\Windows\\UpdateOrchestrator": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\Sysmain": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\Data Integrity Scan": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\SettingSync": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\CloudRestore": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\Feedback\\Siuf": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\AppListBackup": {
+      "mode": "remove",
+      "except": []
+    },
+    "Tree\\Microsoft\\Windows\\Windows Error Reporting": {
+      "mode": "remove",
+      "except": []
+    }
+  },
+  "servicesDisable": [
+    {
+      "name": "BITS",
+      "start": 4
+    },
+    {
+      "name": "BcastDVRUserService",
+      "start": 4
+    },
+    {
+      "name": "SysMain",
+      "start": 4
+    },
+    {
+      "name": "wuauserv",
+      "start": 4
+    },
+    {
+      "name": "XblAuthManager",
+      "start": 4
+    },
+    {
+      "name": "XblGameSave",
+      "start": 4
+    },
+    {
+      "name": "XboxNetApiSvc",
+      "start": 4
+    },
+    {
+      "name": "XboxGipSvc",
+      "start": 4
+    },
+    {
+      "name": "BDESVC",
+      "start": 4
+    },
+    {
+      "name": "WbioSrvc",
+      "start": 4
+    },
+    {
+      "name": "NgcSvc",
+      "start": 4
+    },
+    {
+      "name": "NgcCtnrSvc",
+      "start": 4
+    },
+    {
+      "name": "WalletService",
+      "start": 4
+    }
+  ],
+  "scheduledTasksRemove": {
+    "Tree\\Microsoft\\XblGameSave": [
+      "XblGameSaveTask\\XblGameSaveTask"
+    ],
+    "Tree\\Microsoft\\Windows\\UpdateOrchestrator": [
+      "Schedule Maintenance Work\\Schedule Maintenance Work",
+      "Schedule Scan\\Schedule Scan",
+      "Schedule Wake To Work\\Schedule Wake To Work",
+      "Schedule Work\\Schedule Work",
+      "Start Oobe Expedite Work\\Start Oobe Expedite Work",
+      "StartOobeAppsScan_LicenseAccepted\\StartOobeAppsScan_LicenseAccepted",
+      "StartOobeAppsScan_OobeAppReady\\StartOobeAppsScan_OobeAppReady",
+      "StartOobeAppsScanAfterUpdate\\StartOobeAppsScanAfterUpdate"
+    ],
+    "Tree\\Microsoft\\Windows\\Sysmain": [
+      "HybridDriveCachePrepopulate\\HybridDriveCachePrepopulate",
+      "HybridDriveCacheRebalance\\HybridDriveCacheRebalance",
+      "ResPriStaticDbSync\\ResPriStaticDbSync",
+      "WsSwapAssessmentTask\\WsSwapAssessmentTask"
+    ],
+    "Tree\\Microsoft\\Windows\\Data Integrity Scan": [
+      "Data Integrity Check And Scan\\Data Integrity Check And Scan",
+      "Data Integrity Scan\\Data Integrity Scan",
+      "Data Integrity Scan for Crash Recovery\\Data Integrity Scan for Crash Recovery"
+    ],
+    "Tree\\Microsoft\\Windows\\SettingSync": [
+      "BackgroundUploadTask\\BackgroundUploadTask",
+      "BackupTask\\BackupTask",
+      "NetworkStateChangeTask\\NetworkStateChangeTask"
+    ],
+    "Tree\\Microsoft\\Windows\\CloudRestore": [
+      "Backup\\Backup",
+      "Restore\\Restore"
+    ],
+    "Tree\\Microsoft\\Windows\\Feedback\\Siuf": [
+      "DmClient\\DmClient",
+      "DmClientOnScenarioDownload\\DmClientOnScenarioDownload"
+    ],
+    "Tree\\Microsoft\\Windows\\AppListBackup": [
+      "Backup\\Backup"
+    ],
+    "Tree\\Microsoft\\Windows\\Windows Error Reporting": [
+      "QueueReporting\\QueueReporting"
+    ]
+  },
+  "keepFonts": [
+    "latin",
+    "emoji",
+    "symbol",
+    "ja",
+    "ko"
+  ],
+  "removeFonts": [
+    "arabic",
+    "hans",
+    "hant",
+    "hebrew",
+    "indic",
+    "other"
+  ],
+  "sizeLevers": [
+    "حذف کامپوننت‌های انتخابی با DISM (WinSxS + payload)",
+    "پاک‌سازی WinSxS بعد از آخرین آپدیت (ResetBase + StartComponentCleanup)",
+    "حذف WinRE (winre.wim)",
+    "حذف کش LCU (پکیج آپدیت نصب‌شده)",
+    "حذف زبان‌ها/فونت‌های اضافه + OCR + Handwriting"
+  ],
+  "removal": {
+    "mode": "root",
+    "reversible": false,
+    "via": [
+      "DISM Remove-WindowsPackage",
+      "Remove-WindowsCapability",
+      "feature payload removal",
+      "service delete",
+      "task delete",
+      "offline hive purge"
+    ],
+    "components": [
+      "aarsvc",
+      "accountscontrol",
+      "afunix",
+      "appv",
+      "asimov",
+      "audit",
+      "azman32",
+      "bingsearch",
+      "branchcacheclient",
+      "c5e2524a-ea46-4f67-841f-6a9465d9d515",
+      "certmgr32",
+      "clouddesktop",
+      "cloudid",
+      "cloudnotifications",
+      "commmc32",
+      "compmgmt32",
+      "copilotpwa",
+      "dcsvc",
+      "desktopactivitymoderator",
+      "desktopimgdownldr",
+      "deviceexperience",
+      "devicemanagement",
+      "devicepicker",
+      "devicesync",
+      "deviceupdatecenter",
+      "devmgmt32",
+      "diskdiagnosis",
+      "diskmgmt32",
+      "dmenrollmentsvc",
+      "dmwappushsvc",
+      "domainclientssvc",
+      "dvdplay",
+      "embeddedexperience",
+      "embeddedmode",
+      "entappsvc",
+      "enterprisedataprotection",
+      "eudcedit",
+      "eventviewer32",
+      "exchangeactivesync",
+      "f46d4000-fd22-4db4-ac8e-4e1ddde828fe",
+      "fciclient",
+      "filerevocationmanager",
+      "firstlogonanim",
+      "flipgridpwa",
+      "folderredirection",
+      "fontpreviewer32",
+      "fsmgmt32",
+      "hbaapi",
+      "help",
+      "hwsupport_infrared",
+      "hwsupport_internetprintingclient",
+      "hwsupport_scanner",
+      "hwsupport_smartcard",
+      "hwsupport_telephony",
+      "hwsupport_wia",
+      "ias",
+      "iis",
+      "ikeext",
+      "imapiv232",
+      "iscsi",
+      "isoburn",
+      "kerneldebug",
+      "la57",
+      "langime",
+      "langimejp",
+      "laps",
+      "lcu",
+      "location",
+      "lpasvc",
+      "lusrmgr32",
+      "mapcontrol",
+      "mediaplayer",
+      "mediaplayer32",
+      "mediaplayernetworksharing",
+      "mediaplayernetworksharing32",
+      "messagingsvc",
+      "microsoft.windows.callingshellapp",
+      "microsoft.windows.contentdeliverymanager",
+      "microsoft.windows.parentalcontrols",
+      "microsoft.windows.peopleexperiencehost",
+      "microsoft.windows.printqueueactioncenter",
+      "microsoft.windows.secureassessmentbrowser",
+      "midi",
+      "mixedreality",
+      "mmga",
+      "mobiledevicemanagement",
+      "mobilepc",
+      "mobilepc_location",
+      "mobilepc_networkprojection",
+      "mobilepc_sensors",
+      "msmq",
+      "naturalauthentication",
+      "naturallanglegacy",
+      "ndiscap",
+      "ndisimplat",
+      "ndu",
+      "netcmd32",
+      "netqos",
+      "netsh32",
+      "nettopology",
+      "nfc",
+      "nfsclient",
+      "offlinefiles",
+      "opclib",
+      "outlookpwa",
+      "payments",
+      "peertopeer",
+      "penservice",
+      "perfmon",
+      "performancerecorder",
+      "perftools",
+      "phonesvc",
+      "photocodec32",
+      "photoviewer32",
+      "pickerhost32",
+      "picturepassword",
+      "pktmon",
+      "pla",
+      "print3d32",
+      "printworkflow",
+      "projfs",
+      "proximity",
+      "pushnotificationssvc",
+      "pushtoinstall",
+      "rasauto",
+      "rascmd",
+      "rdc",
+      "rdmaping",
+      "rdpclient32",
+      "rdpserver",
+      "rdpserverlic",
+      "reliabilityanalysis",
+      "remoteaccessservice",
+      "remoteactivex32",
+      "remoteassistance",
+      "remotefx",
+      "remoteportredirector",
+      "retaildemo",
+      "rotationmanager",
+      "screensavers",
+      "sendmail",
+      "servicesmmc32",
+      "sharedpc",
+      "sharemediacpl",
+      "simpletcp",
+      "skypeortc",
+      "sleepstudy",
+      "smartworkflows",
+      "smbdirect",
+      "smsrouter",
+      "snmp",
+      "spellchecking",
+      "srumon",
+      "startexperiencesapp",
+      "stepsrecorder",
+      "stici",
+      "sustainabilityservice",
+      "sysprep",
+      "tabletextservice",
+      "tabletpc",
+      "targetedcontent32",
+      "taskmanager32",
+      "taskschdmsc32",
+      "textprediction",
+      "tftpclient",
+      "tpmmmc32",
+      "tzautoupdate",
+      "uev",
+      "universalprintsvc",
+      "wallpaperdefault",
+      "wcn",
+      "webclient",
+      "wfmmc32",
+      "wificloudstore",
+      "wifinetworkmanager",
+      "windows.cbspreview",
+      "windows.devicesflow32",
+      "windows.printdialog",
+      "winocr",
+      "winrm",
+      "wiredautoconfig",
+      "wordpad32",
+      "wpdbusenum",
+      "wwanautoconfig",
+      "windowsupdate",
+      "microsoft.microsoftedge",
+      "microsoft.xboxgamecallableui",
+      "accessibility",
+      "accessibility_cursors",
+      "accessibility_magnifier",
+      "accessibility_narrator",
+      "easeofaccessthemes",
+      "osk_acc",
+      "livecaptions",
+      "voiceaccess",
+      "microsoft.ecapp",
+      "microsoft.windows.narratorquickstart",
+      "winresume",
+      "systemrestore",
+      "biometric",
+      "facerecognition",
+      "microsoft.bioenrollment",
+      "wallet"
+    ],
+    "features": [
+      "MicrosoftWindowsPowerShellISE",
+      "WCF-Services45",
+      "WCF-TCP-PortSharing45",
+      "Printing-Foundation-Features",
+      "Printing-PrintToPDFServices-Features",
+      "Printing-XPSServices-Features",
+      "FaxService",
+      "XPS-Viewer",
+      "SMB1Protocol",
+      "SMB1Protocol-Client",
+      "SMB1Protocol-Server",
+      "SmbDirect",
+      "Microsoft-Hyper-V-All",
+      "HypervisorPlatform",
+      "VirtualMachinePlatform",
+      "Microsoft-Windows-Subsystem-Linux",
+      "Containers",
+      "Containers-DisposableClientVM",
+      "TelnetClient",
+      "SimpleTCP",
+      "SNMP",
+      "WorkFolders-Client",
+      "NFS-Client",
+      "IIS-WebServerRole",
+      "IIS-FTPServer",
+      "MSMQ-Container",
+      "MSRDC-Infrastructure",
+      "Hello-Face",
+      "Windows-Defender-ApplicationGuard",
+      "Microsoft.Windows.Sense.Client",
+      "Language.OCR~~~en-US",
+      "Language.TextToSpeech~~~en-US",
+      "Client-DeviceLockdown",
+      "AppServerClient",
+      "Windows-Identity-Foundation",
+      "MSIX-PackagingTool",
+      "Internet-Explorer-Optional-amd64",
+      "WindowsMediaPlayer",
+      "Language.Handwriting~~~en-US",
+      "Language.Speech~~~en-US"
+    ],
+    "services": [
+      {
+        "name": "BITS",
+        "start": 4
+      },
+      {
+        "name": "BcastDVRUserService",
+        "start": 4
+      },
+      {
+        "name": "SysMain",
+        "start": 4
+      },
+      {
+        "name": "wuauserv",
+        "start": 4
+      },
+      {
+        "name": "XblAuthManager",
+        "start": 4
+      },
+      {
+        "name": "XblGameSave",
+        "start": 4
+      },
+      {
+        "name": "XboxNetApiSvc",
+        "start": 4
+      },
+      {
+        "name": "XboxGipSvc",
+        "start": 4
+      },
+      {
+        "name": "BDESVC",
+        "start": 4
+      },
+      {
+        "name": "WbioSrvc",
+        "start": 4
+      },
+      {
+        "name": "NgcSvc",
+        "start": 4
+      },
+      {
+        "name": "NgcCtnrSvc",
+        "start": 4
+      },
+      {
+        "name": "WalletService",
+        "start": 4
+      }
+    ],
+    "tasks": {
+      "Tree\\Microsoft\\XblGameSave": [
+        "XblGameSaveTask\\XblGameSaveTask"
+      ],
+      "Tree\\Microsoft\\Windows\\UpdateOrchestrator": [
+        "Schedule Maintenance Work\\Schedule Maintenance Work",
+        "Schedule Scan\\Schedule Scan",
+        "Schedule Wake To Work\\Schedule Wake To Work",
+        "Schedule Work\\Schedule Work",
+        "Start Oobe Expedite Work\\Start Oobe Expedite Work",
+        "StartOobeAppsScan_LicenseAccepted\\StartOobeAppsScan_LicenseAccepted",
+        "StartOobeAppsScan_OobeAppReady\\StartOobeAppsScan_OobeAppReady",
+        "StartOobeAppsScanAfterUpdate\\StartOobeAppsScanAfterUpdate"
+      ],
+      "Tree\\Microsoft\\Windows\\Sysmain": [
+        "HybridDriveCachePrepopulate\\HybridDriveCachePrepopulate",
+        "HybridDriveCacheRebalance\\HybridDriveCacheRebalance",
+        "ResPriStaticDbSync\\ResPriStaticDbSync",
+        "WsSwapAssessmentTask\\WsSwapAssessmentTask"
+      ],
+      "Tree\\Microsoft\\Windows\\Data Integrity Scan": [
+        "Data Integrity Check And Scan\\Data Integrity Check And Scan",
+        "Data Integrity Scan\\Data Integrity Scan",
+        "Data Integrity Scan for Crash Recovery\\Data Integrity Scan for Crash Recovery"
+      ],
+      "Tree\\Microsoft\\Windows\\SettingSync": [
+        "BackgroundUploadTask\\BackgroundUploadTask",
+        "BackupTask\\BackupTask",
+        "NetworkStateChangeTask\\NetworkStateChangeTask"
+      ],
+      "Tree\\Microsoft\\Windows\\CloudRestore": [
+        "Backup\\Backup",
+        "Restore\\Restore"
+      ],
+      "Tree\\Microsoft\\Windows\\Feedback\\Siuf": [
+        "DmClient\\DmClient",
+        "DmClientOnScenarioDownload\\DmClientOnScenarioDownload"
+      ],
+      "Tree\\Microsoft\\Windows\\AppListBackup": [
+        "Backup\\Backup"
+      ],
+      "Tree\\Microsoft\\Windows\\Windows Error Reporting": [
+        "QueueReporting\\QueueReporting"
+      ]
+    }
+  },
+  "theme": {
+    "enabled": true,
+    "mode": "monochrome",
+    "tone": "سفید در دارک / مشکی در لایت",
+    "accentBase": "#FFFFFF",
+    "accentPalette": [
+      "#FFFFFF",
+      "#DFDFDF",
+      "#BFBFBF",
+      "#9F9F9F",
+      "#7F7F7F",
+      "#5F5F5F",
+      "#3F3F3F",
+      "#1F1F1F"
+    ],
+    "accentColor": "ff7f7f7f",
+    "colorizationColor": "c47f7f7f",
+    "msstylesTargets": [
+      "Button::PushButton (FILLCOLOR/BORDERCOLOR/FOCUS)",
+      "Link::Hyperlink (TEXTCOLOR)",
+      "Progress::Bar (FILLCOLOR/FILLLIGHT)",
+      "TaskDialog::CommandLink",
+      "Tab::TabItem (FILLCOLOR/BORDERCOLOR)",
+      "ToolTip",
+      "ScrollBar (THUMBCOLOR)",
+      "Explorer::NavigationPane (FILLCOLOR/TEXTCOLOR/BORDERCOLOR)",
+      "Explorer::CommandModule",
+      "Explorer::DetailsPane",
+      "ItemsView::ItemView (TextColor/SelectionColor)",
+      "Listview",
+      "Rebar",
+      "Header",
+      "DarkMode::*"
+    ],
+    "explorer": {
+      "background": "#101010",
+      "text": "#F4F4F0",
+      "selection": "#F4F4F0",
+      "classes": [
+        "Explorer::NavigationPane",
+        "Explorer::CommandModule",
+        "Explorer::DetailsPane",
+        "ItemsView::ItemView",
+        "Listview",
+        "Rebar",
+        "Header",
+        "Toolbar",
+        "Status::Bar"
+      ]
+    },
+    "controlPanelColors": {
+      "Window": "16 16 16",
+      "WindowText": "244 244 240",
+      "Hilight": "244 244 240",
+      "HilightText": "0 0 0",
+      "ButtonFace": "16 16 16",
+      "ButtonText": "244 244 240",
+      "HotTrackingColor": "244 244 240",
+      "MenuHilight": "244 244 240"
+    },
+    "icons": {
+      "tint": "#F4F4F0",
+      "hover": "#EDEDE8",
+      "pressed": "#E3E3DC",
+      "disabled": "#9A9A95",
+      "mono": true,
+      "scope": "همه (نوار فرمان + منوها + تم)",
+      "keepSemanticColors": true,
+      "msstyleTargets": {
+        "Explorer::CommandModule": {
+          "TEXTCOLOR": "#F4F4F0",
+          "TEXTCOLOR HOT": "#EDEDE8",
+          "TEXTCOLOR PRESSED": "#E3E3DC",
+          "TEXTCOLOR DISABLED": "#9A9A95"
+        },
+        "Toolbar": {
+          "TEXTCOLOR": "#F4F4F0",
+          "TEXTCOLOR HOT": "#EDEDE8"
+        },
+        "Rebar": {
+          "TEXTCOLOR": "#F4F4F0"
+        },
+        "Menu / Menu::Item": {
+          "TEXTCOLOR": "#F4F4F0",
+          "TEXTCOLOR HOT": "#EDEDE8"
+        },
+        "ItemsView::ItemView": {
+          "TEXTCOLOR": "#F4F4F0",
+          "TEXTCOLOR SELECTED": "#E3E3DC"
+        },
+        "ListView / TreeView": {
+          "TEXTCOLOR": "#F4F4F0",
+          "TEXTCOLOR SELECTED": "#E3E3DC"
+        },
+        "TaskDialog / ToolTip": {
+          "TEXTCOLOR": "#F4F4F0"
+        },
+        "GlyphImageFile parts": {
+          "note": "bitmap glyphs: only recolorable via atlas image edit"
+        }
+      },
+      "note": "گلیف‌های نوار فرمان از فونت Segoe Fluent Icons کشیده می‌شوند و رنگشان فقط از TEXTCOLOR می‌آید — شکل عوض نمی‌شود، فقط رنگ."
+    },
+    "picxyPalette": {
+      "bgMain": "#101010",
+      "bgAlt": "#151515",
+      "card": "#1B1B1B",
+      "surface": "#202020",
+      "whiteMain": "#F4F4F0",
+      "white2": "#EDEDE8",
+      "whiteSoft": "#E3E3DC"
+    },
+    "paletteRoles": {
+      "classicColors": {
+        "Window": "16 16 16",
+        "WindowText": "244 244 240",
+        "Menu": "16 16 16",
+        "MenuText": "244 244 240",
+        "MenuHilight": "244 244 240",
+        "ButtonFace": "27 27 27",
+        "ButtonText": "244 244 240",
+        "ButtonHilight": "32 32 32",
+        "ButtonShadow": "16 16 16",
+        "Hilight": "244 244 240",
+        "HilightText": "16 16 16",
+        "HotTrackingColor": "227 227 220",
+        "GrayText": "227 227 220",
+        "Scrollbar": "32 32 32",
+        "InfoWindow": "21 21 21",
+        "InfoText": "244 244 240",
+        "ActiveTitle": "16 16 16",
+        "InactiveTitle": "16 16 16",
+        "GradientActiveTitle": "16 16 16",
+        "TitleText": "244 244 240",
+        "InactiveTitleText": "227 227 220"
+      },
+      "msstyles": {
+        "ItemsView::ItemView": "#101010",
+        "Explorer::NavigationPane": "#151515",
+        "Explorer::CommandModule": "#1B1B1B",
+        "Explorer::DetailsPane": "#151515",
+        "Rebar": "#202020",
+        "Header": "#202020",
+        "Status::Bar": "#202020",
+        "Listview": "#101010",
+        "TEXTCOLOR": "#F4F4F0",
+        "TEXTCOLOR disabled": "#E3E3DC",
+        "BORDERCOLOR": "#202020"
+      },
+      "commandBarGlyphs": {
+        "color": "#F4F4F0",
+        "hover": "#E3E3DC",
+        "source": "msstyles TEXTCOLOR (font glyphs, not bitmaps)",
+        "classes": [
+          "Explorer::CommandModule",
+          "Toolbar",
+          "Rebar"
+        ]
+      }
+    },
+    "method": "رجیستری + msstyles + SecureUxTheme (IFEO)",
+    "rollback": true,
+    "hooks": true,
+    "ifeoKeys": [
+      "winlogon.exe",
+      "LogonUI.exe",
+      "explorer.exe",
+      "SystemSettings.exe"
+    ],
+    "stockBackup": "aero.msstyles.stock"
+  },
+  "registryFiles": [
+    {
+      "name": "GameBar-Controller-Off.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n; Disable the controller button shortcut for Xbox Game Bar\n[HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar]\n\"UseNexusForGameBarEnabled\"=dword:00000000\n\n; Add a per-user fallback handler so missing Game Bar links do not show an app error\n[HKEY_CURRENT_USER\\Software\\Classes\\ms-gamebar]\n@=\"URL:ms-gamebar\"\n\"URL Protocol\"=\"\"\n\"NoOpenWith\"=\"\"\n\n[HKEY_CURRENT_USER\\Software\\Classes\\ms-gamebar\\shell\\open\\command]\n@=\"%SystemRoot%\\\\System32\\\\systray.exe\"\n\n[HKEY_CURRENT_USER\\Software\\Classes\\ms-gamebarservices]\n@=\"URL:ms-gamebarservices\"\n\"URL Protocol\"=\"\"\n\"NoOpenWith\"=\"\"\n\n[HKEY_CURRENT_USER\\Software\\Classes\\ms-gamebarservices\\shell\\open\\command]\n@=\"%SystemRoot%\\\\System32\\\\systray.exe\"\n"
+    },
+    {
+      "name": "OEM-Information.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation]\n\"Manufacturer\"=\"PICXY Team\"\n\"Model\"=\"PICXY-OS 11\"\n\"SupportHours\"=\"24/7\"\n\"SupportURL\"=\"https://picxystudio.com/support\"\n"
+    },
+    {
+      "name": "Console-Look.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n[HKEY_CURRENT_USER\\Console]\n\"FaceName\"=\"Consolas\"\n\"FontFamily\"=dword:00000036\n\"FontWeight\"=dword:000002bc\n\"FontSize\"=dword:00140000\n\"ScreenColors\"=dword:0000000f\n\"WindowSize\"=dword:001900fa\n\"WindowPosition\"=dword:00050000\n\"ColorTable00\"=dword:00111111\n\"ColorTable07\"=dword:00c0c0c0\n"
+    },
+    {
+      "name": "No-BitLocker-No-Hello.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n; BitLocker / Device Encryption off from the root\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE]\n\"UseAdvancedStartup\"=dword:00000000\n\"EnableBDEWithNoTPM\"=dword:00000000\n\"UseTPM\"=dword:00000000\n\"UseTPMPIN\"=dword:00000000\n\"UseTPMKey\"=dword:00000000\n\n[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\BitLocker]\n\"PreventDeviceEncryption\"=dword:00000001\n\n; Windows Hello / PIN / biometrics off\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\PassportForWork]\n\"Enabled\"=dword:00000000\n\"DisablePostLogonProvisioning\"=dword:00000001\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Biometrics]\n\"Enabled\"=dword:00000000\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System]\n\"AllowDomainPINLogon\"=dword:00000000\n"
+    },
+    {
+      "name": "Mono-Accent-Explorer.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n; PICXY mono accent - no blue anywhere in the shell\n; palette: #101010 #151515 #1B1B1B #202020 / #F4F4F0 #EDEDE8 #E3E3DC\n[HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\DWM]\n\"AccentColor\"=dword:ff727270\n\"AccentColorInactive\"=dword:ff505151\n\"ColorizationColor\"=dword:c4727270\n\"ColorizationAfterglow\"=dword:c4727270\n\"ColorizationColorBalance\"=dword:00000059\n\"ColorizationAfterglowBalance\"=dword:0000000a\n\"ColorizationBlurBalance\"=dword:00000001\n\"ColorizationGlassAttribute\"=dword:00000001\n\"EnableWindowColorization\"=dword:00000001\n\"ColorPrevalence\"=dword:00000001\n\"AccentPalette\"=hex:f4,f4,f0,00,d3,d3,d0,00,b3,b3,b0,00,92,92,90,00,\\\n  72,72,70,00,51,51,50,00,1f,1f,1e,00,10,10,10,00\n\n[HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent]\n\"AccentPalette\"=hex:f4,f4,f0,00,d3,d3,d0,00,b3,b3,b0,00,92,92,90,00,\\\n  72,72,70,00,51,51,50,00,1f,1f,1e,00,10,10,10,00\n\"StartColorMenu\"=dword:ff101010\n\"AccentColorMenu\"=dword:ff202020\n\n[HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize]\n\"AppsUseLightTheme\"=dword:00000000\n\"SystemUsesLightTheme\"=dword:00000000\n\"ColorPrevalence\"=dword:00000001\n\"EnableTransparency\"=dword:00000000\n\n; Explorer + classic shell palette\n[HKEY_CURRENT_USER\\Control Panel\\Colors]\n\"Window\"=\"16 16 16\"\n\"WindowText\"=\"244 244 240\"\n\"Menu\"=\"16 16 16\"\n\"MenuText\"=\"244 244 240\"\n\"MenuHilight\"=\"244 244 240\"\n\"MenuBar\"=\"21 21 21\"\n\"ButtonFace\"=\"27 27 27\"\n\"ButtonText\"=\"244 244 240\"\n\"ButtonHilight\"=\"32 32 32\"\n\"ButtonShadow\"=\"16 16 16\"\n\"ButtonDkShadow\"=\"16 16 16\"\n\"3DLight\"=\"32 32 32\"\n\"Hilight\"=\"244 244 240\"\n\"HilightText\"=\"16 16 16\"\n\"HotTrackingColor\"=\"227 227 220\"\n\"GrayText\"=\"227 227 220\"\n\"Scrollbar\"=\"32 32 32\"\n\"InfoWindow\"=\"21 21 21\"\n\"InfoText\"=\"244 244 240\"\n\"ActiveTitle\"=\"16 16 16\"\n\"InactiveTitle\"=\"16 16 16\"\n\"GradientActiveTitle\"=\"16 16 16\"\n\"GradientInactiveTitle\"=\"16 16 16\"\n\"TitleText\"=\"244 244 240\"\n\"InactiveTitleText\"=\"227 227 220\"\n\"ActiveBorder\"=\"32 32 32\"\n\"InactiveBorder\"=\"27 27 27\"\n\"AppWorkspace\"=\"16 16 16\"\n"
+    },
+    {
+      "name": "New-Text-Document.reg",
+      "content": "Windows Registry Editor Version 5.00\n\n[HKEY_CLASSES_ROOT\\.txt\\ShellNew]\n\"NullFile\"=\"\"\n\n[HKEY_CLASSES_ROOT\\txtfilelegacy]\n@=\"Text File\"\n"
+    }
+  ],
+  "locked": {
+    "keep": [
+      "Microsoft Store",
+      "Calculator (ماشین‌حساب)",
+      "Camera (دوربین)",
+      ".NET Framework 3.5 (NetFx3)",
+      ".NET Framework 4.8 (NetFx4 — کامل)",
+      "Game Mode (حالت بازی) — روشن می‌ماند",
+      "Segoe UI Emoji",
+      "Symbol fonts",
+      "فونت ژاپنی",
+      "فونت کره‌ای"
+    ],
+    "remove": [
+      "Windows Update (کامل، از ریشه)",
+      "Windows Defender (کامل، از ریشه)",
+      "Microsoft Edge (کامل)",
+      "Xbox — همه‌چیز: اپ‌ها، Xbox Game UI، ۴ سرویس (Auth / GameSave / NetApi / Gip)، سیو ابری، تسک XblGameSave (Game Mode جدا حفظ می‌شود)",
+      "Accessibility — همه اجزا: Narrator، Magnifier، On-Screen Keyboard، Live Captions، Voice Access، Eye Control، Ease of Access Themes، Mouse Pointers، Accessibility tools، Narrator Quickstart (۱۰ کامپوننت)",
+      "Hibernate — hiberfil.sys + Fast Startup + winresume (از ریشه)",
+      "System Restore — بازگردانی سیستم و Restore Point (از ریشه)",
+      "Windows Media Player (فیچر ویندوز)",
+      "Internet Explorer 11 (فیچر ویندوز)",
+      "Handwriting — هند‌رایتینگ (فیچر ویندوز)",
+      "Speech — ویس به متن (فیچر ویندوز)",
+      "دیبلوت: OneDrive، Teams/Chat، Copilot، Widgets، Weather/News/MSN، People، Feedback Hub، Maps، بازی‌های داخلی، Print 3D / 3D Viewer، تبلیغات و پیشنهادها، جستجوی وب در استارت (۱۳ مورد)",
+      "فونت‌ها: عربی/فارسی تزئینی، چینی ساده و سنتی، عبری، هندی/تایلندی/خمیر/میانمار، گرجی/ارمنی/سریانی — ۶ بسته (~۳۳۲MB)"
+    ],
+    "install": [
+      "DirectX کامل (9/10/11 + June 2010 + runtime)",
+      "Visual C++ کامل (2005→2022 x86/x64، همه نسخه‌ها)"
+    ],
+    "unattend": [
+      "نام کامپیوتر: PICXY-OS",
+      "نام کاربر: ADMIN",
+      "رمز: بدون رمز (ورود خودکار)",
+      "لیبل درایو ویندوز: OS"
+    ],
+    "identity": {
+      "compName": "PICXY-OS",
+      "userName": "ADMIN",
+      "password": "",
+      "driveLabel": "OS"
+    },
+    "componentsAlwaysRemoved": [
+      "windowsupdate",
+      "microsoft.microsoftedge",
+      "microsoft.xboxgamecallableui",
+      "accessibility",
+      "accessibility_cursors",
+      "accessibility_magnifier",
+      "accessibility_narrator",
+      "easeofaccessthemes",
+      "osk_acc",
+      "livecaptions",
+      "voiceaccess",
+      "microsoft.ecapp",
+      "microsoft.windows.narratorquickstart",
+      "winresume",
+      "systemrestore",
+      "biometric",
+      "facerecognition",
+      "microsoft.bioenrollment",
+      "wallet"
+    ],
+    "featuresAlwaysRemoved": [
+      "Internet-Explorer-Optional-amd64",
+      "WindowsMediaPlayer",
+      "Language.Handwriting~~~en-US",
+      "Language.Speech~~~en-US"
+    ],
+    "servicesAlwaysDisabled": [
+      "XblAuthManager",
+      "XblGameSave",
+      "XboxNetApiSvc",
+      "XboxGipSvc",
+      "BDESVC",
+      "WbioSrvc",
+      "NgcSvc",
+      "NgcCtnrSvc",
+      "WalletService"
+    ],
+    "securityAlwaysRemoved": [
+      "BitLocker کامل: کامپوننت‌های bitlocker / bitlockerdeviceencryption / securestartup",
+      "سرویس BDESVC + رجیستری FVE (UseAdvancedStartup=0، PreventDeviceEncryption=1)",
+      "Windows Hello کامل: biometric + facerecognition + bioenrollment + wallet",
+      "سرویس‌های WbioSrvc / NgcSvc / NgcCtnrSvc + PassportForWork=0"
+    ],
+    "registryFilesAlwaysApplied": [
+      "GameBar-Controller-Off.reg",
+      "OEM-Information.reg",
+      "Console-Look.reg",
+      "No-BitLocker-No-Hello.reg",
+      "Mono-Accent-Explorer.reg",
+      "New-Text-Document.reg"
+    ]
+  },
+  "customization": {
+    "identity": {
+      "compName": "PICXY-OS",
+      "userName": "ADMIN",
+      "password": "",
+      "autoLogon": true,
+      "tz": "Iran Standard Time",
+      "locale": "en-US / US",
+      "region": "Iran",
+      "wipeDisk": true,
+      "skipOOBE": true,
+      "firstRunScript": true,
+      "driveLabel": "OS"
+    },
+    "look": {
+      "darkMode": true,
+      "accentColor": "آبی",
+      "wallpaperStyle": "Fill",
+      "taskbarLeft": true,
+      "hideSearchBox": true,
+      "hideTaskView": false,
+      "hideWidgetsButton": true,
+      "showFileExt": true,
+      "showHiddenFiles": false,
+      "classicContextMenu": true,
+      "disableAnimations": true,
+      "disableTransparency": true,
+      "smallTaskbarIcons": false,
+      "startRecommendationsOff": true,
+      "showSecondsClock": true,
+      "disableNotificationCenter": true,
+      "classicBootMenu": false
+    },
+    "gaming": {
+      "gameDvrOff": true,
+      "gameBarOff": true,
+      "hags": true,
+      "fsoOff": true,
+      "mouseAccelOff": true,
+      "ultimatePlan": true,
+      "disableNagle": true,
+      "disableCoreParking": true,
+      "disablePowerThrottling": true,
+      "mmcssPriority": true,
+      "msiModeForGpu": false,
+      "disableFullscreenOptExe": false
+    },
+    "system": {
+      "pagefile": "System managed",
+      "disableLastAccess": true,
+      "trimOn": true,
+      "disableVBS": true,
+      "disableMitigations": false,
+      "disableMemoryCompression": false,
+      "disableSearchIndex": true,
+      "disableSuperfetch": true,
+      "longPaths": true,
+      "disableUpdateAll": true,
+      "disableReservedStorage": true,
+      "compactOS": true,
+      "disableWER": true,
+      "disableDiagTrack": true
+    },
+    "post": {
+      "install7zip": true,
+      "installVCRedist": true,
+      "installWingetApps": false,
+      "gpuDriverPrompt": true,
+      "setHighPerfPlan": true,
+      "enableRDPClient": true,
+      "firstRunLog": true
+    },
+    "reg": {
+      "gamebar": true,
+      "oem": true,
+      "console": true,
+      "lockdown": true,
+      "mono": true,
+      "txt": true
+    },
+    "palette": {
+      "bgMain": "#101010",
+      "bgAlt": "#151515",
+      "card": "#1B1B1B",
+      "surface": "#202020",
+      "whiteMain": "#F4F4F0",
+      "white2": "#EDEDE8",
+      "whiteSoft": "#E3E3DC"
+    },
+    "icons": {
+      "tint": "#F4F4F0",
+      "hover": "#EDEDE8",
+      "pressed": "#E3E3DC",
+      "disabled": "#9A9A95",
+      "mono": true,
+      "scope": "همه (نوار فرمان + منوها + تم)",
+      "keepSemantic": true
+    },
+    "theme": {
+      "monoAccent": true,
+      "accentTone": "سفید در دارک / مشکی در لایت",
+      "explorerPalette": "PICXY · #101010 (اصلی)",
+      "explorerText": "#F4F4F0",
+      "explorerSelect": "#F4F4F0",
+      "method": "رجیستری + msstyles + SecureUxTheme (IFEO)",
+      "rollback": true
+    }
+  },
+  "note": "",
+  "meta": {
+    "channel": "beta",
+    "studio": "PICXY-OS11-Preset-Compare.html",
+    "generated": "2026-12-14",
+    "sourceOfTruth": "tools/PICXY-OS11-Preset-Compare.html"
+  },
+  "beta": {
+    "targetIsoGb": 3,
+    "scope": "first beta - matches /home/user decisions up to 2026-12-14",
+    "knownDeferred": [
+      "msstyles theme patch (uxtheme)",
+      "glyph recolor requires atlas edit",
+      "laptop power profile",
+      "SecureUxTheme IFEO bake"
+    ]
+  }
+}

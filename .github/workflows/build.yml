@@ -1,4 +1,4 @@
-name: Build PICXY-OS 11
+name: Build PICXY-OS 11 (beta)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,8 @@ on:
       - "config/**"
       - "scripts/**"
       - "tweaks/**"
+      - "preset/**"
+      - "oem/**"
       - "autounattend.xml"
       - ".github/workflows/build.yml"
 
@@ -83,8 +85,18 @@ jobs:
           Write-Host "oscdimg ready: $found"
           Add-Content -Path $env:GITHUB_PATH -Value (Split-Path $found -Parent)
 
+      - name: Install wimlib (LZMS fallback for sub-3GB target)
+        shell: powershell
+        continue-on-error: true
+        run: |
+          choco install wimlib -y --no-progress 2>&1 | Out-String | Write-Host
+          $w = Get-Command wimlib-imagex.exe -ErrorAction SilentlyContinue
+          if ($w) { Write-Host "wimlib ready: $($w.Source)" } else { Write-Host "::warning::wimlib not available - LZX only" }
+
       - name: Build pipeline (all phases)
         shell: powershell
+        env:
+          PICXY_TARGET_ISO_GB: "3"
         run: ./scripts/pipeline.ps1
 
       - name: Collect outputs
@@ -92,7 +104,13 @@ jobs:
         run: |
           Get-ChildItem -Path out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB)}} | Format-Table -AutoSize | Out-String | Write-Host
           $parts = @(Get-ChildItem -Path out -Filter '*.7z.part*' -ErrorAction SilentlyContinue)
-          if ($parts.Count -gt 0 -and (Test-Path out\BUILD_INFO.txt)) { Write-Host "ISO parts: $($parts.Count) + BUILD_INFO present" } else { Write-Host "::error::outputs missing"; exit 1 }
+          $whole = @(Get-ChildItem -Path out -Filter '*.iso' -ErrorAction SilentlyContinue)
+          $info  = Test-Path out\BUILD_INFO.txt
+          if (-not $info) { Write-Host "::error::BUILD_INFO.txt missing"; exit 1 }
+          if ($parts.Count -eq 0 -and $whole.Count -eq 0) { Write-Host "::error::no ISO payload in out/"; exit 1 }
+          if ($whole.Count -gt 0) { Write-Host ("ISO (single): " + $whole[0].Name + " " + [math]::Round($whole[0].Length/1MB) + " MB") }
+          if ($parts.Count -gt 0) { Write-Host "ISO parts: $($parts.Count)" }
+          if ($whole.Count -gt 0 -and $whole[0].Length -gt 3GB) { Write-Host "::warning::ISO above the 3 GB beta target" }
 
       - name: Upload build info artifact
         uses: actions/upload-artifact@v4
@@ -107,18 +125,34 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: "PICXY-OS 11 · 22621.2283 · build ${{ github.run_number }}"
           body: |
-            **PICXY-OS 11** — Windows 11 22H2 Pro x64 · build **22621.2283** (last build before Copilot/Moment 4)
+            ## PICXY-OS 11 · BETA · 22621.2283
 
-            - 🧨 Defender fully removed (offline, policy + service + package + UI)
-            - 🔒 Windows Update locked at 22621.2283
-            - 🪶 Widgets / News / Weather / People / Teams / Cortana / Store / consumer apps removed at image level
-            - 🎮 Gaming tuning: GameDVR off, GPU priority 8, high-perf plan, timer values, mouse-accel off
-            - 🖥️ Fully unattended install (autounattend, local account `PICXY` / password `PICXY` — change it!)
+            Windows 11 22H2 Pro x64 — last build before Moment 4 / Copilot.
+            Everything below is removed at image level (DISM), not just disabled.
 
-            ### Download
-            `PICXY-OS11-22621.2283-x64.iso.7z.part*` → download **all parts** → extract part `.001` with 7-Zip → get the ISO.
+            | Area | State |
+            |---|---|
+            | Windows Update | removed + services disabled |
+            | Defender / SecurityHealth | removed |
+            | Edge / IE 11 / Media Player | removed |
+            | Xbox (apps, services, save task, game UI) | removed — **Game Mode kept** |
+            | OneDrive, Teams/Chat, Copilot, Widgets, Weather/News, People, Feedback, Maps, 3D | removed |
+            | Accessibility stack (Narrator, Magnifier, OSK, Live Captions, Voice Access, Eye Control) | removed |
+            | BitLocker + Windows Hello (biometrics, face, PIN/NGC) | removed |
+            | Hibernate / Fast Startup / System Restore / WinRE | removed |
+            | Store · Calculator · Camera · .NET 3.5 + 4.8 · DirectX · VC++ | **kept** |
+            | Fonts | en + emoji + symbol + ja + ko kept, 6 script packs dropped |
+            | Accent / shell palette | monochrome PICXY palette (`#101010 → #F4F4F0`) |
 
-            `BUILD_INFO.txt` contains size + SHA256. Flash the ISO to USB (Rufus).
+            ### Install
+            - user `ADMIN`, **no password**, auto-logon, computer name `PICXY-OS`
+            - flash with Rufus (GPT/UEFI), Secure Boot on, wipe disk = your choice
+
+            ### Downloads
+            `PICXY-OS11-22621.2283-Pro-x64.iso` (single file) or `.7z.part*` (extract part `.001` with 7-Zip).
+            `BUILD_INFO.txt` has size + SHA256.
+
+            > Beta: preset studio output is not fully applied yet (uxtheme/msstyles patch, icon font, laptop profile).
           files: out/*
           fail_on_unmatched_files: true
 
@@ -128,4 +162,11 @@ jobs:
         run: |
           echo "### PICXY-OS 11 build" >> $GITHUB_STEP_SUMMARY
           echo "- Run: [${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
-          echo "- ISO target: 22621.2283 Pro x64" >> $GITHUB_STEP_SUMMARY
+          echo "- ISO target: 22621.2283 Pro x64 · **beta, < 3 GB goal**" >> $GITHUB_STEP_SUMMARY
+          if [ -f out/BUILD_INFO.txt ]; then
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            cat out/BUILD_INFO.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "### Outputs" >> $GITHUB_STEP_SUMMARY
+          ls -lh out >> $GITHUB_STEP_SUMMARY 2>/dev/null || true

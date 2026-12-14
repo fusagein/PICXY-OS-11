@@ -37,6 +37,16 @@ reg add "HKCU\Control Panel\Mouse" /v MouseThreshold2 /t REG_SZ /d 0 /f
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OneDrive /f
 Start-Process "$env:WINDIR\System32\OneDriveSetup.exe" -ArgumentList '/uninstall' -Wait -ErrorAction SilentlyContinue
 
+
+# --- PICXY preset registry payload (user scope) ------------------------------
+$regDir = 'C:\PICXY\reg'
+if (Test-Path $regDir) {
+    foreach ($r in @(Get-ChildItem -Path $regDir -Filter *.reg -ErrorAction SilentlyContinue)) {
+        $code = (Start-Process -FilePath 'reg.exe' -ArgumentList ('import "' + $r.FullName + '"') -Wait -PassThru -WindowStyle Hidden).ExitCode
+        Write-Host ("reg import " + $r.Name + " -> " + $code)
+    }
+}
+
 # --- finish ---
 Remove-Item 'C:\Windows\System32\WindowsPowerShell\v1.0\Modules\*' -Recurse -Force -ErrorAction SilentlyContinue
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f

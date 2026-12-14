@@ -1,4 +1,4 @@
-# PICXY-OS 11 :: phase 60 - inject tweaks/first-run + compress + build ISO
+# PICXY-OS 11 :: phase 60 - inject payload + compress (target < 3 GB) + build ISO
 . (Join-Path $PSScriptRoot 'common.ps1')
 Log '=== Phase 60 :: assemble ==='
 Mount-PhaseImage $P.BaseWim
@@ -7,12 +7,20 @@ try {
     $dst = Join-Path $P.Mount 'PICXY'
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
     Copy-Item -Path (Join-Path $P.Root 'tweaks\*') -Destination $dst -Recurse -Force
+    $regSrc = Join-Path $P.Root 'preset\registry'
+    if (Test-Path $regSrc) {
+        $regDst = Join-Path $dst 'reg'
+        New-Item -ItemType Directory -Force -Path $regDst | Out-Null
+        Copy-Item -Path (Join-Path $regSrc '*.reg') -Destination $regDst -Force
+        Log ('registry payload copied: ' + @(Get-ChildItem $regDst -Filter *.reg).Count + ' files')
+    }
     $ok = $true
 }
 finally {
     if ($ok) { Save-PhaseImage } else { Dismount-WindowsImage -Path $P.Mount -Discard }
 }
 
+# ---- boot.wim: $OEM$ + autounattend --------------------------------------
 $bootWim = Join-Path $P.IsoDir 'sources\boot.wim'
 $bootMount = Join-Path $P.Work 'boot'
 if (Test-Path $bootMount) { Remove-Item $bootMount -Recurse -Force -ErrorAction SilentlyContinue }
@@ -33,22 +41,51 @@ finally {
     if ($okBoot) { Dismount-WindowsImage -Path $bootMount -Save -CheckIntegrity | Out-Null } else { Dismount-WindowsImage -Path $bootMount -Discard }
 }
 
-Log 'wim -> esd (recovery compression via dism.exe)'
-$installEsd = Join-Path $P.IsoDir 'sources\install.esd'
-if (Test-Path $installEsd) { Remove-Item $installEsd -Force }
-$esdOk = $false
-# dism.exe is used instead of Export-WindowsImage: PS DISM cmdlet throws KeyNotFoundException on Recovery compression
-$null = & dism.exe /English /Export-Image /SourceImageFile:$($P.BaseWim) /SourceIndex:1 /DestinationImageFile:$($installEsd) /Compress:recovery /CheckIntegrity 2>&1 | Out-String
-if ($LASTEXITCODE -eq 0 -and (Test-Path $installEsd)) {
-    $esdOk = $true
-    Log ('install.esd: ' + [math]::Round((Get-Item $installEsd).Length / 1MB) + ' MB')
-} else {
-    Warn ('esd export failed (exit ' + $LASTEXITCODE + ') -> falling back to plain install.wim copy')
-    if (Test-Path $installEsd) { Remove-Item $installEsd -Force -ErrorAction SilentlyContinue }
-    Copy-Item -Path $P.BaseWim -Destination (Join-Path $P.IsoDir 'sources\install.wim') -Force
-    Log 'install.wim copied instead of esd'
+# ---- install image: LZX max, then LZMS via wimlib if still too big -------
+$targetGb = 3.0
+if ($env:PICXY_TARGET_ISO_GB) { $targetGb = [double]$env:PICXY_TARGET_ISO_GB }
+$targetBytes = [int64]($targetGb * 1073741824)
+$sourcesDir = Join-Path $P.IsoDir 'sources'
+$installWim = Join-Path $sourcesDir 'install.wim'
+$installEsd = Join-Path $sourcesDir 'install.esd'
+Remove-FileIfExists $installEsd
+Remove-FileIfExists $installWim
+
+Log 'exporting single-edition image with LZX (Compress:max)'
+$null = & dism.exe /English /Export-Image /SourceImageFile:$($P.BaseWim) /SourceIndex:1 /DestinationImageFile:$installWim /Compress:max /CheckIntegrity 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $installWim)) { throw ('LZX export failed: ' + $LASTEXITCODE) }
+$wimMB = [math]::Round((Get-Item $installWim).Length / 1MB)
+Log ('install.wim (LZX max): ' + $wimMB + ' MB')
+
+function Get-Wimlib {
+    $cmd = Get-Command wimlib-imagex.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    foreach ($p in @("$env:ProgramData\chocolatey\bin\wimlib-imagex.exe",
+                     "$env:ProgramFiles\wimlib\wimlib-imagex.exe",
+                     "$env:SystemDrive\ProgramData\chocolatey\lib\wimlib\tools\wimlib-imagex.exe")) {
+        if (Test-Path $p) { return $p }
+    }
+    return $null
 }
 
+if ((Get-Item $installWim).Length -gt $targetBytes) {
+    Log 'over target -> trying LZMS (solid) with wimlib'
+    $wimlib = Get-Wimlib
+    if (-not $wimlib -and (Get-Command choco.exe -ErrorAction SilentlyContinue)) {
+        & choco.exe install wimlib -y --no-progress 2>&1 | Out-String | Write-Host
+        $wimlib = Get-Wimlib
+    }
+    if ($wimlib) {
+        $tmpEsd = Join-Path $sourcesDir 'install.esd'
+        & $wimlib export $P.BaseWim 1 $tmpEsd --compress=LZMS --solid 2>&1 | Out-String | Write-Host
+        if ((Test-Path $tmpEsd) -and (Get-Item $tmpEsd).Length -gt 100MB) {
+            Log ('install.esd (LZMS solid): ' + [math]::Round((Get-Item $tmpEsd).Length / 1MB) + ' MB')
+            Remove-FileIfExists $installWim
+        } else { Warn 'wimlib export failed -> keeping LZX install.wim'; Remove-FileIfExists $tmpEsd }
+    } else { Warn 'wimlib unavailable -> keeping LZX install.wim' }
+}
+
+# ---- ISO -----------------------------------------------------------------
 Log 'building ISO with oscdimg'
 $adk = @(
     "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe",
@@ -63,7 +100,9 @@ New-Item -ItemType Directory -Force -Path $P.Out | Out-Null
 if (Test-Path $P.OutIso) { Remove-Item $P.OutIso -Force }
 & $oscdimg @oscdArgs
 if ($LASTEXITCODE -ne 0) { throw ('oscdimg failed: ' + $LASTEXITCODE) }
-$size = [math]::Round((Get-Item $P.OutIso).Length / 1GB, 2)
-Log ('ISO ready: ' + (Split-Path $P.OutIso -Leaf) + ' (' + $size + ' GB)')
+$gb = [math]::Round((Get-Item $P.OutIso).Length / 1GB, 2)
+$mb = [math]::Round((Get-Item $P.OutIso).Length / 1MB)
+Log ('ISO ready: ' + (Split-Path $P.OutIso -Leaf) + ' (' + $gb + ' GB / ' + $mb + ' MB)')
+if ($gb -gt 3.0) { Warn ('ISO is above the 3 GB beta target: ' + $gb + ' GB') } else { Log 'ISO is under the 3 GB beta target' }
 if (Test-Path $P.BaseWim) { Remove-Item $P.BaseWim -Force -ErrorAction SilentlyContinue; Log 'base wim deleted (disk freed)' }
 Log '=== Phase 60 done ==='

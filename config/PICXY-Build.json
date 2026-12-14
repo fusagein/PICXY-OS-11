@@ -1,6 +1,9 @@
 {
   "edition": 6,
-  "keep_store": false,
-  "keep_xbox": true,
-  "iso_url": "https://archive.org/download/win-11-22-h-2-english-x-64v-2_20230624/Win11_22H2_English_x64v2.iso"
+  "keep_store": true,
+  "keep_xbox": false,
+  "iso_url": "https://archive.org/download/win-11-22-h-2-english-x-64v-2_20230624/Win11_22H2_English_x64v2.iso",
+  "beta": true,
+  "target_iso_gb": 3,
+  "channel": "beta"
 }

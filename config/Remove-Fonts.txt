@@ -1,0 +1,108 @@
+# Lowercase font filenames deleted from the mounted image (Windows\Fonts).
+# Keep-list (never listed here): segoeui*, seguiemj, seguisym, marlett, tahoma, arial,
+# malgun* (ko), msgothic (ja), yugoth* (ja), meiryo* (ja)
+# --- Arabic / Persian ---
+almabh.ttf
+andlso.ttf
+arabtype.ttf
+majalla.ttf
+mitra.ttf
+nazli.ttf
+simpo.ttf
+urdtype.ttf
+dubai.ttf
+dubaibd.ttf
+ae_alarabiya.ttf
+ae_almateen.ttf
+ae_badiya.ttf
+# --- Chinese Simplified (Hans) ---
+msyh.ttc
+msyhbd.ttc
+msyhl.ttc
+msyhsb.ttf
+simsun.ttc
+simsunb.ttf
+simhei.ttf
+simkai.ttf
+simfang.ttf
+simli.ttf
+simyou.ttf
+deng.ttf
+dengb.ttf
+dengl.ttf
+# --- Chinese Traditional (Hant) ---
+msjh.ttc
+msjhbd.ttc
+msjhl.ttc
+mingliu.ttc
+mingliub.ttc
+# --- Hebrew ---
+ahronbd.ttf
+david.ttf
+davidbd.ttf
+frank.ttf
+gisha.ttf
+gishabd.ttf
+lvnmt.ttf
+narkisim.ttf
+rod.ttf
+# --- Indic ---
+aparaj.ttf
+aparajb.ttf
+kokila.ttf
+kokilab.ttf
+utsaah.ttf
+utsaahb.ttf
+mangal.ttf
+mangalb.ttf
+kartika.ttf
+kartikab.ttf
+latha.ttf
+lathab.ttf
+raavi.ttf
+raavib.ttf
+shruti.ttf
+shrutib.ttf
+tungaa.ttf
+tungab.ttf
+vrinda.ttf
+vrindab.ttf
+gautami.ttf
+gautamib.ttf
+iskpota.ttf
+iskpotab.ttf
+kalinga.ttf
+kalingab.ttf
+nirmala.ttf
+nirmalab.ttf
+nirmalas.ttf
+laila.ttf
+lailab.ttf
+bangla.ttf
+shonarb.ttf
+# --- Thai / Lao / Khmer / Myanmar ---
+angsana.ttf
+angsanab.ttf
+angsanau.ttf
+cordia.ttf
+cordiab.ttf
+cordiau.ttf
+leelawui.ttf
+leelawdb.ttf
+leelaui.ttf
+dokchamp.ttf
+mmrtext.ttf
+mmrtextb.ttf
+ntailu.ttf
+ntailub.ttf
+phagspa.ttf
+phagspab.ttf
+# --- Ethiopic / Georgian / Armenian / Syriac / Thaana / Cherokee ---
+ebrima.ttf
+ebrimabd.ttf
+nyala.ttf
+sylfaen.ttf
+estre.ttf
+mvboli.ttf
+gadugi.ttf
+gadugib.ttf

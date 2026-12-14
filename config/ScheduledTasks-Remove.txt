@@ -1,3 +1,4 @@
+# Scheduled task path fragments to delete (case-insensitive)
 UpdateOrchestrator
 WindowsUpdate
 InstallService
@@ -7,3 +8,10 @@ Application Experience
 Feedback
 Windows Error Reporting
 Maintenance\WinSAT
+XblGameSave
+SettingSync
+CloudRestore
+AppListBackup
+Siuf
+Data Integrity Scan
+Sysmain

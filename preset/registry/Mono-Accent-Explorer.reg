@@ -1,0 +1,60 @@
+﻿Windows Registry Editor Version 5.00
+
+; PICXY mono accent - no blue anywhere in the shell
+; palette: #101010 #151515 #1B1B1B #202020 / #F4F4F0 #EDEDE8 #E3E3DC
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\DWM]
+"AccentColor"=dword:ff727270
+"AccentColorInactive"=dword:ff505151
+"ColorizationColor"=dword:c4727270
+"ColorizationAfterglow"=dword:c4727270
+"ColorizationColorBalance"=dword:00000059
+"ColorizationAfterglowBalance"=dword:0000000a
+"ColorizationBlurBalance"=dword:00000001
+"ColorizationGlassAttribute"=dword:00000001
+"EnableWindowColorization"=dword:00000001
+"ColorPrevalence"=dword:00000001
+"AccentPalette"=hex:f4,f4,f0,00,d3,d3,d0,00,b3,b3,b0,00,92,92,90,00,\
+  72,72,70,00,51,51,50,00,1f,1f,1e,00,10,10,10,00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Accent]
+"AccentPalette"=hex:f4,f4,f0,00,d3,d3,d0,00,b3,b3,b0,00,92,92,90,00,\
+  72,72,70,00,51,51,50,00,1f,1f,1e,00,10,10,10,00
+"StartColorMenu"=dword:ff101010
+"AccentColorMenu"=dword:ff202020
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize]
+"AppsUseLightTheme"=dword:00000000
+"SystemUsesLightTheme"=dword:00000000
+"ColorPrevalence"=dword:00000001
+"EnableTransparency"=dword:00000000
+
+; Explorer + classic shell palette
+[HKEY_CURRENT_USER\Control Panel\Colors]
+"Window"="16 16 16"
+"WindowText"="244 244 240"
+"Menu"="16 16 16"
+"MenuText"="244 244 240"
+"MenuHilight"="244 244 240"
+"MenuBar"="21 21 21"
+"ButtonFace"="27 27 27"
+"ButtonText"="244 244 240"
+"ButtonHilight"="32 32 32"
+"ButtonShadow"="16 16 16"
+"ButtonDkShadow"="16 16 16"
+"3DLight"="32 32 32"
+"Hilight"="244 244 240"
+"HilightText"="16 16 16"
+"HotTrackingColor"="227 227 220"
+"GrayText"="227 227 220"
+"Scrollbar"="32 32 32"
+"InfoWindow"="21 21 21"
+"InfoText"="244 244 240"
+"ActiveTitle"="16 16 16"
+"InactiveTitle"="16 16 16"
+"GradientActiveTitle"="16 16 16"
+"GradientInactiveTitle"="16 16 16"
+"TitleText"="244 244 240"
+"InactiveTitleText"="227 227 220"
+"ActiveBorder"="32 32 32"
+"InactiveBorder"="27 27 27"
+"AppWorkspace"="16 16 16"

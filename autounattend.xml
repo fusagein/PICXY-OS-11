@@ -39,7 +39,7 @@
       </ImageInstall>
       <UserData>
         <AcceptEula>true</AcceptEula>
-        <FullName>PICXY</FullName>
+        <FullName>PICXY Team</FullName>
         <Organization>PICXY-OS</Organization>
         <ProductKey>
           <Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key>
@@ -50,9 +50,9 @@
   </settings>
   <settings pass="specialize">
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-      <ComputerName>PICXY-OS11</ComputerName>
-      <TimeZone>UTC</TimeZone>
-      <RegisteredOwner>PICXY</RegisteredOwner>
+      <ComputerName>PICXY-OS</ComputerName>
+      <TimeZone>Iran Standard Time</TimeZone>
+      <RegisteredOwner>PICXY Team</RegisteredOwner>
       <RegisteredOrganization>PICXY-OS</RegisteredOrganization>
     </component>
   </settings>
@@ -70,16 +70,16 @@
       <UserAccounts>
         <LocalAccounts>
           <LocalAccount wcm:action="add">
-            <Name>PICXY</Name>
-            <DisplayName>PICXY</DisplayName>
+            <Name>ADMIN</Name>
+            <DisplayName>ADMIN</DisplayName>
             <Group>Administrators</Group>
-            <Password><Value>PICXY</Value><PlainText>true</PlainText></Password>
+            <Password><Value></Value><PlainText>true</PlainText></Password>
           </LocalAccount>
         </LocalAccounts>
       </UserAccounts>
       <AutoLogon>
-        <Username>PICXY</Username>
-        <Password><Value>PICXY</Value><PlainText>true</PlainText></Password>
+        <Username>ADMIN</Username>
+        <Password><Value></Value><PlainText>true</PlainText></Password>
         <Enabled>true</Enabled>
         <LogonCount>2</LogonCount>
       </AutoLogon>
@@ -90,7 +90,7 @@
           <Description>PICXY-OS 11 first-run tuning</Description>
         </SynchronousCommand>
       </FirstLogonCommands>
-      <TimeZone>UTC</TimeZone>
+      <TimeZone>Iran Standard Time</TimeZone>
     </component>
   </settings>
 </unattend>

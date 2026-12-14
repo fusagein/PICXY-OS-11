@@ -26,19 +26,31 @@ if (Test-Path 'C:\Program Files\7-Zip\7z.exe') {
     & 'C:\Program Files\7-Zip\7z.exe' t $outIso | Select-Object -Last 4 | Write-Host
 }
 
-$partSize = '1900m'
-Log "splitting ISO into $partSize parts (no extraction needed)"
-$staging = Join-Path $P.Work 'zipstage'
-New-Item -ItemType Directory -Force -Path $staging | Out-Null
-Copy-Item $outIso (Join-Path $staging 'PICXY-OS11.iso') -Force -ErrorAction SilentlyContinue
-Push-Location $staging
-try {
-    & 'C:\Program Files\7-Zip\7z.exe' a -mx1 -v1900m (Join-Path $P.Out 'PICXY-OS11-22621.2283-x64.iso.7z.part') 'PICXY-OS11.iso' | Select-Object -Last 3 | Write-Host
-} finally { Pop-Location }
-# raw ISO stays out of the release (asset limit 2GB/asset) - parts are the deliverable
-if (Test-Path $outIso) { Remove-Item $outIso -Force -ErrorAction SilentlyContinue; Log 'raw iso removed from out/ (parts kept)' }
-if (Test-Path (Join-Path $staging 'PICXY-OS11.iso')) { Remove-Item (Join-Path $staging 'PICXY-OS11.iso') -Force -ErrorAction SilentlyContinue }
-if (Test-Path $P.Iso)   { Remove-Item $P.Iso -Force -ErrorAction SilentlyContinue }
-if (Test-Path $P.IsoDir){ Remove-Item $P.IsoDir -Recurse -Force -ErrorAction SilentlyContinue }
+$isoBytes = (Get-Item $outIso).Length
+$keepSingle = $false
+# GitHub release assets are capped at 2 GiB per file -> single ISO only when it fits
+if ($isoBytes -le 1900MB) {
+    Log ('ISO is ' + [math]::Round($isoBytes / 1MB) + ' MB -> single release asset')
+    $keepSingle = $true
+} else {
+    $partSize = '1900m'
+    Log "ISO is $([math]::Round($isoBytes / 1MB)) MB -> splitting into $partSize parts"
+    $staging = Join-Path $P.Work 'zipstage'
+    New-Item -ItemType Directory -Force -Path $staging | Out-Null
+    Copy-Item $outIso (Join-Path $staging 'PICXY-OS11.iso') -Force -ErrorAction SilentlyContinue
+    Push-Location $staging
+    try {
+        & 'C:\Program Files\7-Zip\7z.exe' a -mx1 -v1900m (Join-Path $P.Out 'PICXY-OS11-22621.2283-x64.iso.7z.part') 'PICXY-OS11.iso' | Select-Object -Last 3 | Write-Host
+    } finally { Pop-Location }
+    Remove-Item (Join-Path $staging 'PICXY-OS11.iso') -Force -ErrorAction SilentlyContinue
+    Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+}
+# the raw ISO only stays in out/ when it is the single asset
+if (-not $keepSingle -and (Test-Path $outIso)) {
+    Remove-Item $outIso -Force -ErrorAction SilentlyContinue
+    Log 'raw ISO removed from out/ (split parts are the deliverable)'
+}
+if (Test-Path $P.Iso)    { Remove-Item $P.Iso -Force -ErrorAction SilentlyContinue }
+if (Test-Path $P.IsoDir) { Remove-Item $P.IsoDir -Recurse -Force -ErrorAction SilentlyContinue }
 Get-ChildItem -Path $P.Out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB)}} | Format-Table -AutoSize | Out-String | Write-Host
 Log '=== Phase 70 done ==='
