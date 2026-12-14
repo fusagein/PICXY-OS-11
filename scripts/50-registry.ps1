@@ -235,3 +235,4 @@ finally {
     if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; try { Dismount-WindowsImage -Path $P.Mount -Discard } catch { Warn ('discard failed: ' + $_.Exception.Message) } }
 }
 Log '=== Phase 50 done ==='
+if (-not $ok) { throw 'phase-50-failed' }
