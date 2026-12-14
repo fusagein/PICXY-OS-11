@@ -1,0 +1,4 @@
+XblAuthManager=4
+XblGameSave=4
+XboxNetApiSvc=4
+XboxGipSvc=4

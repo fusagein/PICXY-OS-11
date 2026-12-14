@@ -1,0 +1,54 @@
+# PICXY-OS 11 :: provisioned AppX removal patterns (wildcards OK, case-insensitive)
+# Lines starting with # are ignored. Edit, commit, re-run the workflow.
+# --- Widgets / News / Weather ---
+MicrosoftWindows.Client.WebExperience
+Microsoft.BingWeather
+Microsoft.BingNews
+Microsoft.BingSearch
+Microsoft.MSN*
+# --- People / Chat / Teams ---
+Microsoft.People
+Microsoft.Windows.PeopleExperienceHost*
+MicrosoftTeams
+MSTeams
+# --- Cortana ---
+Microsoft.549981C3F5F10
+Microsoft.Windows.Cortana*
+# --- Consumer bloat ---
+Microsoft.MicrosoftOfficeHub
+Microsoft.MicrosoftSolitaireCollection
+Microsoft.SkypeApp
+Microsoft.GetHelp
+Microsoft.Getstarted
+Microsoft.WindowsFeedbackHub
+Microsoft.YourPhone
+MicrosoftCorporationII.MicrosoftFamily
+Microsoft.MicrosoftJournal
+Microsoft.PowerAutomateDesktop
+Clipchamp.Clipchamp
+Microsoft.Todos
+microsoft.windowscommunicationsapps
+Microsoft.WindowsMaps
+Microsoft.ZuneMusic
+Microsoft.ZuneVideo
+Microsoft.Microsoft3DViewer
+Microsoft.MSPaint
+Microsoft.Print3D
+Microsoft.3DBuilder
+Microsoft.MicrosoftStickyNotes
+Microsoft.WindowsAlarms
+Microsoft.WindowsSoundRecorder
+Microsoft.WindowsCamera
+Microsoft.OutlookForWindows
+Microsoft.Windows.DevHome
+MicrosoftCorporationII.QuickAssist
+Microsoft.Wallet
+Microsoft.Edge.GameAssist
+Microsoft.OneConnect
+Microsoft.NetworkSpeedTest
+Microsoft.NarratorQuickStart
+Microsoft.Windows.NarratorQuickStart
+# --- Security UI (Defender companion) ---
+Microsoft.SecHealthUI
+# --- OneDrive appx (if present) ---
+Microsoft.OneDriveSync

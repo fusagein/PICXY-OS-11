@@ -1,0 +1,11 @@
+# If a package name contains any of these, it is NEVER removed.
+Foundation
+MediaFoundation
+XPS
+Printing
+NetFx
+Notepad
+SSH
+Terminal
+LanguageFeatures
+WMIC

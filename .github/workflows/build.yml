@@ -1,0 +1,112 @@
+name: Build PICXY-OS 11
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: "Custom base ISO URL (leave empty = built-in source)"
+        required: false
+        default: ""
+      lcu_md5:
+        description: "Optional MD5 pin for KB5030219 msu"
+        required: false
+        default: ""
+  push:
+    branches: [ main ]
+    paths:
+      - "config/**"
+      - "scripts/**"
+      - "tweaks/**"
+      - "autounattend.xml"
+      - ".github/workflows/build.yml"
+
+concurrency:
+  group: picxy-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Strip + update + assemble ISO
+    runs-on: windows-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        shell: powershell
+        run: |
+          $targets = @(
+            'C:\Program Files\Microsoft SDKs',
+            'C:\Program Files (x86)\Android',
+            'C:\ProgramData\Microsoft\VisualStudio',
+            'C:\Program Files\dotnet',
+            'C:\Program Files\Google',
+            'C:\Program Files (x86)\Google',
+            'C:\Program Files\Microsoft Office',
+            "$env:AGENT_TOOLSDIRECTORY\Python",
+            "$env:AGENT_TOOLSDIRECTORY\Ruby"
+          )
+          foreach ($t in $targets) { if (Test-Path $t) { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
+          Get-PSDrive C | Select-Object @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
+
+      - name: Download base ISO + KB5030219
+        shell: bash
+        env:
+          PICXY_ISO_URL: ${{ github.event.inputs.iso_url }}
+          PICXY_LCU_MD5: ${{ github.event.inputs.lcu_md5 }}
+        run: bash scripts/download.sh
+
+      - name: Verify oscdimg available
+        shell: powershell
+        run: |
+          $p = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10" -Recurse -Filter oscdimg.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($p) { Write-Host "oscdimg: $($p.FullName)" } else { Write-Host "oscdimg NOT found - will rely on PATH" }
+
+      - name: Build pipeline (all phases)
+        shell: powershell
+        run: ./scripts/pipeline.ps1
+
+      - name: Collect outputs
+        shell: powershell
+        run: |
+          Get-ChildItem -Path out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB)}} | Format-Table -AutoSize | Out-String | Write-Host
+          if (Test-Path out\PICXY-OS11-22621.2283-x64.iso) { Write-Host "Main ISO exists" } else { Write-Host "::error::Main ISO missing"; exit 1 }
+
+      - name: Upload build info artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PICXY-OS11-build-info
+          path: out/BUILD_INFO.txt
+          retention-days: 30
+
+      - name: Publish GitHub Release with split parts
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "PICXY-OS 11 · 22621.2283 · build ${{ github.run_number }}"
+          body: |
+            **PICXY-OS 11** — Windows 11 22H2 Pro x64 · build **22621.2283** (last build before Copilot/Moment 4)
+
+            - 🧨 Defender fully removed (offline, policy + service + package + UI)
+            - 🔒 Windows Update locked at 22621.2283
+            - 🪶 Widgets / News / Weather / People / Teams / Cortana / Store / consumer apps removed at image level
+            - 🎮 Gaming tuning: GameDVR off, GPU priority 8, high-perf plan, timer values, mouse-accel off
+            - 🖥️ Fully unattended install (autounattend, local account `PICXY` / password `PICXY` — change it!)
+
+            ### Download
+            `PICXY-OS11-22621.2283-x64.iso.7z.part*` → download **all parts** → extract part `.001` with 7-Zip → get the ISO.
+
+            `BUILD_INFO.txt` contains size + SHA256. Flash the ISO to USB (Rufus).
+          files: out/*
+          fail_on_unmatched_files: true
+
+      - name: Job summary
+        if: always()
+        shell: bash
+        run: |
+          echo "### PICXY-OS 11 build" >> $GITHUB_STEP_SUMMARY
+          echo "- Run: [${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
+          echo "- ISO target: 22621.2283 Pro x64" >> $GITHUB_STEP_SUMMARY

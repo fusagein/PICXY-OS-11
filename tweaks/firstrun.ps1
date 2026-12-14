@@ -1,0 +1,44 @@
+# PICXY-OS 11 :: first logon (runs once as admin via autounattend FirstLogonCommands)
+$ErrorActionPreference = 'SilentlyContinue'
+$log = 'C:\PICXY\firstrun.log'
+Start-Transcript -Path $log -Append | Out-Null
+
+# --- high performance plan, no hibernate, no fast startup ---
+powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
+powercfg /hibernate off
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f
+
+# --- per-user bloat removal (belt & suspenders over provisioned cleanup) ---
+$kill = @('MicrosoftWindows.Client.WebExperience','Microsoft.BingWeather','Microsoft.BingNews','Microsoft.People','MSTeams','MicrosoftTeams','Clipchamp.Clipchamp','Microsoft.MicrosoftSolitaireCollection','Microsoft.GetHelp','Microsoft.WindowsFeedbackHub','Microsoft.YourPhone','Microsoft.ZuneMusic','Microsoft.ZuneVideo','Microsoft.OutlookForWindows','Microsoft.Todos','Microsoft.PowerAutomateDesktop','Microsoft.WindowsMaps','Microsoft.MicrosoftOfficeHub','Microsoft.WindowsAlarms','Microsoft.GamingApp','Microsoft.Xbox*','Microsoft.WindowsStore')
+foreach ($k in $kill) { Get-AppxPackage -Name $k | Remove-AppxPackage -ErrorAction SilentlyContinue }
+
+# --- widgets / chat / search UI off ---
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v TaskbarMn /t REG_DWORD /d 0 /f
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BingSearchEnabled /t REG_DWORD /d 0 /f
+
+# --- dark mode + less animations + best performance ---
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f
+reg add "HKCU\Control Panel\Desktop" /v UserPreferencesMask /t REG_BINARY /d 9012038010000000 /f
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 2 /f
+reg add "HKCU\Control Panel\Desktop" /v DragFullWindows /t REG_SZ /d 0 /f
+reg add "HKCU\Control Panel\Desktop" /v MenuShowDelay /t REG_SZ /d 0 /f
+
+# --- gaming: GameDVR off (user scope), mouse accel off ---
+reg add "HKCU\System\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f
+reg add "HKCU\Software\Microsoft\GameBar" /v AllowAutoGameMode /t REG_DWORD /d 1 /f
+reg add "HKCU\Software\Microsoft\GameBar" /v AutoGameModeEnabled /t REG_DWORD /d 1 /f
+reg add "HKCU\Control Panel\Mouse" /v MouseSpeed /t REG_SZ /d 0 /f
+reg add "HKCU\Control Panel\Mouse" /v MouseThreshold1 /t REG_SZ /d 0 /f
+reg add "HKCU\Control Panel\Mouse" /v MouseThreshold2 /t REG_SZ /d 0 /f
+
+# --- remove OneDrive startup + uninstall ---
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OneDrive /f
+Start-Process "$env:WINDIR\System32\OneDriveSetup.exe" -ArgumentList '/uninstall' -Wait -ErrorAction SilentlyContinue
+
+# --- finish ---
+Remove-Item 'C:\Windows\System32\WindowsPowerShell\v1.0\Modules\*' -Recurse -Force -ErrorAction SilentlyContinue
+reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f
+Set-Content -Path 'C:\PICXY\FIRST_RUN_DONE' -Value (Get-Date)
+Stop-Transcript | Out-Null

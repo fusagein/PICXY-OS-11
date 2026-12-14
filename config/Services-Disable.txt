@@ -1,0 +1,25 @@
+# name=StartValue  (4 = Disabled)
+wuauserv=4
+bits=4
+UsoSvc=4
+WaaSMedicSvc=4
+DoSvc=4
+InstallService=4
+dmwappushservice=4
+DiagTrack=4
+WSearch=4
+SysMain=4
+WerSvc=4
+WinDefend=4
+WdNisSvc=4
+Sense=4
+WdBoot=4
+WdFilter=4
+WdNisDrv=4
+SecurityHealthService=4
+MapsBroker=4
+lfsvc=4
+PhoneSvc=4
+RetailDemo=4
+SharedAccess=4
+PushToInstall=4

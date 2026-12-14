@@ -1,0 +1,232 @@
+# PICXY-OS 11 :: phase 50 - offline registry: bloat lockdown + gaming tuning + services
+. (Join-Path $PSScriptRoot 'common.ps1')
+Log '=== Phase 50 :: offline registry ==='
+Mount-PhaseImage $P.BaseWim
+$ok = $false
+try {
+    Mount-OfflineHives
+
+    $SYS = 'HKLM:\PICXY_SYSTEM'
+    $SW  = 'HKLM:\PICXY_SOFTWARE'
+    $CMP = 'HKLM:\PICXY_COMPONENTS'
+
+    # ================= Defender : nuclear removal =================
+    Log 'Defender :: policies + disable'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiSpyware' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiVirus' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender' 'AllowFastServiceStartup' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender' 'ServiceKeepAlive' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection' 'DisableRealtimeMonitoring' 1
+    Set-RegValue 'HKLM:\PICXY_COMPONENTS\AMSI' 'AmsiEnable' 0
+    $dd = 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows Defender'
+    foreach ($n in @('DisableAntiSpyware','DisableAntiVirus','ServiceStartState','Start')) { Set-RegValue $dd $n 1 }
+    Set-RegValue "$dd\Real-Time Protection" 'DisableRealtimeMonitoring' 1
+    Log 'Defender :: scheduled tasks removed'
+    $tdPath = Join-Path $P.Mount 'Windows\System32\Tasks\Microsoft\Windows\Windows Defender'
+    Remove-DirIfExists $tdPath
+    Log 'Defender :: WinSxS package cleanup'
+    $pkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageName -match 'Windows-Defender|Windows-Mp|Windows-Sense|SecHealth' })
+    foreach ($p in $pkgs) {
+        try { Remove-WindowsPackage -Path $P.Mount -PackageName $p.PackageName -NoRestart -ErrorAction Stop | Out-Null; Log ('defender pkg removed: ' + $p.PackageName) }
+        catch { Warn ('defender pkg kept: ' + $p.PackageName) }
+    }
+    Log 'Defender :: files + services'
+    $ws = Join-Path $P.Mount 'ProgramData\Microsoft\Windows Defender'
+    Remove-Item -LiteralPath $ws -Recurse -Force -ErrorAction SilentlyContinue
+    $pf = Join-Path $P.Mount 'Program Files\Windows Defender'
+    $pfAdv = Join-Path $P.Mount 'Program Files\Windows Defender Advanced Threat Protection'
+    Get-ChildItem -LiteralPath $pf -Filter 'MpCmdRun.exe' -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
+    Remove-DirIfExists $pfAdv
+    Remove-DirIfExists (Join-Path $P.Mount 'Program Files (x86)\Windows Defender')
+    Remove-DirIfExists (Join-Path $P.Mount 'Windows\SystemApps\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthSystray.exe')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthService.exe')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthAgent.dll')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthSSO.dll')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthHost.exe')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthProxyStub.dll')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\smartscreen.exe')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\smartscreenps.dll')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthCore.dll')
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' 'SmartScreenEnabled' 'Off' 'String'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\System' 'EnableSmartScreen' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Edge' 'SmartScreenEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\WTDS\Components' 'ServiceEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WTDS\Components' 'ServiceEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WTDS\Components' 'Notification_Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows Defender Security Center\Notifications' 'DisableNotifications' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Notifications' 'DisableNotifications' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\System' 'EnableMpEngine' 0
+
+    # ================= Windows Update : locked =================
+    Log 'Windows Update :: locked'
+    $wu = 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+    Set-RegValue $wu 'DoNotConnectToWindowsUpdateInternetLocations' 1
+    Set-RegValue $wu 'DisableWindowsUpdateAccess' 1
+    Set-RegValue $wu 'SetDisableUXWUAccess' 1
+    Set-RegValue $wu 'ExcludeWUDriversInQualityUpdate' 1
+    Set-RegValue "$wu\AU" 'NoAutoUpdate' 1
+    Set-RegValue "$wu\AU" 'AUOptions' 1
+    Set-RegValue "$wu\AU" 'NoAutoRebootWithLoggedOnUsers' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update' 'AUOptions' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update' 'NoAutoUpdate' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' 'SearchOrderConfig' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata' 'PreventDeviceMetadataFromNetwork' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Appx' 'BlockNonAdminUserInstall' 1
+    $uif = 'HKLM:\PICXY_SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+    Set-RegValue $uif 'RestartNotificationsAllowed2' 0
+    Set-RegValue $uif 'IsExpedited' 0
+    Set-RegValue $uif 'AllowMUUpdateService' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'SettingsPageVisibility' 'hide:windowsupdate;maps;gaming-broadcasting' 'String'
+
+    # ================= Weather / Widgets / News / People / Copilot kill-switches =================
+    Log 'Bloat kill-switches'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Dsh' 'AllowNewsAndInterests' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'EnableDynamicContentInWSB' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Feeds' 'EnableFeeds' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Chat' 'ChatIcon' 3
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarDa' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarMn' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Explorer' 'HideSCAMeetNow' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Search' 'BingSearchEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Search' 'CortanaConsent' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowCortana' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowSearchToUseLocation' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'DisableWebSearch' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'ConnectedSearchUseWeb' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'DisableCloudSearch' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\Shell\Bags\1\Desktop' 'FOLDERID_AppsFolder' '{00000000-0000-0000-0000-000000000000}' 'String'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Software\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\Shell\Copilot' 'IsCopilotAvailable' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\Shell\Copilot' 'CopilotDisabled' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings' 'CopilotButtonEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableWindowsConsumerFeatures' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableConsumerAccountStateContent' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableCloudOptimizedContent' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338388Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338389Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353694Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353696Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SystemPaneSuggestionsEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SoftLandingEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'RotatingLockScreenEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SilentInstalledAppsEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement' 'ScoobeSystemSettingEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE' 'PrivacyConsentStatus' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE' 'DisablePrivacyExperience' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\OOBE' 'DisablePrivacyExperience' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'DisableAutomaticRestartSignOn' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo' 'DisabledByGroupPolicy' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' 0
+
+    # ================= Diagnostics / telemetry OFF =================
+    Log 'Telemetry OFF'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'DoNotShowFeedbackNotifications' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\Performance' 'Disabled' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\AppCompat' 'AITEnable' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\AppCompat' 'DisableInventory' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\AppCompat' 'DisableUAR' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\SQMClient\Windows' 'CEIPEnable' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\SQMClient\Windows' 'CEIPEnable' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\WDI' 'ScenarioExecutionEnabled' 0
+    Remove-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' 'StartupApproved'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Appraiser' 'HaveUploadedForTarget' 1
+
+    # ================= Explorer / gaming QoL =================
+    Log 'Explorer + gaming QoL'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarSmallIcons' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'TaskbarGlomLevel' 2
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Hidden' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'LaunchTo' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowSyncProviderNotifications' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowTaskViewButton' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowCortanaButton' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'ShowCopilotButton' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoBluetoothOperations' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoLowDiskSpaceChecks' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoInstrumentation' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoResolveTrack' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoResolveSearch' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoRecentDocsHistory' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoStartMenuMFUprogramsList' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoSMHelp' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoUseStoreOpenWith' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'ExplorerNoAutoPlay' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'ShowSuperHidden' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'DisableSearchBoxSuggestions' 1
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'ShowWeather' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'HideSCAWeather' 1
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Mouse' 'MouseHoverTime' 100
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Mouse' 'MouseSpeed' '0' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Mouse' 'MouseThreshold1' '0' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Mouse' 'MouseThreshold2' '0' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'MenuShowDelay' '0' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'WaitToKillAppTimeout' '1500' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'AutoEndTasks' '1' 'String'
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control' 'WaitToKillServiceTimeout' '1500' 'String'
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Session Manager\Executive' 'AdditionalCriticalWorkerThreads' 32
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Session Manager\Executive' 'AdditionalDelayedWorkerThreads' 32
+
+    # ================= Games : GameDVR off + GPU priority + timer resolution =================
+    Log 'Games profile'
+    $g = 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+    Set-RegValue $g 'NetworkThrottlingIndex' 4294967295
+    Set-RegValue $g 'SystemResponsiveness' 0
+    Set-RegValue "$g\Tasks\Games" 'Affinity' 0
+    Set-RegValue "$g\Tasks\Games" 'Background Only' 'False' 'String'
+    Set-RegValue "$g\Tasks\Games" 'Clock Rate' 10000
+    Set-RegValue "$g\Tasks\Games" 'GPU Priority' 8
+    Set-RegValue "$g\Tasks\Games" 'Priority' 6
+    Set-RegValue "$g\Tasks\Games" 'Scheduling Category' 'High' 'String'
+    Set-RegValue "$g\Tasks\Games" 'SFIO Priority' 'High' 'String'
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' 38
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'HistoricalCaptureEnabled' 0
+
+    # ================= Services =================
+    Log 'Services disabled'
+    foreach ($line in (Get-CfgList 'Services-Disable.txt')) {
+        $parts = $line -split '='
+        if ($parts.Count -eq 2) { Set-SvcStart $parts[0].Trim() ([int]$parts[1].Trim()) }
+    }
+    if (-not $P.KeepXbox) {
+        foreach ($line in (Get-CfgList 'Services-Disable-NoXbox.txt')) {
+            $parts = $line -split '='
+            if ($parts.Count -eq 2) { Set-SvcStart $parts[0].Trim() ([int]$parts[1].Trim()) }
+        }
+    }
+    Set-SvcStart 'msiserver' 3
+    Set-SvcStart 'TrustedInstaller' 3
+    Set-SvcStart 'DeviceInstall' 3
+    Set-SvcStart 'gpsvc' 2
+
+    # ================= Scheduled tasks =================
+    Log 'Scheduled tasks pruned'
+    $tasksRoot = Join-Path $P.Mount 'Windows\System32\Tasks'
+    foreach ($t in (Get-CfgList 'ScheduledTasks-Remove.txt')) {
+        $full = Join-Path $tasksRoot $t
+        Remove-DirIfExists $full
+    }
+    $cu = Join-Path $tasksRoot 'Microsoft\Windows\Customer Experience Improvement Program'
+    Remove-DirIfExists $cu
+
+    # ================= First-run + SetupComplete markers =================
+    Log 'First run scripts'
+    $setupDir = 'Windows\Setup\Scripts'
+    New-Item -ItemType Directory -Force -Path (Join-Path $P.Mount $setupDir) | Out-Null
+    Copy-Item -Path (Join-Path $P.Oem '$OEM$\$$\Setup\Scripts\SetupComplete.cmd') -Destination (Join-Path $P.Mount $setupDir) -Force
+
+    $ok = $true
+}
+finally {
+    Dismount-OfflineHives
+    if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; Dismount-WindowsImage -Path $P.Mount -Discard }
+}
+Log '=== Phase 50 done ==='

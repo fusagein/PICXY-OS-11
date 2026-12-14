@@ -1,0 +1,8 @@
+# Windows capabilities to remove (matched as wildcards around the token)
+StepsRecorder
+QuickAssist
+MathRecognizer
+InternetExplorer
+Hello.Face
+WordPad
+MediaPlayer

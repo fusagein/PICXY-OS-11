@@ -1,0 +1,10 @@
+# DISM package-name tokens (matched as *token*). Whitelist wins first.
+InternetExplorer-Optional
+Hello-Face-Package
+StepsRecorder
+QuickAssist
+ContactSupport
+WordPad
+MediaPlayer-Package
+PowerShell-ISE
+Client-WebExperience

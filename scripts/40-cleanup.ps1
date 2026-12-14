@@ -1,0 +1,71 @@
+# PICXY-OS 11 :: phase 40 - strip appx + capabilities + packages + system apps
+. (Join-Path $PSScriptRoot 'common.ps1')
+Log '=== Phase 40 :: strip content ==='
+Mount-PhaseImage $P.BaseWim
+$ok = $false
+try {
+    $patterns = @()
+    $patterns += Get-CfgList 'Remove-Appx.txt'
+    if (-not $P.KeepStore) { $patterns += Get-CfgList 'Remove-Appx-Store.txt' }
+    if (-not $P.KeepXbox)  { $patterns += Get-CfgList 'Remove-Appx-Xbox.txt' }
+
+    $prov = @(Get-AppxProvisionedPackage -Path $P.Mount)
+    Log ('provisioned appx found: ' + $prov.Count)
+    $removed = 0
+    foreach ($pkg in $prov) {
+        $name = $pkg.PackageName
+        if (Test-NameMatch $name $patterns) {
+            try {
+                Remove-AppxProvisionedPackage -Path $P.Mount -PackageName $name -ErrorAction Stop | Out-Null
+                Log ('appx removed: ' + $name)
+                $removed++
+            } catch { Warn ('appx failed: ' + $name + ' :: ' + $_.Exception.Message) }
+        }
+    }
+    Log ('appx removed total: ' + $removed)
+
+    foreach ($token in (Get-CfgList 'Remove-Capabilities.txt')) {
+        $cands = @(Get-WindowsCapability -Path $P.Mount | Where-Object { $_.Name -like ('*' + $token + '*') -and $_.State -eq 'Installed' })
+        foreach ($c in $cands) {
+            try {
+                Remove-WindowsCapability -Path $P.Mount -Name $c.Name -ErrorAction Stop | Out-Null
+                Log ('capability removed: ' + $c.Name)
+            } catch { Warn ('capability failed: ' + $c.Name + ' :: ' + $_.Exception.Message) }
+        }
+    }
+
+    $tokens = Get-CfgList 'Remove-Package-Tokens.txt'
+    $whitelist = Get-CfgList 'Remove-Package-Whitelist.txt'
+    $allPkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageState -in @('Installed', 'InstallPending', 'Staged') })
+    Log ('DISM packages found: ' + $allPkgs.Count)
+    foreach ($pkg in $allPkgs) {
+        $name = $pkg.PackageName
+        $up = $name.ToUpperInvariant()
+        $skip = $false
+        foreach ($w in $whitelist) { if ($up.Contains($w.ToUpperInvariant())) { $skip = $true; break } }
+        if ($skip) { continue }
+        foreach ($t in $tokens) {
+            if ($up.Contains($t.ToUpperInvariant())) {
+                try {
+                    Remove-WindowsPackage -Path $P.Mount -PackageName $name -NoRestart -ErrorAction Stop | Out-Null
+                    Log ('package removed: ' + $name)
+                } catch { Warn ('package failed: ' + $name + ' :: ' + $_.Exception.Message) }
+                break
+            }
+        }
+    }
+
+    $sysApps = Join-Path $P.Mount 'Windows\SystemApps'
+    if (Test-Path $sysApps) {
+        foreach ($pat in (Get-CfgList 'SystemApps-Remove.txt')) {
+            Get-ChildItem -LiteralPath $sysApps -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -like $pat } |
+                ForEach-Object { Remove-DirIfExists $_.FullName }
+        }
+    }
+    $ok = $true
+}
+finally {
+    if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; Dismount-WindowsImage -Path $P.Mount -Discard }
+}
+Log '=== Phase 40 done ==='

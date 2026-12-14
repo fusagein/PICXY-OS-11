@@ -1,0 +1,4 @@
+MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy
+Microsoft.Windows.PeopleExperienceHost_cw5n1h2txyewy
+Microsoft.Windows.SecHealthUI_cw5n1h2txyewy
+Microsoft.Windows.Cortana_cw5n1h2txyewy

@@ -1,0 +1,9 @@
+UpdateOrchestrator
+WindowsUpdate
+InstallService
+WaaSMedic
+Customer Experience Improvement Program
+Application Experience
+Feedback
+Windows Error Reporting
+Maintenance\WinSAT

@@ -1,0 +1,3 @@
+# removed only when keep_store = false
+Microsoft.WindowsStore
+Microsoft.StorePurchaseApp

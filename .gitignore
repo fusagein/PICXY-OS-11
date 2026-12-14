@@ -1,0 +1,8 @@
+work/
+artifacts/
+out/
+*.iso
+*.wim
+*.esd
+*.msu
+*.part*
