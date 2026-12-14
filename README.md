@@ -31,7 +31,7 @@ PICXY-OS 11 is not a "tweak script on top of Windows" — it is a **build pipeli
 | **Edition** | Windows 11 Pro x64 (single-edition image) |
 | **Install** | fully unattended · user `ADMIN` · **no password** · computer `PICXY-OS` |
 | **Volume label** | `OS` |
-| **Look** | monochrome PICXY palette (`#101010` → `#F4F4F0`), dark by default |
+| **Look** | monochrome PICXY palette (`#101010` → `#F4F4F0`), dark by default — registry **and** `aero.msstyles` patched (SecureUxTheme hooks baked in) |
 | **Build** | GitHub Actions, `windows-latest`, ~2–3 h, release per run |
 
 ---
@@ -149,6 +149,7 @@ or push to `main` — the workflow in `.github/workflows/build.yml` does everyth
 | `40` | AppX / capabilities / packages / system apps |
 | `45` | WinRE, fonts, leftovers, `ResetBase` |
 | `50` | offline registry (HKLM/SOFTWARE/SYSTEM/COMPONENTS/DEFAULT) |
+| `55` | theme: `aero.msstyles` colour patch + SecureUxTheme hooks + rollback helper |
 | `60` | LZX → LZMS recompression, `oscdimg` |
 | `70` | verify, SHA256, split, release |
 
@@ -156,7 +157,7 @@ or push to `main` — the workflow in `.github/workflows/build.yml` does everyth
 
 ## ⚠️ Known limits (beta)
 
-- **uxtheme / msstyles patch is not in this build.** The shell palette is applied through registry (`AccentPalette`, `Control Panel\Colors`); a handful of blue glyphs inside `aero.msstyles` will remain until the patched theme lands.
+- **Theme is patched but experimental:** `aero.msstyles` accent colours are rewritten to the PICXY grayscale and `SecureUxTheme` IFEO hooks are baked in so the modified style loads. `C:\PICXY\theme-rollback.cmd` restores the stock style and removes the hooks in one click.
 - **Icon shape is stock** — only colour is changed (`TEXTCOLOR`). Replacing glyph shapes needs a custom icon font or atlas rebuild.
 - **Laptop behaviour is desktop-tuned:** high-performance power plan, no hibernate. On battery this drains faster.
 - **No encryption, no recovery, no Defender** — by design. Keep external backups.

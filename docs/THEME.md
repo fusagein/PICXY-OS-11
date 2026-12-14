@@ -39,9 +39,25 @@ Values: `#F4F4F0` normal · `#EDEDE8` hover · `#E3E3DC` pressed · `#9A9A95` di
 
 Glyphs that are real PNGs inside `aero.msstyles` (`IMAGEFILE` / `GLYPHIMAGEFILE`) cannot be recoloured by a property — they need an atlas image edit. Those will be listed after the first themed build.
 
-## Not in this beta
+## msstyles patch (phase 55)
 
-- patched `aero.msstyles` (uxtheme) — needs `msstyleEditor` + a signature-structure patch, optionally `SecureUxTheme` IFEO hooks baked into the image
-- custom icon font (`SegoeIcons.ttf`) or `.mun` icon packs
+`aero.msstyles` is patched **offline in the image** by rewriting accent colour entries (COLORREF little-endian `R,G,B,00`):
 
-Both are queued in [`ROADMAP.md`](ROADMAP.md).
+| Original | Replaced by | Used for |
+|---|---|---|
+| `#2899F5` `#4CC2FF` `#60CDFF` `#99EBFF` | `#F4F4F0` | light accent tints |
+| `#0078D4` `#0067C0` `#005FB8` `#106EBE` `#0F6CBD` `#2B88D8` | `#E3E3DC` | main accent |
+| `#005A9E` `#004E8C` `#1A6FC4` `#00B7C3` | `#9A9A95` | dark accent |
+
+The stock file is kept as `aero.msstyles.stock` and `VSCache` is removed so stale glyph caches do not survive.
+
+Because Windows requires a Microsoft signature on visual styles, the phase also bakes **SecureUxTheme 4.0.0** in memory-only mode: `SecureUxTheme.dll` into `System32` plus `VerifierDlls`/`GlobalFlag=0x100` under `Image File Execution Options` for `winlogon.exe`, `LogonUI.exe`, `explorer.exe`, `SystemSettings.exe`. No driver, no Secure Boot change.
+
+**Rollback:** run `C:\PICXY\theme-rollback.cmd` (restores the stock style and deletes the four IFEO values).
+
+## Still queued
+
+- custom icon font (`SegoeIcons.ttf`) or per-part `GLYPHIMAGEFILE` overrides
+- `imageres.dll.mun` icon packs
+
+See [`ROADMAP.md`](ROADMAP.md).

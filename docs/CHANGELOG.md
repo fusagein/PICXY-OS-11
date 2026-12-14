@@ -1,6 +1,8 @@
 # Changelog
 
 ## v0.1-beta — first public beta
+- pipeline: new phase `55-theme` — `aero.msstyles` accent colours rewritten to grayscale, SecureUxTheme 4.0.0 hooks baked offline, rollback helper
+- firstrun: CompactOS (`/compactos:always`) with SSD guard
 - pipeline: new phase `45-slim` (WinRE, leftovers, `ResetBase`)
 - pipeline: `60` now exports **LZX max** and falls back to **LZMS solid** via wimlib when the image is still above the 3 GB target
 - pipeline: `70` uploads a single ISO when it fits, splits into `.7z.part*` otherwise

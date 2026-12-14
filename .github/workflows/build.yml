@@ -97,6 +97,7 @@ jobs:
         shell: powershell
         env:
           PICXY_TARGET_ISO_GB: "3"
+          PICXY_ENABLE_THEME_HOOKS: "true"
         run: ./scripts/pipeline.ps1
 
       - name: Collect outputs
@@ -142,7 +143,9 @@ jobs:
             | Hibernate / Fast Startup / System Restore / WinRE | removed |
             | Store · Calculator · Camera · .NET 3.5 + 4.8 · DirectX · VC++ | **kept** |
             | Fonts | en + emoji + symbol + ja + ko kept, 6 script packs dropped |
-            | Accent / shell palette | monochrome PICXY palette (`#101010 → #F4F4F0`) |
+            | Accent / shell palette | monochrome PICXY palette (`#101010 → #F4F4F0`), registry **and** `aero.msstyles` patched |
+            | Theme loader | SecureUxTheme 4.0.0 baked offline (IFEO hooks) + `C:\PICXY\theme-rollback.cmd` |
+            | CompactOS | XPRESS4K on SSD, applied on first logon |
 
             ### Install
             - user `ADMIN`, **no password**, auto-logon, computer name `PICXY-OS`
@@ -152,7 +155,8 @@ jobs:
             `PICXY-OS11-22621.2283-Pro-x64.iso` (single file) or `.7z.part*` (extract part `.001` with 7-Zip).
             `BUILD_INFO.txt` has size + SHA256.
 
-            > Beta: preset studio output is not fully applied yet (uxtheme/msstyles patch, icon font, laptop profile).
+            > Beta notes: theme patch is experimental — if the shell ever looks broken run
+            > `C:\PICXY\theme-rollback.cmd` and restart. Icon *shapes* and the laptop power profile are still queued.
           files: out/*
           fail_on_unmatched_files: true
 

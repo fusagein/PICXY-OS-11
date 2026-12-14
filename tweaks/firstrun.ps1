@@ -47,6 +47,18 @@ if (Test-Path $regDir) {
     }
 }
 
+# --- CompactOS (XPRESS4K) on SSD only: saves disk, negligible cost on NVMe ---
+try {
+    $part = Get-Partition -DriveLetter ($env:SystemDrive.Substring(0, 1))
+    $pd   = Get-PhysicalDisk -DeviceNumber (Get-Disk -Number $part.DiskNumber).Number
+    if ($pd.MediaType -eq 'SSD') {
+        Write-Host ('CompactOS: SSD (' + $pd.FriendlyName + ') -> compact /compactos:always')
+        & compact.exe /compactos:always | Out-Null
+    } else {
+        Write-Host ('CompactOS: MediaType=' + $pd.MediaType + ' -> skipped (HDD/eMMC)')
+    }
+} catch { Write-Host ('CompactOS skipped: ' + $_.Exception.Message) }
+
 # --- finish ---
 Remove-Item 'C:\Windows\System32\WindowsPowerShell\v1.0\Modules\*' -Recurse -Force -ErrorAction SilentlyContinue
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f
