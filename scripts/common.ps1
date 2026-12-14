@@ -126,6 +126,7 @@ function Mount-PhaseImage {
         if ($s) { Log ('discarding stale mount ' + $s.MountPath); Dismount-WindowsImage -Path $s.MountPath -Discard }
     }
     if (Test-Path $P.Mount) { Remove-Item -LiteralPath $P.Mount -Recurse -Force -ErrorAction SilentlyContinue }
+    New-Item -ItemType Directory -Force -Path $P.Mount | Out-Null
     Log ('mounting ' + $ImagePath)
     Mount-WindowsImage -ImagePath $ImagePath -Index 1 -Path $P.Mount | Out-Null
 }
