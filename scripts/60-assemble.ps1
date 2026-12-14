@@ -17,6 +17,7 @@ $bootWim = Join-Path $P.IsoDir 'sources\boot.wim'
 $bootMount = Join-Path $P.Work 'boot'
 if (Test-Path $bootMount) { Remove-Item $bootMount -Recurse -Force -ErrorAction SilentlyContinue }
 New-Item -ItemType Directory -Force -Path $bootMount | Out-Null
+if (Test-Path $bootWim) { & attrib.exe -R $bootWim | Out-Null }
 Log 'injecting $OEM$ / autounattend into boot.wim (index 2 = setup)'
 Mount-WindowsImage -ImagePath $bootWim -Index 2 -Path $bootMount | Out-Null
 $okBoot = $false

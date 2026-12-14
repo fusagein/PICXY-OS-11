@@ -16,6 +16,8 @@ try {
     Log 'copying ISO payload'
     robocopy $srcRoot $P.IsoDir /E /XF install.wim install.esd /NFL /NDL /NJH /NJS /R:2 /W:2 | Out-Null
     if ($LASTEXITCODE -ge 8) { throw ('robocopy failed: ' + $LASTEXITCODE) }
+    Log 'clearing read-only attributes (boot.wim from ISO comes read-only)'
+    & attrib.exe -R (Join-Path $P.IsoDir '*') /S /D | Out-Null
 }
 finally { Dismount-DiskImage -ImagePath $P.Iso | Out-Null }
 Log 'staging $OEM$ (sources) + autounattend (root)'

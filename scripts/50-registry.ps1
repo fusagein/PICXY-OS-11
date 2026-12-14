@@ -4,6 +4,13 @@ Log '=== Phase 50 :: offline registry ==='
 Mount-PhaseImage $P.BaseWim
 $ok = $false
 try {
+    # DISM package ops MUST run before offline hives are loaded (loaded hives lock the image's registry files)
+    Log 'Defender :: WinSxS package cleanup (pre-hive)'
+    $pkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageName -match 'Windows-Defender|Windows-Mp|Windows-Sense|SecHealth' })
+    foreach ($p in $pkgs) {
+        try { Remove-WindowsPackage -Path $P.Mount -PackageName $p.PackageName -NoRestart -ErrorAction Stop | Out-Null; Log ('defender pkg removed: ' + $p.PackageName) }
+        catch { Warn ('defender pkg kept: ' + $p.PackageName) }
+    }
     Mount-OfflineHives
 
     $SYS = 'HKLM:\PICXY_SYSTEM'
@@ -24,12 +31,6 @@ try {
     Log 'Defender :: scheduled tasks removed'
     $tdPath = Join-Path $P.Mount 'Windows\System32\Tasks\Microsoft\Windows\Windows Defender'
     Remove-DirIfExists $tdPath
-    Log 'Defender :: WinSxS package cleanup'
-    $pkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageName -match 'Windows-Defender|Windows-Mp|Windows-Sense|SecHealth' })
-    foreach ($p in $pkgs) {
-        try { Remove-WindowsPackage -Path $P.Mount -PackageName $p.PackageName -NoRestart -ErrorAction Stop | Out-Null; Log ('defender pkg removed: ' + $p.PackageName) }
-        catch { Warn ('defender pkg kept: ' + $p.PackageName) }
-    }
     Log 'Defender :: files + services'
     $ws = Join-Path $P.Mount 'ProgramData\Microsoft\Windows Defender'
     Remove-Item -LiteralPath $ws -Recurse -Force -ErrorAction SilentlyContinue
