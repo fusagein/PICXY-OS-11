@@ -45,9 +45,7 @@ jobs:
             'C:\Program Files\dotnet',
             'C:\Program Files\Google',
             'C:\Program Files (x86)\Google',
-            'C:\Program Files\Microsoft Office',
-            "$env:AGENT_TOOLSDIRECTORY\Python",
-            "$env:AGENT_TOOLSDIRECTORY\Ruby"
+            'C:\Program Files\Microsoft Office'
           )
           foreach ($t in $targets) { if (Test-Path $t) { Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue } }
           Get-PSDrive C | Select-Object @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}
@@ -60,11 +58,30 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/download.sh
 
-      - name: Verify oscdimg available
+      - name: Ensure oscdimg (Windows ADK Deployment Tools)
         shell: powershell
         run: |
-          $p = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10" -Recurse -Filter oscdimg.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($p) { Write-Host "oscdimg: $($p.FullName)" } else { Write-Host "oscdimg NOT found - will rely on PATH" }
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe",
+            "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\Oscdimg\oscdimg.exe",
+            "${env:ProgramFiles}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe"
+          )
+          $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $found) {
+            $found = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10" -Recurse -Filter oscdimg.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $found) {
+            Write-Host "oscdimg not present -> installing ADK Deployment Tools"
+            $adk = Join-Path $env:TEMP 'adksetup.exe'
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/?linkid=2289980' -OutFile $adk -UseBasicParsing
+            $sig = Get-AuthenticodeSignature $adk
+            if ($sig.Status -ne 'Valid') { Write-Host '::error::ADK installer signature invalid'; exit 1 }
+            Start-Process -FilePath $adk -Wait -ArgumentList '/quiet /ceip off /norestart /features OptionId.DeploymentTools'
+            $found = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10" -Recurse -Filter oscdimg.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $found) { Write-Host '::error::oscdimg still not found after ADK install'; exit 1 }
+          Write-Host "oscdimg ready: $found"
+          Add-Content -Path $env:GITHUB_PATH -Value (Split-Path $found -Parent)
 
       - name: Build pipeline (all phases)
         shell: powershell

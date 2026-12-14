@@ -15,4 +15,5 @@ try {
 finally {
     if ($ok) { Save-PhaseImage } else { Log 'update failed -> discarding mount'; Dismount-WindowsImage -Path $P.Mount -Discard }
 }
+if (-not $ok) { throw 'KB5030219 failed to install - build cannot reach 22621.2283' }
 Log '=== Phase 30 done ==='

@@ -67,9 +67,9 @@ PYEOF
 
 asset_id(){ awk -v n="$1" '$1==n {print $2}' "$CH/assets.map" 2>/dev/null | head -1; }
 
-fetch_asset(){ # name dest
+fetch_asset(){ # name dest  (direct release URL - no API rate limit)
   curl -fsSL --retry 6 --retry-delay 3 -H "Authorization: Bearer $GH_TOKEN" \
-    "https://api.github.com/repos/$REPO/releases/assets/$(asset_id "$1")" -o "$2"
+    "https://github.com/$REPO/releases/download/$CACHE_TAG/$1" -o "$2"
 }
 export -f asset_id fetch_asset 2>/dev/null || true
 
@@ -85,9 +85,10 @@ if [ "$CACHE_OK" = "1" ] && [ "$RESTORE_MODE" != "off" ] && [ -n "$PY" ]; then
         log "restoring LCU: ${#LC[@]} chunks"
         mkdir -p "$CH/lcu"; rm -f "$CH/lcu/"*
         export GH_TOKEN REPO CH
-        for name in "${LC[@]}"; do
-          fetch_asset "$name" "$CH/lcu/$name" || { log "lcu chunk failed: $name"; break; }
-        done
+        printf '%s\n' "${LC[@]}" > "$CH/lcu.list"
+        get_lcu_chunk(){ fetch_asset "$1" "$CH/lcu/$1"; }
+        export -f get_lcu_chunk 2>/dev/null || true
+        cat "$CH/lcu.list" | xargs -P 6 -I{} bash -c 'get_lcu_chunk "$@"' _ {} || true
         cat "$CH/lcu/"kb5030219-x64.msu.lcu.* > "$DL/kb5030219-x64.msu" 2>/dev/null || true
         rm -rf "$CH/lcu"
         sz=$(stat -c%s "$DL/kb5030219-x64.msu" 2>/dev/null || echo 0)

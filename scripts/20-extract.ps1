@@ -19,6 +19,8 @@ try {
 }
 finally { Dismount-DiskImage -ImagePath $P.Iso | Out-Null }
 Log 'staging $OEM$ (sources) + autounattend (root)'
-Copy-Item -LiteralPath (Join-Path $P.Oem '$OEM$') -Destination (Join-Path $P.IsoDir 'sources') -Recurse -Force
+$oemSrc = Join-Path $P.Oem '$OEM$'
+if (-not (Test-Path -LiteralPath $oemSrc)) { throw ('oem payload missing from repo: ' + $oemSrc) }
+Copy-Item -LiteralPath $oemSrc -Destination (Join-Path $P.IsoDir 'sources') -Recurse -Force
 Copy-Item -Path (Join-Path $P.Root 'autounattend.xml') -Destination (Join-Path $P.IsoDir 'autounattend.xml') -Force
 Log '=== Phase 20 done ==='
