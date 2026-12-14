@@ -26,6 +26,7 @@ Mount-PhaseImage $P.BaseWim
 $ok = $false
 try {
     # ---- 2) copy payload + IFEO hooks ----
+    try {
     $hooks = ($env:PICXY_ENABLE_THEME_HOOKS -ne 'false')
     if ($sutDll -and $hooks) {
         $sys32 = Join-Path $P.Mount 'Windows\System32'
@@ -53,8 +54,10 @@ try {
     } else {
         Log 'theme hooks disabled or payload missing -> registry colours only'
     }
+    } catch { Warn ('IFEO hook stage failed (non-fatal): ' + $_.Exception.Message) }
 
     # ---- 3) aero.msstyles colour patch (stock blues -> PICXY grayscale) ----
+    try {
     $themeDir = Join-Path $P.Mount 'Windows\Resources\Themes\aero'
     $msstyle  = Join-Path $themeDir 'aero.msstyles'
     if (Test-Path $msstyle) {
@@ -109,8 +112,10 @@ try {
             Remove-DirIfExists (Join-Path $themeDir $rel)
         }
     } else { Warn 'aero.msstyles not found' }
+    } catch { Warn ('msstyles patch failed (non-fatal): ' + $_.Exception.Message) }
 
     # ---- 4) rollback helper inside the image ----
+    try {
     $picxy = Join-Path $P.Mount 'PICXY'
     New-Item -ItemType Directory -Force -Path $picxy | Out-Null
     @'
@@ -125,6 +130,7 @@ echo Theme restored. Restart to apply.
 pause
 '@ | Set-Content -Path (Join-Path $picxy 'theme-rollback.cmd') -Encoding ASCII
     Log 'rollback helper written: C:\PICXY\theme-rollback.cmd'
+    } catch { Warn ('rollback helper failed (non-fatal): ' + $_.Exception.Message) }
     $ok = $true
 }
 finally {

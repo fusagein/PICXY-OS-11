@@ -46,6 +46,7 @@ $targetGb = 3.0
 if ($env:PICXY_TARGET_ISO_GB) { $targetGb = [double]$env:PICXY_TARGET_ISO_GB }
 $targetBytes = [int64]($targetGb * 1073741824)
 $sourcesDir = Join-Path $P.IsoDir 'sources'
+New-Item -ItemType Directory -Force -Path $sourcesDir | Out-Null
 $installWim = Join-Path $sourcesDir 'install.wim'
 $installEsd = Join-Path $sourcesDir 'install.esd'
 Remove-FileIfExists $installEsd
@@ -68,6 +69,7 @@ function Get-Wimlib {
     return $null
 }
 
+try {
 if ((Get-Item $installWim).Length -gt $targetBytes) {
     Log 'over target -> trying LZMS (solid) with wimlib'
     $wimlib = Get-Wimlib
@@ -84,6 +86,7 @@ if ((Get-Item $installWim).Length -gt $targetBytes) {
         } else { Warn 'wimlib export failed -> keeping LZX install.wim'; Remove-FileIfExists $tmpEsd }
     } else { Warn 'wimlib unavailable -> keeping LZX install.wim' }
 }
+} catch { Warn ('LZMS stage failed (non-fatal): ' + $_.Exception.Message) }
 
 # ---- ISO -----------------------------------------------------------------
 Log 'building ISO with oscdimg'

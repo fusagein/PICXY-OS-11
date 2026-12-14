@@ -5,7 +5,11 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 foreach ($ph in $phases) {
     $file = Join-Path $PSScriptRoot ($ph + '.ps1')
     Write-Host ("`n############ {0} ############" -f $ph)
-    & $file
+    try { & $file }
+    catch {
+        Write-Host ('PICXY-PHASE-FAILED: ' + $ph + ' :: ' + $_.Exception.Message)
+        throw
+    }
     Write-Host ("### {0} OK  ({1:n1} min elapsed)" -f $ph, $sw.Elapsed.TotalMinutes)
 }
 Write-Host ("`nALL PHASES COMPLETE in {0:n1} minutes" -f $sw.Elapsed.TotalMinutes)
