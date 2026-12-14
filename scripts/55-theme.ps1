@@ -8,16 +8,18 @@ $sutWork = Join-Path $P.Work 'sut'
 New-Item -ItemType Directory -Force -Path $sutWork | Out-Null
 $msi = Join-Path $sutWork 'SecureUxTheme_x64.msi'
 $sutDll = $null
+$sutDllName = 'SecureUxTheme.dll'
 try {
     if (-not (Test-Path $msi)) { Invoke-WebRequest -Uri $sutUrl -OutFile $msi -UseBasicParsing }
     if ((Get-Item $msi).Length -gt 100KB) {
         $ex = Join-Path $sutWork 'extract'
         if (Test-Path $ex) { Remove-Item $ex -Recurse -Force -ErrorAction SilentlyContinue }
         New-Item -ItemType Directory -Force -Path $ex | Out-Null
-        $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/a', ('"' + $msi + '"'), '/qn', ('TARGETDIR="' + $ex + '"')) -Wait -PassThru
-        Log ('msiexec /a exit ' + $p.ExitCode)
-        $sutDll = Get-ChildItem -Path $ex -Recurse -Filter 'SecureUxTheme*.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($sutDll) { Log ('SecureUxTheme dll: ' + $sutDll.FullName + ' (' + $sutDll.Length + ' bytes)') }
+        $proc = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/a', ('"' + $msi + '"'), '/qn', ('TARGETDIR="' + $ex + '"')) -Wait -PassThru
+        Log ('msiexec /a exit ' + $proc.ExitCode)
+        $sutDll = Get-ChildItem -Path $ex -Recurse -Filter 'SecureUxTheme*.dll' -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 1
+        if ($sutDll) { Log ('SecureUxTheme dll: ' + $sutDll.Name + ' (' + $sutDll.Length + ' bytes)') }
+        $sutDllName = if ($sutDll) { $sutDll.Name } else { 'SecureUxTheme.dll' }
     }
 } catch { Warn ('SecureUxTheme download failed: ' + $_.Exception.Message) }
 if (-not $sutDll) { Warn 'SecureUxTheme payload unavailable -> theme hooks will be skipped' }
@@ -30,8 +32,11 @@ try {
     $hooks = ($env:PICXY_ENABLE_THEME_HOOKS -ne 'false')
     if ($sutDll -and $hooks) {
         $sys32 = Join-Path $P.Mount 'Windows\System32'
+        # payload ships as SecureUxTheme4.dll: keep the original name (VerifierDlls must match it)
+        # and drop a generic copy as well so either name resolves
+        Copy-Item $sutDll.FullName (Join-Path $sys32 $sutDllName) -Force
         Copy-Item $sutDll.FullName (Join-Path $sys32 'SecureUxTheme.dll') -Force
-        Log 'SecureUxTheme.dll copied to System32'
+        Log ('SecureUxTheme payload copied: ' + $sutDllName + ' + SecureUxTheme.dll')
 
         $hiveSw = 'HKLM\PICXY_SOFTWARE'
         $reloaded = $false
@@ -40,7 +45,7 @@ try {
         if ($reloaded) {
             foreach ($exe in @('winlogon.exe', 'LogonUI.exe', 'explorer.exe', 'SystemSettings.exe')) {
                 $key = $hiveSw + '\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\' + $exe
-                $null = Invoke-RegExe (@('add', $key, '/v', 'VerifierDlls', '/t', 'REG_SZ', '/d', 'SecureUxTheme.dll', '/f'))
+                $null = Invoke-RegExe (@('add', $key, '/v', 'VerifierDlls', '/t', 'REG_SZ', '/d', $sutDllName, '/f'))
                 $null = Invoke-RegExe (@('add', $key, '/v', 'GlobalFlag', '/t', 'REG_DWORD', '/d', '0x100', '/f'))
                 Log ('IFEO hook: ' + $exe)
             }

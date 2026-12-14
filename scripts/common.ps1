@@ -47,10 +47,10 @@ function Get-CfgList {
 function Test-NameMatch {
     param([string]$Name, [string[]]$Patterns)
     $short = ($Name -split '_')[0]
-    foreach ($p in $Patterns) {
-        if ($p.Contains('*')) {
-            if ($Name -like $p -or $short -like $p) { return $true }
-        } elseif ($short -like ($p + '*')) { return $true }
+    foreach ($pat in $Patterns) {
+        if ($pat.Contains('*')) {
+            if ($Name -like $pat -or $short -like $pat) { return $true }
+        } elseif ($short -like ($pat + '*')) { return $true }
     }
     return $false
 }

@@ -61,10 +61,10 @@ Log ('install.wim (LZX max): ' + $wimMB + ' MB')
 function Get-Wimlib {
     $cmd = Get-Command wimlib-imagex.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
-    foreach ($p in @("$env:ProgramData\chocolatey\bin\wimlib-imagex.exe",
+    foreach ($cand in @("$env:ProgramData\chocolatey\bin\wimlib-imagex.exe",
                      "$env:ProgramFiles\wimlib\wimlib-imagex.exe",
                      "$env:SystemDrive\ProgramData\chocolatey\lib\wimlib\tools\wimlib-imagex.exe")) {
-        if (Test-Path $p) { return $p }
+        if (Test-Path $cand) { return $cand }
     }
     return $null
 }

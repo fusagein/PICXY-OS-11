@@ -51,7 +51,7 @@ Glyphs that are real PNGs inside `aero.msstyles` (`IMAGEFILE` / `GLYPHIMAGEFILE`
 
 The stock file is kept as `aero.msstyles.stock` and `VSCache` is removed so stale glyph caches do not survive.
 
-Because Windows requires a Microsoft signature on visual styles, the phase also bakes **SecureUxTheme 4.0.0** in memory-only mode: `SecureUxTheme.dll` into `System32` plus `VerifierDlls`/`GlobalFlag=0x100` under `Image File Execution Options` for `winlogon.exe`, `LogonUI.exe`, `explorer.exe`, `SystemSettings.exe`. No driver, no Secure Boot change.
+Because Windows requires a Microsoft signature on visual styles, the phase also bakes **SecureUxTheme 4.0.0** in memory-only mode: `SecureUxTheme4.dll` into `System32` (plus a `SecureUxTheme.dll` alias) plus `VerifierDlls`/`GlobalFlag=0x100` under `Image File Execution Options` for `winlogon.exe`, `LogonUI.exe`, `explorer.exe`, `SystemSettings.exe`. No driver, no Secure Boot change.
 
 **Rollback:** run `C:\PICXY\theme-rollback.cmd` (restores the stock style and deletes the four IFEO values).
 
