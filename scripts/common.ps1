@@ -55,30 +55,52 @@ function Test-NameMatch {
     return $false
 }
 
-function New-RegKey {
+$script:RegTypeMap = @{ 'DWord' = 'REG_DWORD'; 'String' = 'REG_SZ'; 'ExpandString' = 'REG_EXPAND_SZ'; 'QWord' = 'REG_QWORD'; 'Binary' = 'REG_BINARY'; 'MultiString' = 'REG_MULTI_SZ' }
+
+function Convert-ToRegPath {
     param([string]$KeyPath)
-    if (-not (Test-Path -LiteralPath $KeyPath)) { $null = New-Item -Path $KeyPath -Force }
+    return ($KeyPath -replace '^HKLM:\\', 'HKLM\' -replace '^HKCU:\\', 'HKCU\' -replace '^HKCR:\\', 'HKCR\')
+}
+
+function Invoke-RegExe {
+    # native reg.exe with EAP safely lowered: stderr never becomes a terminating error
+    param([string[]]$RegArgs)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $null = & reg.exe @RegArgs 2>&1 | Out-String
+        return $LASTEXITCODE
+    } catch { return 1 } finally { $ErrorActionPreference = $prev }
 }
 
 function Set-RegValue {
     param([string]$KeyPath, [string]$Name, $Value, [string]$Type = 'DWord')
-    New-RegKey $KeyPath
-    $null = New-ItemProperty -LiteralPath $KeyPath -Name $Name -Value $Value -PropertyType $Type -Force
+    $regPath = Convert-ToRegPath $KeyPath
+    $regType = $script:RegTypeMap[$Type]
+    if (-not $regType) { $regType = 'REG_DWORD' }
+    if ($Type -eq 'Binary') {
+        $data = (@($Value) | ForEach-Object { ([byte]$_).ToString('x2') }) -join ''
+    } else {
+        $data = [string]$Value
+    }
+    $null = Invoke-RegExe (@('add', $regPath, '/v', $Name, '/t', $regType, '/d', $data, '/f'))
 }
 
 function Remove-RegValue {
     param([string]$KeyPath, [string]$Name)
-    if (Test-Path -LiteralPath $KeyPath) { Remove-ItemProperty -LiteralPath $KeyPath -Name $Name -ErrorAction SilentlyContinue }
+    $regPath = Convert-ToRegPath $KeyPath
+    $null = Invoke-RegExe (@('delete', $regPath, '/v', $Name, '/f'))
 }
 
 function Set-SvcStart {
     param([string]$ServiceName, [int]$StartValue)
-    $bases = @('HKLM:\PICXY_SYSTEM\ControlSet001\Services', 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Services')
+    $bases = @('HKLM\PICXY_SYSTEM\ControlSet001\Services', 'HKLM\PICXY_SYSTEM\CurrentControlSet\Services')
     $found = $false
     foreach ($b in $bases) {
-        $k = Join-Path $b $ServiceName
-        if (Test-Path -LiteralPath $k) {
-            $null = New-ItemProperty -LiteralPath $k -Name 'Start' -Value $StartValue -PropertyType DWord -Force
+        $k = $b + '\' + $ServiceName
+        $q = Invoke-RegExe (@('query', $k))
+        if ($q -eq 0) {
+            $null = Invoke-RegExe (@('add', $k, '/v', 'Start', '/t', 'REG_DWORD', '/d', [string]$StartValue, '/f'))
             $found = $true
         }
     }
@@ -96,19 +118,21 @@ function Mount-OfflineHives {
     foreach ($h in $HiveMap.Keys) {
         $target = $HiveMap[$h]
         $file = Join-Path $P.Mount ('Windows\System32\config\' + $h)
-        $null = & reg.exe load $target $file 2>&1 | Out-String
-        if ($LASTEXITCODE -ne 0) { Warn ('could not load hive ' + $h) } else { Log ('hive loaded: ' + $h) }
+        $code = Invoke-RegExe (@('load', $target, $file))
+        if ($code -ne 0) { Warn ('could not load hive ' + $h) } else { Log ('hive loaded: ' + $h) }
     }
 }
 
 function Dismount-OfflineHives {
+    [gc]::Collect(); [gc]::WaitForPendingFinalizers(); Start-Sleep -Milliseconds 400
     $list = @($HiveMap.Values)
     [array]::Reverse($list)
     foreach ($target in $list) {
         $ok = $false
-        for ($i = 0; $i -lt 10 -and -not $ok; $i++) {
-            $null = & reg.exe unload $target 2>&1 | Out-String
-            if ($LASTEXITCODE -eq 0) { $ok = $true } else { Start-Sleep -Seconds 3 }
+        for ($i = 0; $i -lt 15 -and -not $ok; $i++) {
+            $code = Invoke-RegExe (@('unload', $target))
+            if ($code -eq 0) { $ok = $true }
+            else { [gc]::Collect(); [gc]::WaitForPendingFinalizers(); Start-Sleep -Seconds 2 }
         }
         if (-not $ok) { Warn ('could not unload hive ' + $target) } else { Log ('hive unloaded: ' + $target) }
     }

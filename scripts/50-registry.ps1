@@ -225,8 +225,12 @@ try {
 
     $ok = $true
 }
+catch {
+    Log ('PHASE 50 ERROR: ' + $_.Exception.Message)
+    Log ($_.ScriptStackTrace)
+}
 finally {
     try { Dismount-OfflineHives } catch { Warn ('hive dismount issue: ' + $_.Exception.Message) }
-    if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; Dismount-WindowsImage -Path $P.Mount -Discard }
+    if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; try { Dismount-WindowsImage -Path $P.Mount -Discard } catch { Warn ('discard failed: ' + $_.Exception.Message) } }
 }
 Log '=== Phase 50 done ==='
