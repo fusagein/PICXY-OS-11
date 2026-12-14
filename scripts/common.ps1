@@ -153,6 +153,10 @@ function Mount-PhaseImage {
     New-Item -ItemType Directory -Force -Path $P.Mount | Out-Null
     Log ('mounting ' + $ImagePath)
     Mount-WindowsImage -ImagePath $ImagePath -Index 1 -Path $P.Mount | Out-Null
+    foreach ($rel in @('Windows\Temp', 'Windows\WinSxS\Temp', 'Windows\WinSxS\Temp\PendingDeletes', 'Windows\WinSxS\Temp\InFlight')) {
+        $full = Join-Path $P.Mount $rel
+        if (-not (Test-Path $full)) { New-Item -ItemType Directory -Force -Path $full | Out-Null; Log ('recreated after mount: ' + $rel) }
+    }
 }
 
 function Save-PhaseImage {

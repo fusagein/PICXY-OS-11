@@ -6,11 +6,14 @@ $ok = $false
 try {
     # DISM package ops MUST run before offline hives are loaded (loaded hives lock the image's registry files)
     Log 'Defender :: WinSxS package cleanup (pre-hive)'
-    $pkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageName -match 'Windows-Defender|Windows-Mp|Windows-Sense|SecHealth' })
-    foreach ($p in $pkgs) {
-        try { Remove-WindowsPackage -Path $P.Mount -PackageName $p.PackageName -NoRestart -ErrorAction Stop | Out-Null; Log ('defender pkg removed: ' + $p.PackageName) }
-        catch { Warn ('defender pkg kept: ' + $p.PackageName) }
-    }
+    try {
+        $pkgs = @(Get-WindowsPackage -Path $P.Mount -ErrorAction Stop | Where-Object { $_.PackageName -match 'Windows-Defender|Windows-Mp|Windows-Sense|SecHealth' })
+        if ($pkgs.Count -eq 0) { Log 'no Defender package left in the image' }
+        foreach ($p in $pkgs) {
+            try { Remove-WindowsPackage -Path $P.Mount -PackageName $p.PackageName -NoRestart -ErrorAction Stop | Out-Null; Log ('defender pkg removed: ' + $p.PackageName) }
+            catch { Warn ('defender pkg kept: ' + $p.PackageName) }
+        }
+    } catch { Warn ('package enumeration failed (already stripped in phase 40): ' + $_.Exception.Message) }
     Mount-OfflineHives
 
     $SYS = 'HKLM:\PICXY_SYSTEM'

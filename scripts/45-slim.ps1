@@ -15,10 +15,21 @@ try {
 
     # 2) Setup / log leftovers ---------------------------------------------
     foreach ($rel in @('Windows\Panther', 'Windows\Logs\CBS', 'Windows\Logs\DISM',
-                       'Windows\Temp', 'Windows\SoftwareDistribution\Download',
-                       'Windows\WinSxS\Temp', 'Windows\System32\Sysprep\ActionFiles',
+                       'Windows\SoftwareDistribution\Download',
+                       'Windows\System32\Sysprep\ActionFiles',
                        'ProgramData\Microsoft\Windows\WER')) {
         Remove-DirIfExists (Join-Path $P.Mount $rel)
+    }
+    # DISM needs its scratch/Temp trees on the mounted image: empty them, never delete them
+    foreach ($rel in @('Windows\Temp', 'Windows\WinSxS\Temp\PendingDeletes',
+                       'Windows\WinSxS\Temp\InFlight', 'Windows\WinSxS\Temp\PostIdleTasks')) {
+        $full = Join-Path $P.Mount $rel
+        if (Test-Path $full) { Get-ChildItem -LiteralPath $full -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    foreach ($rel in @('Windows\Temp', 'Windows\WinSxS\Temp', 'Windows\WinSxS\Temp\PendingDeletes',
+                       'Windows\WinSxS\Temp\InFlight')) {
+        $full = Join-Path $P.Mount $rel
+        if (-not (Test-Path $full)) { New-Item -ItemType Directory -Force -Path $full | Out-Null; Log ('recreated: ' + $rel) }
     }
 
     # 3) Font safety net: drop files that survived capability removal -------

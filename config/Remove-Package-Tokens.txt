@@ -27,3 +27,6 @@ VoiceAccess
 EyeControl
 Accessibility
 OneDrive
+Windows-Defender
+SecHealth
+Windows-Mp
