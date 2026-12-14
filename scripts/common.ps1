@@ -96,7 +96,7 @@ function Mount-OfflineHives {
     foreach ($h in $HiveMap.Keys) {
         $target = $HiveMap[$h]
         $file = Join-Path $P.Mount ('Windows\System32\config\' + $h)
-        & reg.exe load $target $file 2>$null | Out-Null
+        $null = & reg.exe load $target $file 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) { Warn ('could not load hive ' + $h) } else { Log ('hive loaded: ' + $h) }
     }
 }
@@ -106,9 +106,9 @@ function Dismount-OfflineHives {
     [array]::Reverse($list)
     foreach ($target in $list) {
         $ok = $false
-        for ($i = 0; $i -lt 6 -and -not $ok; $i++) {
-            & reg.exe unload $target 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { $ok = $true } else { Start-Sleep -Seconds 2 }
+        for ($i = 0; $i -lt 10 -and -not $ok; $i++) {
+            $null = & reg.exe unload $target 2>&1 | Out-String
+            if ($LASTEXITCODE -eq 0) { $ok = $true } else { Start-Sleep -Seconds 3 }
         }
         if (-not $ok) { Warn ('could not unload hive ' + $target) } else { Log ('hive unloaded: ' + $target) }
     }
