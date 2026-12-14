@@ -35,6 +35,9 @@ Push-Location $staging
 try {
     & 'C:\Program Files\7-Zip\7z.exe' a -mx1 -v1900m (Join-Path $P.Out 'PICXY-OS11-22621.2283-x64.iso.7z.part') 'PICXY-OS11.iso' | Select-Object -Last 3 | Write-Host
 } finally { Pop-Location }
+# raw ISO stays out of the release (asset limit 2GB/asset) - parts are the deliverable
+if (Test-Path $outIso) { Remove-Item $outIso -Force -ErrorAction SilentlyContinue; Log 'raw iso removed from out/ (parts kept)' }
+if (Test-Path (Join-Path $staging 'PICXY-OS11.iso')) { Remove-Item (Join-Path $staging 'PICXY-OS11.iso') -Force -ErrorAction SilentlyContinue }
 if (Test-Path $P.Iso)   { Remove-Item $P.Iso -Force -ErrorAction SilentlyContinue }
 if (Test-Path $P.IsoDir){ Remove-Item $P.IsoDir -Recurse -Force -ErrorAction SilentlyContinue }
 Get-ChildItem -Path $P.Out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB)}} | Format-Table -AutoSize | Out-String | Write-Host
