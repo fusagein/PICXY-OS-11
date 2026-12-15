@@ -275,7 +275,13 @@ footer{color:var(--tx3);font-size:11px;text-align:center;padding:26px 0}
         <p>همه اعداد از پریست واقعی تو استخراج شده‌اند. این بخش تصمیم‌های مهم را قبل از بیلد نشان می‌دهد.</p>
       </div>
       <div class="kpis" id="kpis"></div>
-      <div class="card">
+      
+      <div class="card" id="safeCard">
+        <h4>🟢 حذف کامل موارد کاملاً بی‌خطر</h4>
+        <p class="hint">هر کامپوننت و فیچری که سطح <b>🟢 بی‌خطر</b> دارد، در بیلد بعدی <b>کامل حذف</b> می‌شود (نه غیرفعال). مواردی که ممکن است بعداً بخواهی، در ستون «نگه‌داشته‌شده» جدا شده‌اند تا درباره‌شان تصمیم بگیری.</p>
+        <div id="safeBox" class="list"><div class="scroll" style="max-height:none"></div></div>
+      </div>
+<div class="card">
         <h4>🔒 قطعی‌ها — غیرقابل تغییر (طبق دستور تو)</h4>
         <p class="hint">همه‌ی این‌ها از گزینه‌ها حذف شده‌اند و <b>همیشه با حذف ریشه‌ای</b> اعمال می‌شوند — نه غیرفعال‌سازی: <code class="mono">Remove-WindowsPackage</code> + حذف payload فیچر + حذف سرویس/تسک. برگشت‌پذیر نیست.</p>
         <div class="locked" id="lockedBox"></div>
@@ -830,9 +836,44 @@ function paginate(boxId){
 }
 
 /* ---------------- export ---------------- */
+
+/* ---------- safe (lvl 0) removals : always removed ---------- */
+const PROT_RE = /clipboard|screen|snip|directplay|store|calculator|camera|netfx|game|segoe|emoji|symbol/i;
+const HELD_RE = /subsystem-linux|^containers|containers-disposable|virtualmachine|hyper-v|print/i;
+const SAFE_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && !PROT_RE.test(c.id + ' ' + c.en) && !HELD_RE.test(c.id + ' ' + c.en));
+const SAFE_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && !PROT_RE.test(f.en) && !HELD_RE.test(f.en));
+const HELD_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && HELD_RE.test(c.id + ' ' + c.en));
+const HELD_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && HELD_RE.test(f.en));
+
+function renderSafe(){
+  const box = document.getElementById('safeBox');
+  if (!box) return;
+  const rmMB  = SAFE_COMPS.reduce((a, c) => a + (c.mb || 0), 0);
+  const rmFMB = SAFE_WINF.reduce((a, f) => a + (f.mb || 0), 0);
+  const byCat = {};
+  SAFE_COMPS.forEach(c => { (byCat[c.cat] = byCat[c.cat] || []).push(c); });
+  const cats = Object.keys(byCat).map(k => {
+    const mb = byCat[k].reduce((a, c) => a + (c.mb || 0), 0);
+    return `<div style="margin-top:10px"><b>${k}</b> <span class="mono" style="color:var(--tx2)">${byCat[k].length} · ${mb} MB</span>
+      <div style="font-size:12px;line-height:1.9;color:var(--tx2)">${byCat[k].map(c => esc(c.fa || c.en)).join(' · ')}</div></div>`;
+  }).join('');
+  box.firstElementChild.innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <span class="pill p0">کامپوننت: ${SAFE_COMPS.length} مورد · ${rmMB} MB</span>
+      <span class="pill p0">فیچر: ${SAFE_WINF.length} مورد · ${rmFMB} MB</span>
+      <span class="pill p1">نگه‌داشته‌شده: ${HELD_COMPS.length + HELD_WINF.length} مورد</span>
+    </div>
+    <div style="font-size:12px;line-height:1.9"><b>فیچرهای حذفی:</b> <span class="mono" dir="ltr">${SAFE_WINF.map(f => f.en).join(', ')}</span></div>
+    ${cats}
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <b>⏸ نگه‌داشته‌شده (تصمیم با تو):</b>
+      <div style="font-size:12px;line-height:1.9;color:var(--tx2)"><span class="mono" dir="ltr">${[...HELD_WINF.map(f => f.en), ...HELD_COMPS.map(c => c.id)].join(', ')}</span></div>
+    </div>`;
+}
+
 function buildJson(){
-  const compsRm = [...new Set(DATA.comps.filter(c=>ST.comps[c.id]).map(c=>c.id).concat(DATA.locked.compsRemove))];
-  const winfRmAll = DATA.winf.filter(w=>ST.winf[w.en]).map(w=>w.en).concat(DATA.locked.winfRemove);
+  const compsRm = [...new Set(SAFE_COMPS.map(c=>c.id).concat(DATA.comps.filter(c=>ST.comps[c.id]).map(c=>c.id)).concat(DATA.locked.compsRemove))];
+  const winfRmAll = [...new Set(SAFE_WINF.map(w=>w.en).concat(DATA.winf.filter(w=>ST.winf[w.en]).map(w=>w.en)).concat(DATA.locked.winfRemove))];
   /* ---- theme (mono accent + explorer palette) ---- */
   const cp = k => (ST.custom[k]||"");
   function hex2rgb(x){ x=(x||"#ffffff").replace("#",""); return [parseInt(x.slice(0,2),16)||0, parseInt(x.slice(2,4),16)||0, parseInt(x.slice(4,6),16)||0]; }
@@ -941,6 +982,7 @@ function buildJson(){
               components: compsRm, features: winfRmAll, services: svcRm, tasks: tasks},
     theme: themeOut,
     registryFiles: DATA.regFiles.map(f=>({name:f.name, content:f.reg})),
+    safeRemovals: {components: SAFE_COMPS.map(c=>c.id), features: SAFE_WINF.map(f=>f.en), heldBack: [...HELD_WINF.map(f=>f.en), ...HELD_COMPS.map(c=>c.id)]},
     locked: {keep:DATA.locked.keep, remove:DATA.locked.remove, install:DATA.locked.install,
              unattend:DATA.locked.unattend, hardwareBypass:DATA.locked.hwBypass, identity: DATA.identity,
              componentsAlwaysRemoved:DATA.locked.compsRemove,
@@ -1064,7 +1106,7 @@ function refresh(){
 load();
 document.getElementById("userNote").value = ST.note || "";
 renderProfiles(); renderOverview(); renderComps(); renderWinf(); renderFeats(); renderSvc();
-renderTweaks(); renderCustom(); renderFonts(); renderLocked(); refresh();
+renderTweaks(); renderCustom(); renderFonts(); renderLocked(); renderSafe(); refresh();
 ['rows-comps','rows-winf','rows-fonts','rows-feat','rows-svc'].forEach(paginate);
 </script>
 </body>

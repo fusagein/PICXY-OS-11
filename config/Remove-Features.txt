@@ -1,0 +1,25 @@
+# PICXY-OS 11 :: optional features removed from the root (Disable + Remove payload).
+# Every entry here is level-0 ("completely safe") in the preset studio.
+# NEVER add anything listed in config/Keep-Features.txt (DirectPlay etc.).
+MicrosoftWindowsPowerShellISE
+WCF-TCP-PortSharing45
+FaxService
+XPS-Viewer
+SmbDirect
+TelnetClient
+SimpleTCP
+SNMP
+WorkFolders-Client
+NFS-Client
+IIS-WebServerRole
+IIS-FTPServer
+MSMQ-Container
+MSRDC-Infrastructure
+Windows-Defender-ApplicationGuard
+Microsoft.Windows.Sense.Client
+Language.OCR~~~en-US
+Language.TextToSpeech~~~en-US
+Client-DeviceLockdown
+AppServerClient
+Windows-Identity-Foundation
+MSIX-PackagingTool

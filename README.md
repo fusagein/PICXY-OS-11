@@ -207,6 +207,20 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
 
+### 🟢 حذف کامل موارد «کاملاً بی‌خطر» (level 0)
+
+| دسته | تعداد | حجم |
+|---|---|---|
+| کامپوننت‌های 🟢 | **۱۴۳** | **≈۹۵۵ MB** |
+| فیچرهای ویندوز 🟢 | **۲۲** | **≈۷۱۶ MB** |
+| ⏸ نگه‌داشته‌شده برای تصمیم بعدی | ۹ | — |
+
+- در تاپ HTML کارت جدید **«🟢 حذف کامل موارد کاملاً بی‌خطر»** اولین کارت صفحه است: تفکیک‌شده بر اساس دسته، با حجم هر دسته.
+- فیچرها واقعاً از ریشه حذف می‌شوند: `config/Remove-Features.txt` (۲۲ مورد) → فاز ۴۰ با
+  `Disable-WindowsOptionalFeature -Remove` **قبل از ResetBase**؛ لیست `Keep-Features.txt` هم همیشه مستثنا می‌شود.
+- نگه‌داشته‌شده‌ها (تصمیم با تو): `Microsoft-Windows-Subsystem-Linux` (WSL) · `Containers` · `Containers-DisposableClientVM` (Sandbox) · `Printing-XPSServices-Features` + ۵ کامپوننت چاپ.
+- خروجی JSON پریست حالا `safeRemovals` را هم دارد: `components[]` · `features[]` · `heldBack[]`.
+
 ### 🧰 `tools` panel on the desktop
 
 English UI · **Inter** font (bundled in `tweaks/tools/fonts`, loaded with `PrivateFontCollection`) · PICXY palette · grouped by category.

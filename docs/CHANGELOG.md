@@ -1,5 +1,15 @@
 # Changelog
 
+## safe (level-0) mass removal (queued)
+
+- the preset studio now starts with a **"🟢 حذف کامل موارد کاملاً بی‌خطر"** card:
+  143 components (~955 MB) and 22 optional features (~716 MB), grouped per category,
+  with a separate "held back" list (WSL, Containers, Windows Sandbox, printing stack).
+- safe items are always part of the removal payload even with every checkbox untouched
+  (`compsRm` / `winfRmAll` now union the level-0 lists); exported as `safeRemovals`.
+- phase 40 removes the 22 features for real through `config/Remove-Features.txt` +
+  `Disable-WindowsOptionalFeature -Remove`, still honouring `config/Keep-Features.txt`.
+
 ## tools panel v2 (queued)
 
 - panel is **English only**, no descriptions or footer text

@@ -37,6 +37,20 @@ try {
         }
     }
 
+    # ===== optional features removed at the root (level-0 safe list) =====
+    $keepFeatSet = @(Get-CfgList 'Keep-Features.txt' | ForEach-Object { $_.ToLowerInvariant() })
+    $rmFeat = @(Get-CfgList 'Remove-Features.txt')
+    Log ('features to remove (root): ' + $rmFeat.Count)
+    foreach ($feat in $rmFeat) {
+        if ($keepFeatSet -contains $feat.ToLowerInvariant()) { Log ('feature kept (protected): ' + $feat); continue }
+        try {
+            $st = Get-WindowsOptionalFeature -Path $P.Mount -FeatureName $feat -ErrorAction Stop
+            if ($null -eq $st) { Warn ('feature not found: ' + $feat); continue }
+            Disable-WindowsOptionalFeature -Path $P.Mount -FeatureName $feat -Remove -NoRestart -ErrorAction Stop | Out-Null
+            Log ('feature removed: ' + $feat)
+        } catch { Warn ('feature remove failed: ' + $feat + ' :: ' + $_.Exception.Message) }
+    }
+
     # ===== optional features that MUST stay --------------
     $keepFeat = @(Get-CfgList 'Keep-Features.txt')
     Log ('protected features (kept enabled): ' + ($keepFeat -join ', '))
