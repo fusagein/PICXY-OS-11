@@ -1,5 +1,13 @@
 # Changelog
 
+## features update (queued)
+
+- **DirectPlay is kept**: `config/Keep-Features.txt` lists it, phase 40 enables the feature
+  right after the strip phase (payload still present, before ResetBase) and logs
+  `feature state: DirectPlay = Enabled`.
+- preset studio: `DirectPlay` is now `locked: true` + `keep: true` in the Windows Features
+  list, so it cannot be unchecked and never reaches `disableWindowsFeatures`.
+
 ## removals update (queued)
 
 - **all Windows backgrounds removed**: `Windows\Web\Wallpaper`, `Windows\Web\4K`,

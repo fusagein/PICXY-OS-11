@@ -221,6 +221,7 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 |---|---|
 | 📋 **Clipboard** | `Microsoft.Windows.Clipboard` + سرویس `cbdhsvc` در لیست حفاظت · تاریخچه کلیپ‌بورد (Win+V) روشن |
 | ✂️ **Snipping Tool (Win+Shift+S)** | `Microsoft.ScreenSketch` + سرویس `CaptureService` در لیست حفاظت |
+| 🎮 **DirectPlay** | فیچر ویندوز در `config/Keep-Features.txt` — فاز ۴۰ آن را **روشن** میکند (قبل از ResetBase) و هرگز غیرفعال نمیشود |
 
 این دو در `config/Keep-Appx.txt` و `config/Keep-Services.txt` قفل شده‌اند و فازهای ۴۰/۵۰ حتی اگر الگوی حذفی مچ شود، آن‌ها را رد می‌کنند (`appx kept (protected)`).
 

@@ -1,0 +1,4 @@
+# PICXY-OS 11 :: Windows optional features that must stay AVAILABLE and ENABLED.
+# Phase 40 never disables these, and enables them while the payload still exists
+# (before ResetBase in phase 45).
+DirectPlay

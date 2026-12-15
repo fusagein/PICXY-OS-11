@@ -37,6 +37,21 @@ try {
         }
     }
 
+    # ===== optional features that MUST stay --------------
+    $keepFeat = @(Get-CfgList 'Keep-Features.txt')
+    Log ('protected features (kept enabled): ' + ($keepFeat -join ', '))
+    foreach ($feat in $keepFeat) {
+        try {
+            $st = Get-WindowsOptionalFeature -Path $P.Mount -FeatureName $feat -ErrorAction Stop
+            if ($st.State -ne 'Enabled') {
+                Enable-WindowsOptionalFeature -Path $P.Mount -FeatureName $feat -All -NoRestart -ErrorAction Stop | Out-Null
+                Log ('feature enabled: ' + $feat)
+            } else { Log ('feature already enabled: ' + $feat) }
+            $after = Get-WindowsOptionalFeature -Path $P.Mount -FeatureName $feat -ErrorAction SilentlyContinue
+            Log ('feature state: ' + $feat + ' = ' + $after.State)
+        } catch { Warn ('feature keep failed: ' + $feat + ' :: ' + $_.Exception.Message) }
+    }
+
     $tokens = Get-CfgList 'Remove-Package-Tokens.txt'
     $whitelist = Get-CfgList 'Remove-Package-Whitelist.txt'
     $allPkgs = @(Get-WindowsPackage -Path $P.Mount | Where-Object { $_.PackageState -in @('Installed', 'InstallPending', 'Staged') })
