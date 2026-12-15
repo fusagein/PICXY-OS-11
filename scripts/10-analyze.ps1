@@ -2,11 +2,8 @@
 . (Join-Path $PSScriptRoot 'common.ps1')
 Log '=== Phase 10 :: analyze base ISO ==='
 if (-not (Test-Path $P.Iso)) { throw ('ISO missing: ' + $P.Iso) }
-$disk = Mount-DiskImage -ImagePath $P.Iso -PassThru
+$drive = Mount-IsoWithLetter $P.Iso
 try {
-    Start-Sleep -Seconds 3
-    $drive = ($disk | Get-Volume).DriveLetter
-    if (-not $drive) { throw 'ISO drive letter not found' }
     $srcWim = "${drive}:\sources\install.wim"
     if (-not (Test-Path $srcWim)) { $srcWim = "${drive}:\sources\install.esd" }
     if (-not (Test-Path $srcWim)) { throw 'install.wim/esd not found on ISO' }

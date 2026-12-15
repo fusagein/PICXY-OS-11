@@ -1,10 +1,8 @@
 # PICXY-OS 11 :: phase 20 - extract ISO + export single edition wim
 . (Join-Path $PSScriptRoot 'common.ps1')
 Log '=== Phase 20 :: extract & export image ==='
-$disk = Mount-DiskImage -ImagePath $P.Iso -PassThru
+$drive = Mount-IsoWithLetter $P.Iso
 try {
-    Start-Sleep -Seconds 3
-    $drive = ($disk | Get-Volume).DriveLetter
     $srcRoot = "${drive}:\"
     $srcWim = Join-Path $srcRoot 'sources\install.wim'
     if (-not (Test-Path $srcWim)) { $srcWim = Join-Path $srcRoot 'sources\install.esd' }

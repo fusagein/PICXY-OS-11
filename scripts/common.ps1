@@ -150,6 +150,42 @@ function Get-MountedEntry {
     try { Get-WindowsImage -Mounted | Where-Object { $_.ImagePath -eq $ImagePath } } catch { $null }
 }
 
+function Mount-IsoWithLetter {
+    # Mount the build ISO and return its drive letter. Letter assignment can lag
+    # (or be disabled on server images) -> poll, then assign one explicitly.
+    param([string]$IsoPath, [int]$Tries = 15)
+    $disk = Mount-DiskImage -ImagePath $IsoPath -PassThru
+    $drive = ''
+    for ($try = 1; $try -le $Tries -and -not $drive; $try++) {
+        Start-Sleep -Seconds 2
+        $dn = $null
+        try { $dn = ($disk | Get-Disk -ErrorAction Stop).Number } catch { }
+        try {
+            $v = $disk | Get-Volume -ErrorAction Stop
+            if ($v -and $v.DriveLetter) { $drive = [string]$v.DriveLetter }
+        } catch { }
+        if (-not $drive -and $null -ne $dn) {
+            try {
+                $p = Get-Partition -DiskNumber $dn -ErrorAction Stop |
+                    Where-Object { $_.DriveLetter } | Select-Object -First 1
+                if ($p) { $drive = [string]$p.DriveLetter }
+            } catch { }
+        }
+        if (-not $drive -and $null -ne $dn) {
+            try {
+                $p = Get-Partition -DiskNumber $dn -ErrorAction Stop |
+                    Where-Object { $_.Type -notin @('Reserved', 'Unknown') -and -not $_.DriveLetter } |
+                    Select-Object -First 1
+                if ($p) { $p | Add-PartitionAccessPath -AssignDriveLetter -ErrorAction Stop; Log 'ISO drive letter assigned explicitly' }
+            } catch { }
+        }
+        if (-not $drive) { Log ('waiting for ISO drive letter (try ' + $try + '/' + $Tries + ')') }
+    }
+    if (-not $drive) { throw 'ISO drive letter not found after polling' }
+    Log ('ISO mounted on ' + $drive + ':')
+    return $drive
+}
+
 function Mount-PhaseImage {
     param([string]$ImagePath)
     $stale = Get-MountedEntry $ImagePath
