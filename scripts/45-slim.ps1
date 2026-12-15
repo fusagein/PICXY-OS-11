@@ -74,12 +74,11 @@ try {
             $full = $c.FullName
             $mb = 0
             try { $mb = [double](Get-ChildItem -LiteralPath $full -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB } catch { $mb = 0 }
-            Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
-            if (Test-Path -LiteralPath $full) {
-                try { & attrib.exe -R ($full + '\*') /S /D | Out-Null; & attrib.exe -S -H ($full + '\*') /S /D | Out-Null } catch { }
-                Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
-            }
-            if (-not (Test-Path -LiteralPath $full)) { $locN++; $locMb += $mb } else { Warn ('locale kept (locked): ' + $c.Name) }
+            # hardened removal: locale dirs keep TrustedInstaller ACLs + locked attributes,
+            # plain Remove-Item never gets them (build-15 proved it: 0 of 40)
+            try { & attrib.exe -R -H -S $full 2>$null | Out-Null } catch { }
+            if (Remove-ForceDir -Path $full) { $locN++; $locMb += $mb }
+            else { Warn ('locale kept (locked): ' + $c.Name) }
         }
     }
     Log ('language folders removed: ' + $locN + ' / ' + [math]::Round($locMb, 1) + ' MB')
@@ -112,8 +111,10 @@ try {
                       ($n -eq 'help.cur') -or ($n -eq 'work.ani') -or ($n -eq 'busy.ani')
             if (-not $keepIt) {
                 $curMb += $_.Length / 1MB
+                Clear-Restrictions $_.FullName
                 Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
                 if (-not (Test-Path -LiteralPath $_.FullName)) { $curN++ }
+                else { Warn ('cursor not deleted: ' + $_.Name) }
             }
         }
     }
@@ -186,7 +187,9 @@ try {
     foreach ($rel in $payloads) {
         $hits = @(Get-ImagePayloadMatches $rel)
         if ($hits.Count -eq 0) { $payAbsent++; continue }
+        Log ('payload present: ' + $rel + ' (' + $hits.Count + ')')
         foreach ($h in $hits) {
+            if (-not $h -or -not $h.FullName) { Warn ('payload match was not a filesystem item: ' + $rel); continue }
             $res = Remove-ImagePayloadItem $h
             if ($res.Ok) {
                 $payN++; $payMb += $res.MB

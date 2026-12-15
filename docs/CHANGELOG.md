@@ -1,5 +1,24 @@
 # Changelog
 
+## build-15 first-run fixes (queued)
+
+- **payload matcher crash**: `return ,@()` wrapped empty arrays reached phase 45 as one
+  bogus element -> `$h.FullName` was null -> `Remove-Item -LiteralPath $null` killed the
+  phase (and `Clear-Restrictions` walked the cwd with attrib for ~100 s). The matcher now
+  outputs items directly (never wraps), phase 45 logs every present entry and trips a clear
+  Warn on any non-filesystem match, and `Remove-ImagePayloadItem` rejects null items.
+- **locale dirs: 0 of 40 deleted** (TrustedInstaller ACL / locked attributes - plain
+  `Remove-Item` never wins; build-14's old regex matched 0 so it was never visible):
+  the locale step now clears the directory's own attributes and goes through
+  `Remove-ForceDir` (takeown + icacls + rd /s/q + retries).
+- **extra cursors: 0 of 2.5 MB deleted** (same class, silent): cursor deletion now runs
+  `Clear-Restrictions` first and Warns if a cursor survives.
+- `Clear-Restrictions` is file-aware (icacls/takeown/attrib without /T for files, self
+  attrib for dirs, empty-path guard) and `Remove-ForceDir` gained a `\\?\` .NET final pass
+  (MAX_PATH bypass).
+- build-15 log also proved: `Printing-XPSServices-Features` removed cleanly and there were
+  zero warnings outside the locale step.
+
 ## preset level-0 wave + family/backup/notifications rules (queued)
 
 - **ledger** `config/Remove-Components.txt` — all 136 level-0 (completely safe) preset

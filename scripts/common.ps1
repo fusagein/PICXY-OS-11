@@ -175,13 +175,23 @@ function Save-PhaseImage {
 # ---- hardened removal: ACL / attributes / long paths / retries --------------
 function Clear-Restrictions {
     param([string]$Path)
-    try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { }
-    try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { }
-    try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { }
+    if ([string]::IsNullOrWhiteSpace($Path)) { return }
+    $isDir = Test-Path -LiteralPath $Path -PathType Container
+    if ($isDir) {
+        try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { }
+        try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { }
+        try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
+        try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { }
+    } else {
+        try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /C /Q 2>$null | Out-Null } catch { }
+        try { & takeown.exe /F $Path /A /D Y 2>$null | Out-Null } catch { }
+        try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
+    }
 }
 
 function Remove-ForceDir {
     param([string]$Path, [int]$Tries = 4)
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
     if (-not (Test-Path -LiteralPath $Path)) { return $true }
     for ($i = 1; $i -le $Tries; $i++) {
         Clear-Restrictions $Path
@@ -193,6 +203,15 @@ function Remove-ForceDir {
             Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue |
                 ForEach-Object { try { $_.Attributes = 'Normal' } catch { } }
         } catch { }
+        # final bullet: .NET with the \\?\ prefix (bypasses MAX_PATH and PS5.1 quirks)
+        try {
+            $lp = '\\?\' + $Path
+            if (Test-Path -LiteralPath $lp) {
+                if (Test-Path -LiteralPath $lp -PathType Container) { [System.IO.Directory]::Delete($lp, $true) }
+                else { [System.IO.File]::Delete($lp) }
+            }
+        } catch { }
+        if (-not (Test-Path -LiteralPath $Path)) { return $true }
         Start-Sleep -Milliseconds 400
     }
     return (-not (Test-Path -LiteralPath $Path))
@@ -223,17 +242,17 @@ function Remove-FileIfExists {
 
 # ---- component payload helpers (Remove-Payloads.txt) ------------------------
 function Get-ImagePayloadMatches {
-    # resolve a payload pattern against the mounted image:
-    #   literal path        -> the item itself (or nothing)
-    #   path\with\*.ext     -> items in the directory whose NAME matches the leaf pattern
+    # resolve a payload pattern against the mounted image; outputs the matching
+    # items directly (or nothing when there is no match) - NEVER wrap the result,
+    # an empty wrapped array would reach the caller as one bogus element.
     param([string]$Pattern)
-    if ([string]::IsNullOrWhiteSpace($Pattern)) { return ,@() }
+    if ([string]::IsNullOrWhiteSpace($Pattern)) { return }
     $Pattern = $Pattern.Trim()
     $wild = $Pattern.IndexOfAny([char[]]'*?')
     if ($wild -lt 0) {
         $full = Join-Path $P.Mount $Pattern
-        if (Test-Path -LiteralPath $full) { return ,@(Get-Item -LiteralPath $full -Force) }
-        return ,@()
+        if (Test-Path -LiteralPath $full) { Get-Item -LiteralPath $full -Force }
+        return
     }
     $dirPart = $Pattern.Substring(0, $wild)
     $slash = $dirPart.LastIndexOf('\')
@@ -246,15 +265,17 @@ function Get-ImagePayloadMatches {
     }
     $dir = $P.Mount
     if ($dirRel) { $dir = Join-Path $P.Mount $dirRel }
-    if (-not (Test-Path -LiteralPath $dir)) { return ,@() }
-    $hits = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like $leaf })
-    return ,$hits
+    if (-not (Test-Path -LiteralPath $dir)) { return }
+    Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like $leaf }
 }
 
 function Remove-ImagePayloadItem {
     # hardened delete of one payload item (file or directory)
     # returns @{ Ok = bool; MB = double }; Ok=$false must be turned into a Warn by the caller
     param($Item)
+    if ($null -eq $Item -or [string]::IsNullOrWhiteSpace([string]$Item.FullName)) {
+        return [pscustomobject]@{ Ok = $false; MB = 0.0 }
+    }
     $path = $Item.FullName
     $mb = 0.0
     try {
