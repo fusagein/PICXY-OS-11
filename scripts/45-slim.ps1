@@ -89,6 +89,44 @@ try {
         Remove-DirIfExists (Join-Path $P.Mount $rel)
     }
 
+    # 3d) wallpapers + lock-screen images (ALL of them) ---------------------
+    $webMb = 0
+    foreach ($rel in @('Windows\Web\Wallpaper', 'Windows\Web\4K', 'Windows\Web\Screen', 'Windows\Web\Screen_BG')) {
+        $full = Join-Path $P.Mount $rel
+        if (Test-Path $full) {
+            try { $webMb += [double](Get-ChildItem -LiteralPath $full -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB } catch { }
+            Remove-DirIfExists $full
+        }
+    }
+    Log ('windows backgrounds removed: ' + [math]::Round($webMb, 1) + ' MB')
+
+    # 3e) extra mouse cursors: keep only the stock Aero/standard set ----------
+    $cursorDir = Join-Path $P.Mount 'Windows\Cursors'
+    $curN = 0; $curMb = 0
+    if (Test-Path $cursorDir) {
+        Get-ChildItem -LiteralPath $cursorDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+            $n = $_.Name.ToLowerInvariant()
+            $keepIt = ($n -like 'aero_*') -or ($n -like 'cross_*') -or ($n -like 'beam_*') -or
+                      ($n -eq 'pointer.cur') -or ($n -eq 'hand.cur') -or ($n -eq 'no.cur') -or
+                      ($n -eq 'move.cur') -or ($n -eq 'link.cur') -or ($n -eq 'pen_r.cur') -or
+                      ($n -eq 'help.cur') -or ($n -eq 'work.ani') -or ($n -eq 'busy.ani')
+            if (-not $keepIt) {
+                $curMb += $_.Length / 1MB
+                Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+                if (-not (Test-Path -LiteralPath $_.FullName)) { $curN++ }
+            }
+        }
+    }
+    Log ('extra cursors removed: ' + $curN + ' files / ' + [math]::Round($curMb, 1) + ' MB')
+
+    # 3f) Windows Spotlight: payload + system app (root removal) -------------
+    foreach ($rel in @('Windows\SystemApps\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy',
+                       'ProgramData\Microsoft\Windows\ContentDeliveryManager',
+                       'ProgramData\Microsoft\Windows\SystemData')) {
+        $full = Join-Path $P.Mount $rel
+        if (Test-Path $full) { Remove-DirIfExists $full; Log ('spotlight payload removed: ' + $rel) }
+    }
+
     # 4) Component store: superseded components + payload ------------------
     $scratch = Join-Path $P.Work 'scratch'
     New-Item -ItemType Directory -Force -Path $scratch | Out-Null

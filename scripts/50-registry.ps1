@@ -204,6 +204,60 @@ try {
     Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'HistoricalCaptureEnabled' 0
 
+    # ================= Windows Spotlight : root removal =================
+    Log 'Spotlight :: policies + ContentDeliveryManager off'
+    $cc = 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\CloudContent'
+    Set-RegValue $cc 'DisableWindowsSpotlightFeatures' 1
+    Set-RegValue $cc 'DisableSpotlightCollectionOnDesktop' 1
+    Set-RegValue $cc 'DisableWindowsConsumerFeatures' 1
+    Set-RegValue $cc 'DisableSoftLanding' 1
+    Set-RegValue $cc 'DisableThirdPartySuggestions' 1
+    $cdm = 'HKLM:\PICXY_DEFAULT\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+    foreach ($n in @('ContentDeliveryAllowed', 'OemPreInstalledAppsEnabled', 'PreInstalledAppsEnabled',
+                     'SilentInstalledAppsEnabled', 'SoftLandingEnabled', 'RotatingLockScreenEnabled',
+                     'RotatingLockScreenOverlayEnabled', 'SystemPaneSuggestionsEnabled',
+                     'SubscribedContent-310093Enabled', 'SubscribedContent-338387Enabled',
+                     'SubscribedContent-338388Enabled', 'SubscribedContent-338389Enabled',
+                     'SubscribedContent-338393Enabled', 'SubscribedContent-353694Enabled',
+                     'SubscribedContent-353696Enabled', 'SubscribedContent-353698Enabled')) {
+        Set-RegValue $cdm $n 0
+    }
+    Log 'Spotlight :: registry done'
+
+    # ================= mouse cursors : stock scheme only =================
+    Log 'Cursors :: pin Windows default scheme, drop extra schemes'
+    $cur = 'HKLM:\PICXY_DEFAULT\Control Panel\Cursors'
+    Set-RegValue $cur 'Scheme Source' 1
+    $null = Invoke-RegExe (@('add', 'HKLM\PICXY_DEFAULT\Control Panel\Cursors', '/ve', '/t', 'REG_SZ', '/d', 'Windows Default', '/f'))
+    $curMap = @{
+        'Arrow'       = 'aero_arrow.cur'
+        'Help'        = 'aero_helpsel.cur'
+        'AppStarting' = 'aero_working.ani'
+        'Wait'        = 'aero_busy.ani'
+        'NWPen'       = 'aero_pen.cur'
+        'No'          = 'aero_unavail.cur'
+        'SizeNS'      = 'aero_ns.cur'
+        'SizeWE'      = 'aero_ew.cur'
+        'SizeNWSE'    = 'aero_nwse.cur'
+        'SizeNESW'    = 'aero_nesw.cur'
+        'SizeAll'     = 'aero_move.cur'
+        'UpArrow'     = 'aero_up.cur'
+        'Hand'        = 'aero_link.cur'
+    }
+    foreach ($k in $curMap.Keys) {
+        Set-RegValue $cur $k $curMap[$k] 'String'
+    }
+    $null = Invoke-RegExe (@('delete', 'HKLM\PICXY_DEFAULT\Control Panel\Cursors\Schemes', '/f'))
+    Log 'Cursors :: registry done'
+
+    # ================= wallpapers gone -> flat PICXY background =================
+    Log 'Desktop :: no wallpaper, solid #101010'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'Wallpaper' '' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Colors' 'Background' '16 16 16' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' 0
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'SystemUsesLightTheme' 0
+    Log 'Desktop :: registry done'
+
     # ================= Services =================
     Log 'Services disabled'
     $keepSvc = @(Get-CfgList 'Keep-Services.txt' | ForEach-Object { $_.ToLowerInvariant() })

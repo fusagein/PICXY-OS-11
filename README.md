@@ -207,6 +207,14 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
 
+### 🧹 حذفیات ریشه‌ای جدید
+
+| مورد | کاری که انجام می‌شود |
+|---|---|
+| 🖼️ **پس‌زمینه‌های ویندوز (همه)** | حذف `Windows\Web\Wallpaper` + `Windows\Web\4K` + `Windows\Web\Screen` · پس‌زمینه یکدست `#101010` · تم تیره قفل |
+| 🖱️ **موس‌های اضافی** | فقط ست استاندارد Aero می‌ماند؛ بقیه فایل‌ها حذف، کلید `Cursors\Schemes` پاک و طرح پیش‌فرض در رجیستری قفل می‌شود |
+| 🔆 **Windows Spotlight** | حذف ریشه‌ای `Microsoft.Windows.ContentDeliveryManager` + `SystemData` + پالیسی‌های `CloudContent` + ۱۶ کلید `ContentDeliveryManager` |
+
 ### ✋ موارد «حتماً حفظ» (قفل‌شده — هرگز حذف نمی‌شوند)
 
 | مورد | تضمین |

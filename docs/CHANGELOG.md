@@ -1,5 +1,16 @@
 # Changelog
 
+## removals update (queued)
+
+- **all Windows backgrounds removed**: `Windows\Web\Wallpaper`, `Windows\Web\4K`,
+  `Windows\Web\Screen` (+ solid `#101010` desktop colour, dark theme)
+- **extra mouse cursors removed**: only the stock Aero/standard cursor files survive,
+  `Control Panel\Cursors\Schemes` is deleted and the default scheme is pinned in the
+  DEFAULT user hive so a pointer always resolves
+- **Windows Spotlight removed at the root**: `Microsoft.Windows.ContentDeliveryManager`
+  system app folder, `ProgramData\...\ContentDeliveryManager`, `SystemData`, CloudContent
+  policies and 16 `ContentDeliveryManager` values
+
 ## rules update (queued)
 
 - preset studio renamed to **`tools/ISO-Build-Rules.html`** (page title: «ایزو بیلد رولز»)
