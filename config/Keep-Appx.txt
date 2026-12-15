@@ -1,0 +1,6 @@
+# PICXY-OS 11 :: HARD KEEP LIST -- never removed, even if a removal pattern matches.
+# Requested by the owner: clipboard + screenshot (Win+Shift+S) must always work.
+Microsoft.ScreenSketch
+Microsoft.SnippingTool
+Microsoft.Windows.Clipboard
+Microsoft.Windows.ShellExperienceHost

@@ -206,14 +206,16 @@ try {
 
     # ================= Services =================
     Log 'Services disabled'
-    foreach ($line in (Get-CfgList 'Services-Disable.txt')) {
+    $keepSvc = @(Get-CfgList 'Keep-Services.txt' | ForEach-Object { $_.ToLowerInvariant() })
+    Log ('protected services (never touched): ' + $keepSvc.Count)
+    $svcLines = @(Get-CfgList 'Services-Disable.txt')
+    if (-not $P.KeepXbox) { $svcLines += @(Get-CfgList 'Services-Disable-NoXbox.txt') }
+    foreach ($line in $svcLines) {
         $parts = $line -split '='
-        if ($parts.Count -eq 2) { Set-SvcStart $parts[0].Trim() ([int]$parts[1].Trim()) }
-    }
-    if (-not $P.KeepXbox) {
-        foreach ($line in (Get-CfgList 'Services-Disable-NoXbox.txt')) {
-            $parts = $line -split '='
-            if ($parts.Count -eq 2) { Set-SvcStart $parts[0].Trim() ([int]$parts[1].Trim()) }
+        if ($parts.Count -eq 2) {
+            $svcName = $parts[0].Trim()
+            if ($keepSvc -contains $svcName.ToLowerInvariant()) { Log ('service kept (protected): ' + $svcName); continue }
+            Set-SvcStart $svcName ([int]$parts[1].Trim())
         }
     }
     Set-SvcStart 'msiserver' 3

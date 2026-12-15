@@ -110,7 +110,7 @@ PICXY-OS-11/
 ├─ oem/$OEM$/$$/Setup/Scripts/SetupComplete.cmd
 ├─ autounattend.xml                 # ADMIN / no password / PICXY-OS
 ├─ tools/
-│  ├─ PICXY-OS11-Preset-Compare.html  # ⭐ preset studio (open in any browser)
+│  ├─ ISO-Build-Rules.html  # ⭐ preset studio (open in any browser)
 │  └─ studio/                          # generator + data behind the studio
 └─ docs/                            # build notes, preset reference, theme, roadmap
 ```
@@ -119,7 +119,7 @@ PICXY-OS-11/
 
 ## 🎛 Preset studio
 
-[`tools/PICXY-OS11-Preset-Compare.html`](tools/PICXY-OS11-Preset-Compare.html) is a single-file, offline app: it compares the NTLite preset with what this build actually does, and exports the exact JSON that drives the pipeline.
+[`tools/ISO-Build-Rules.html`](tools/ISO-Build-Rules.html) is a single-file, offline app: it compares the NTLite preset with what this build actually does, and exports the exact JSON that drives the pipeline.
 
 - 189 components · 42 Windows features · 74 custom options in 9 groups · 6 `.reg` payloads
 - locked (unchangeable) removals are shown separately, so the JSON can never drift from the build
@@ -206,5 +206,14 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **سخت‌افزار Win11 (RAM/CPU/Storage/Disk)** | `BypassRAMCheck=1` · `BypassCPUCheck=1` · `BypassStorageCheck=1` · `BypassDiskCheck=1` | همان سه محل بالا |
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
+
+### ✋ موارد «حتماً حفظ» (قفل‌شده — هرگز حذف نمی‌شوند)
+
+| مورد | تضمین |
+|---|---|
+| 📋 **Clipboard** | `Microsoft.Windows.Clipboard` + سرویس `cbdhsvc` در لیست حفاظت · تاریخچه کلیپ‌بورد (Win+V) روشن |
+| ✂️ **Snipping Tool (Win+Shift+S)** | `Microsoft.ScreenSketch` + سرویس `CaptureService` در لیست حفاظت |
+
+این دو در `config/Keep-Appx.txt` و `config/Keep-Services.txt` قفل شده‌اند و فازهای ۴۰/۵۰ حتی اگر الگوی حذفی مچ شود، آن‌ها را رد می‌کنند (`appx kept (protected)`).
 
 <div align="center"><sub>Built by PICXY Team · powered by GitHub Actions</sub></div>

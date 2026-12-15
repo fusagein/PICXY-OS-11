@@ -1,0 +1,6 @@
+# PICXY-OS 11 :: services that must NEVER be disabled/changed.
+# cbdhsvc  = Clipboard User Service (clipboard history, Win+V)
+# CaptureService = backs Win+Shift+S snipping overlay
+cbdhsvc
+CaptureService
+ClipboardUserService

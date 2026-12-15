@@ -1115,7 +1115,7 @@ renderTweaks(); renderCustom(); renderFonts(); renderLocked(); refresh();
 """
 
 out = HTML.replace("__DATA__", json.dumps(data, ensure_ascii=False))
-path = '/home/user/PICXY-OS11-Preset-Compare.html'
+path = '/home/user/PICXY-OS-11/tools/ISO-Build-Rules.html'
 open(path, 'w', encoding='utf-8').write(out)
 print("written", path, len(out), "chars")
 print("comps", len(comps), "winf", len(winf), "feats", len(feats), "groups", len(groups),

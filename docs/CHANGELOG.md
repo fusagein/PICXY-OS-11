@@ -1,5 +1,17 @@
 # Changelog
 
+## rules update (queued)
+
+- preset studio renamed to **`tools/ISO-Build-Rules.html`** (page title: «ایزو بیلد رولز»)
+- **hard keep list** (`config/Keep-Appx.txt`) — these appx are never removed even if a removal
+  pattern matches: `Microsoft.ScreenSketch` (Snipping Tool), `Microsoft.SnippingTool`,
+  `Microsoft.Windows.Clipboard`, `Microsoft.Windows.ShellExperienceHost`
+- **hard keep list** (`config/Keep-Services.txt`) — services never disabled:
+  `cbdhsvc` (Clipboard User Service), `CaptureService` (backs Win+Shift+S)
+- phase 40 logs `appx kept (protected)`, phase 50 logs `service kept (protected)`
+- `preset/registry/08-Clipboard-Snip.reg`: clipboard history ON (`EnableClipboardHistory=1`,
+  `AllowClipboardHistory=1`), cloud clipboard OFF
+
 ## build 15 (queued — not started yet)
 
 - **TPM 2.0 requirement removed at the root**: `HKLM\SYSTEM\Setup\LabConfig` ->

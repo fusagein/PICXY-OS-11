@@ -9,11 +9,14 @@ try {
     if (-not $P.KeepStore) { $patterns += Get-CfgList 'Remove-Appx-Store.txt' }
     if (-not $P.KeepXbox)  { $patterns += Get-CfgList 'Remove-Appx-Xbox.txt' }
 
+    $keepAppx = @(Get-CfgList 'Keep-Appx.txt')
+    Log ('protected appx (never removed): ' + $keepAppx.Count)
     $prov = @(Get-AppxProvisionedPackage -Path $P.Mount)
     Log ('provisioned appx found: ' + $prov.Count)
     $removed = 0
     foreach ($pkg in $prov) {
         $name = $pkg.PackageName
+        if (Test-NameMatch $name $keepAppx) { Log ('appx kept (protected): ' + $name); continue }
         if (Test-NameMatch $name $patterns) {
             try {
                 Remove-AppxProvisionedPackage -Path $P.Mount -PackageName $name -ErrorAction Stop | Out-Null
