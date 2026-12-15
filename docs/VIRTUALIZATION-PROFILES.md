@@ -67,3 +67,18 @@ Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -All -NoRestart
 bcdedit /set hypervisorlaunchtype auto
 ```
+
+## P1 vs P2 — the only real difference
+
+| | P1 · remove payload | P2 · keep payload, hypervisor off | P3 · full |
+|---|---|---|---|
+| Hyper-V / WHPX / VMP files in the image | ❌ deleted | ✅ present, disabled | ✅ installed |
+| Hypervisor running | ❌ off | ❌ off | ✅ auto |
+| VBS / HVCI | ❌ off | ❌ off | your call |
+| LDPlayer / BlueStacks (VirtualBox) | ✅ same speed | ✅ same speed | ⚠️ slower |
+| FPS / RAM at idle | 100 % / ~0 | 100 % / ~0 | 95-98 % / +150-300 MB |
+| Image size | smallest | +~630 MB raw (~+250-350 MB in the LZMS ISO) | largest |
+| Can you enable VMs later? | ❌ needs a rebuild | ✅ one click, offline | ✅ already on |
+
+So: **P1 and P2 run identically**. P2 only buys you the option to switch to VMs later
+without rebuilding the ISO; P1 buys you the smaller image.

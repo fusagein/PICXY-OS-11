@@ -96,20 +96,32 @@ function Get-FeatureState {
 
 function Set-Profile {
     param([string]$Kind)
-    $hv = @('Microsoft-Hyper-V-All', 'HypervisorPlatform', 'VirtualMachinePlatform')
-    if ($Kind -eq 'none' -or $Kind -eq 'emu') {
-        foreach ($f in @('Microsoft-Hyper-V-All', 'VirtualMachinePlatform')) {
-            if ((Get-FeatureState $f) -eq 'enabled') { Disable-WindowsOptionalFeature -Online -FeatureName $f -NoRestart -ErrorAction SilentlyContinue | Out-Null }
+    $all3 = @('Microsoft-Hyper-V-All', 'HypervisorPlatform', 'VirtualMachinePlatform')
+    if ($Kind -eq 'none') {
+        # payload DELETED - cannot be turned back on without a rebuild
+        foreach ($f in $all3) {
+            if ((Get-FeatureState $f) -ne 'absent') {
+                Disable-WindowsOptionalFeature -Online -FeatureName $f -Remove -NoRestart -ErrorAction SilentlyContinue | Out-Null
+            }
         }
-        if ($Kind -eq 'none' -and (Get-FeatureState 'HypervisorPlatform') -eq 'enabled') {
-            Disable-WindowsOptionalFeature -Online -FeatureName 'HypervisorPlatform' -NoRestart -ErrorAction SilentlyContinue | Out-Null
+        & bcdedit /set '{current}' hypervisorlaunchtype off | Out-Null
+        & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' /v Enabled /t REG_DWORD /d 0 /f | Out-Null
+        & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity /t REG_DWORD /d 0 /f | Out-Null
+    } elseif ($Kind -eq 'emu') {
+        # payload KEPT but hypervisor never launches: VT-x stays free for LDPlayer / BlueStacks
+        foreach ($f in $all3) {
+            if ((Get-FeatureState $f) -eq 'enabled') {
+                Disable-WindowsOptionalFeature -Online -FeatureName $f -NoRestart -ErrorAction SilentlyContinue | Out-Null
+            }
         }
         & bcdedit /set '{current}' hypervisorlaunchtype off | Out-Null
         & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' /v Enabled /t REG_DWORD /d 0 /f | Out-Null
         & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity /t REG_DWORD /d 0 /f | Out-Null
     } else {
-        foreach ($f in $hv) {
-            if ((Get-FeatureState $f) -ne 'enabled') { Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart -ErrorAction SilentlyContinue | Out-Null }
+        foreach ($f in $all3) {
+            if ((Get-FeatureState $f) -ne 'enabled') {
+                Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart -ErrorAction SilentlyContinue | Out-Null
+            }
         }
         & bcdedit /set '{current}' hypervisorlaunchtype auto | Out-Null
     }
@@ -342,7 +354,7 @@ $Items = @(
 
     # ---------- VIRTUALIZATION ----------
     @{
-        Cat = 'VIRTUALIZATION'; Label = 'Profile 1 · No VM'
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 1 · Remove payload'
         State = { 'bcd: ' + (Get-HvLaunch) + ' · hyperv: ' + (Get-FeatureState 'Microsoft-Hyper-V-All') }
         Btn   = { 'Apply' }
         Run   = {
@@ -351,7 +363,7 @@ $Items = @(
         }
     }
     @{
-        Cat = 'VIRTUALIZATION'; Label = 'Profile 2 · Emulators'
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 2 · Keep payload, hv off'
         State = { 'bcd: ' + (Get-HvLaunch) + ' · VT free for LDPlayer' }
         Btn   = { 'Apply' }
         Run   = {
