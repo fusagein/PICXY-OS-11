@@ -128,6 +128,13 @@ function Set-Profile {
     WLog ('virtualization profile -> ' + $Kind)
 }
 
+
+function Get-NoIntegrity {
+    $o = (& bcdedit /enum '{current}' 2>$null | Out-String)
+    if ($o -match 'nointegritychecks\s+(\w+)') { return ($matches[1].ToLowerInvariant() -ne 'no' -and $matches[1].ToLowerInvariant() -ne 'false') }
+    return $false
+}
+
 # ---------------------------------------------------------------- actions
 $Items = @(
     # ---------- NETWORK ----------
@@ -369,6 +376,19 @@ $Items = @(
         Run   = {
             Set-Profile 'emu'
             'Profile 2 applied (hypervisor off, WHPX kept) - restart required'
+        }
+    }
+    @{
+        Cat = 'VIRTUALIZATION'; Label = 'Driver Signature Enforcement'
+        State = { if (Get-NoIntegrity) { 'OFF (nointegritychecks)' } else { 'ON (default)' } }
+        Btn   = { if (Get-NoIntegrity) { 'Turn on' } else { 'Turn off' } }
+        Run   = {
+            $cur = Get-NoIntegrity
+            if ($cur) { & bcdedit /set '{current}' nointegritychecks off | Out-Null }
+            else { & bcdedit /set '{current}' nointegritychecks on | Out-Null }
+            WLog ('nointegritychecks -> ' + (-not $cur))
+            if ($cur) { 'Driver signature enforcement ON - restart required' }
+            else { 'Driver signature enforcement OFF (test mode) - restart required' }
         }
     }
     @{
