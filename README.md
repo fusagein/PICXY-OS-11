@@ -207,17 +207,20 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
 
-### 🧰 پنل `tools` روی دسکتاپ
+### 🧰 `tools` panel on the desktop
 
-| فایل | نقش |
+English UI · **Inter** font (bundled in `tweaks/tools/fonts`, loaded with `PrivateFontCollection`) · PICXY palette · grouped by category.
+
+| File | Role |
 |---|---|
-| `C:\PICXY\tools\tools.bat` | لانچر (خودکار با Administrator اجرا می‌شود) |
-| `C:\PICXY\tools\tools-gui.ps1` | رابط گرافیکی WinForms تیره با ۱۶ ابزار |
-| `C:\PICXY\tools\tools.ico` | آیکون مونوکروم (چرخ‌دنده، پالت PICXY) |
-| `C:\PICXY\tools\install-shortcut.ps1` | ساخت شورتکات `tools.lnk` روی دسکتاپ Public + کاربر |
-| `C:\PICXY\tools\tools.log` | لاگ همه تغییرات |
+| `C:\PICXY\tools\tools.bat` | launcher (self-elevates to Administrator) |
+| `C:\PICXY\tools\tools-gui.ps1` | dark WinForms panel, 18 actions in 5 categories |
+| `C:\PICXY\tools\fonts\Inter-Regular.ttf` + `Inter-SemiBold.ttf` | embedded UI font (no install needed) |
+| `C:\PICXY\tools\tools.ico` | monochrome gear icon (16–256 px) |
+| `C:\PICXY\tools\install-shortcut.ps1` | creates `tools.lnk` on the public + user desktop |
+| `C:\PICXY\tools\tools.log` | every change is logged |
 
-امکانات: حذف **گروه‌بندی پوشه‌های اکسپلورر** · **NumLock همیشه روشن** · روشن/خاموش **فایروال** · تاریخچه کلیپ‌بورد · تیره/روشن · شفافیت · انیمیشن · شتاب ماوس · پسوند و فایل مخفی · **DNS** (کلادفلر/شکن/خودکار) · پاک‌سازی Temp · فلاش DNS + ری‌ست winsock · ری‌استارت اکسپلورر · برگشت تم استوک · باز کردن `C:\PICXY`
+**Categories** — NETWORK: firewall, DNS (Cloudflare / Shecan / Automatic), flush DNS + winsock · APPEARANCE: dark mode, transparency, animations, theme rollback · EXPLORER: folder grouping, file extensions, hidden files, restart explorer · INPUT: mouse acceleration, NumLock, clipboard history · SYSTEM: clean temp, open `C:\PICXY`.
 
 ### 🧹 حذفیات ریشه‌ای جدید
 

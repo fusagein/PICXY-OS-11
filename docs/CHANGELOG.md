@@ -1,5 +1,13 @@
 # Changelog
 
+## tools panel v2 (queued)
+
+- panel is **English only**, no descriptions or footer text
+- **Inter** ships with the image (`tweaks/tools/fonts/Inter-Regular.ttf`, `Inter-SemiBold.ttf`)
+  and is loaded at runtime with `PrivateFontCollection` - nothing is installed system-wide
+- rows are **grouped into sections**: NETWORK / APPEARANCE / EXPLORER / INPUT / SYSTEM
+- palette unchanged (`#101010` → `#F4F4F0`)
+
 ## numlock (queued)
 
 - **NumLock is always on**: `Control Panel\Keyboard\InitialKeyboardIndicators = 2` is written
