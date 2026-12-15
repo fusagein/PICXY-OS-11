@@ -1,5 +1,17 @@
 # Changelog
 
+## build 14 (in progress)
+
+- **first full ISO delivered** in build 13: `PICXY-OS11-22621.2283-x64.iso` (3485 MB, split in 2 parts)
+- phase 55 now really runs: `SecureUxTheme4.dll` hooked via IFEO on winlogon/LogonUI/explorer/SystemSettings
+- **msstyles colour patch rewritten**: 3-byte BGR(A) scan instead of 4-byte COLORREF literals
+  (alpha byte may be `00` or `FF`), 16 stock blues mapped, per-colour hit logging
+- size work for the < 3 GB goal:
+  - phase 45 prunes **language payload** (keeps `en-US`, `en-GB`, `fa-IR`)
+  - phase 45 drops `WinSxS\Backup` + `WinSxS\ManifestCache`
+  - font purge also matches list entries by name *stem* (catches `majallab.ttf` etc.)
+  - install image exported as **LZMS:100 solid**
+
 ## v0.1-beta — first public beta
 - pipeline: new phase `55-theme` — `aero.msstyles` accent colours rewritten to grayscale, SecureUxTheme 4.0.0 hooks baked offline, rollback helper
 - firstrun: CompactOS (`/compactos:always`) with SSD guard

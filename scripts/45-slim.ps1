@@ -38,8 +38,13 @@ try {
         $drop = @(Get-CfgList 'Remove-Fonts.txt')
         $n = 0; $mb = 0
         if ($drop.Count -gt 0) {
+            $stems = @($drop | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) } | Where-Object { $_.Length -ge 5 })
             Get-ChildItem -LiteralPath $fontsDir -File -ErrorAction SilentlyContinue | ForEach-Object {
-                if ($drop -contains $_.Name.ToLowerInvariant()) {
+                $fn = $_.Name.ToLowerInvariant()
+                $byName = ($drop -contains $fn)
+                $byStem = $false
+                if (-not $byName) { foreach ($st in $stems) { if ($fn.StartsWith($st)) { $byStem = $true; break } } }
+                if ($byName -or $byStem) {
                     $mb += $_.Length / 1MB
                     Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
                     $n++
@@ -51,6 +56,30 @@ try {
         foreach ($must in @('segoeui.ttf', 'seguiemj.ttf', 'seguisym.ttf')) {
             if (-not (Test-Path (Join-Path $fontsDir $must))) { Warn ('expected font missing: ' + $must) }
         }
+    }
+
+    # 3b) language payload: keep en-US / en-GB / fa-IR, drop the rest --------
+    $keepLocales = @('en-us', 'en-gb', 'fa-ir')
+    $locN = 0; $locMb = 0
+    foreach ($sub in @('Windows\System32', 'Windows\SysWOW64', 'Windows\PolicyDefinitions')) {
+        $dir = Join-Path $P.Mount $sub
+        if (-not (Test-Path $dir)) { continue }
+        $cands = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match '^[a-zA-Z]{2,3}(-[a-zA-Z]{2,8}){1,2}$' -and ($keepLocales -notcontains $_.Name.ToLowerInvariant())
+        })
+        foreach ($c in $cands) {
+            $full = $c.FullName
+            $mb = 0
+            try { $mb = [double](Get-ChildItem -LiteralPath $full -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB } catch { $mb = 0 }
+            Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $full)) { $locN++; $locMb += $mb }
+        }
+    }
+    Log ('language folders removed: ' + $locN + ' / ' + [math]::Round($locMb, 1) + ' MB')
+
+    # 3c) component-store junk that ResetBase leaves behind -----------------
+    foreach ($rel in @('Windows\WinSxS\Backup', 'Windows\WinSxS\ManifestCache')) {
+        Remove-DirIfExists (Join-Path $P.Mount $rel)
     }
 
     # 4) Component store: superseded components + payload ------------------

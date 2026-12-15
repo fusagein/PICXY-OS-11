@@ -70,42 +70,49 @@ try {
         if (-not (Test-Path $stock)) { Copy-Item $msstyle $stock -Force; Log 'stock style backed up (aero.msstyles.stock)' }
 
         $bytes = [IO.File]::ReadAllBytes($msstyle)
-        # COLORREF little-endian: R,G,B,00
-        $map = [ordered]@{
-            # light accents -> main white #F4F4F0
-            'F5,99,28,00' = 'F0,F4,F4,00'   # 2899F5
-            'FF,C2,4C,00' = 'F0,F4,F4,00'   # 4CC2FF
-            'FF,CD,60,00' = 'F0,F4,F4,00'   # 60CDFF
-            'FF,EB,99,00' = 'F0,F4,F4,00'   # 99EBFF
-            # mid accents -> soft white #E3E3DC
-            'D4,78,00,00' = 'DC,E3,E3,00'   # 0078D4
-            'C0,67,00,00' = 'DC,E3,E3,00'   # 0067C0
-            'B8,5F,00,00' = 'DC,E3,E3,00'   # 005FB8
-            'BE,6E,10,00' = 'DC,E3,E3,00'   # 106EBE
-            'BD,6C,0F,00' = 'DC,E3,E3,00'   # 0F6CBD
-            'D8,88,2B,00' = 'DC,E3,E3,00'   # 2B88D8
-            # dark accents -> mid gray #9A9A95
-            '9E,5A,00,00' = '95,9A,9A,00'   # 005A9E
-            '8C,4E,00,00' = '95,9A,9A,00'   # 004E8C
-            'C4,6F,1A,00' = '95,9A,9A,00'   # 1A6FC4
-            'C3,B7,00,00' = '95,9A,9A,00'   # 00B7C3
-        }
+        # .msstyles keeps colours as BGR(A): 3-byte triple + 00/FF alpha.
+        # A 3-byte scan is endian-safe and does not depend on the alpha byte.
+        $map = @(
+            @{ S = 'F5,99,28'; N = 'F0,F4,F4' },   # #2899F5 -> #F4F4F0
+            @{ S = 'FF,C2,4C'; N = 'F0,F4,F4' },   # #4CC2FF
+            @{ S = 'FF,CD,60'; N = 'F0,F4,F4' },   # #60CDFF
+            @{ S = 'FF,EB,99'; N = 'F0,F4,F4' },   # #99EBFF
+            @{ S = 'D4,78,00'; N = 'DC,E3,E3' },   # #0078D4 -> #E3E3DC
+            @{ S = 'C0,67,00'; N = 'DC,E3,E3' },   # #0067C0
+            @{ S = 'B8,5F,00'; N = 'DC,E3,E3' },   # #005FB8
+            @{ S = 'BE,6E,10'; N = 'DC,E3,E3' },   # #106EBE
+            @{ S = 'BD,6C,0F'; N = 'DC,E3,E3' },   # #0F6CBD
+            @{ S = 'D8,88,2B'; N = 'DC,E3,E3' },   # #2B88D8
+            @{ S = '9E,5A,00'; N = '95,9A,9A' },   # #005A9E -> #9A9A95
+            @{ S = '8C,4E,00'; N = '95,9A,9A' },   # #004E8C
+            @{ S = 'C4,6F,1A'; N = '95,9A,9A' },   # #1A6FC4
+            @{ S = 'C3,B7,00'; N = '95,9A,9A' },   # #00B7C3
+            @{ S = 'FF,8C,00'; N = 'DC,E3,E3' },   # #008CFF
+            @{ S = '7A,00,00'; N = '95,9A,9A' }    # #00007A
+        )
+        $toBytes = { param($csv) [byte[]]($csv.Split(',') | ForEach-Object { [Convert]::ToByte($_, 16) }) }
         $total = 0
-        foreach ($pat in $map.Keys) {
-            $find = [byte[]]($pat.Split(',') | ForEach-Object { [Convert]::ToByte($_, 16) })
-            $repl = [byte[]]($map[$pat].Split(',') | ForEach-Object { [Convert]::ToByte($_, 16) })
+        foreach ($e in $map) {
+            $find = & $toBytes $e.S
+            $repl = & $toBytes $e.N
             $hits = 0
-            $limit = $bytes.Length - $find.Length
-            for ($i = 0; $i -le $limit; $i++) {
-                if ($bytes[$i] -ne $find[0]) { continue }
-                $match = $true
-                for ($j = 1; $j -lt $find.Length; $j++) { if ($bytes[$i + $j] -ne $find[$j]) { $match = $false; break } }
-                if ($match) {
-                    for ($j = 0; $j -lt $repl.Length; $j++) { $bytes[$i + $j] = $repl[$j] }
-                    $hits++; $total++
+            $idx = 0
+            $max = $bytes.Length - 3
+            while ($idx -le $max) {
+                $hit = [Array]::IndexOf($bytes, $find[0], $idx)
+                if ($hit -lt 0 -or $hit -gt $max) { break }
+                if ($bytes[$hit + 1] -eq $find[1] -and $bytes[$hit + 2] -eq $find[2]) {
+                    $next = 0
+                    if (($hit + 3) -le ($bytes.Length - 1)) { $next = $bytes[$hit + 3] }
+                    if ($next -eq 0 -or $next -eq 255) {
+                        $bytes[$hit] = $repl[0]; $bytes[$hit + 1] = $repl[1]; $bytes[$hit + 2] = $repl[2]
+                        $hits++
+                    }
                 }
+                $idx = $hit + 1
             }
-            if ($hits -gt 0) { Log ('msstyles colour ' + $pat + ' -> ' + $map[$pat] + '  (' + $hits + ' hits)') }
+            if ($hits -gt 0) { Log ('msstyles ' + $e.S + ' -> ' + $e.N + ' (' + $hits + ' hits)') }
+            $total += $hits
         }
         if ($total -gt 0) {
             [IO.File]::WriteAllBytes($msstyle, $bytes)

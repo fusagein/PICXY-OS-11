@@ -26,6 +26,7 @@ $bootMount = Join-Path $P.Work 'boot'
 if (Test-Path $bootMount) { Remove-Item $bootMount -Recurse -Force -ErrorAction SilentlyContinue }
 New-Item -ItemType Directory -Force -Path $bootMount | Out-Null
 if (Test-Path $bootWim) { & attrib.exe -R $bootWim | Out-Null }
+Log ('boot.wim before: ' + [math]::Round((Get-Item $bootWim).Length / 1MB) + ' MB')
 Log 'injecting $OEM$ / autounattend into boot.wim (index 2 = setup)'
 Mount-WindowsImage -ImagePath $bootWim -Index 2 -Path $bootMount | Out-Null
 $okBoot = $false
@@ -79,7 +80,7 @@ if ((Get-Item $installWim).Length -gt $targetBytes) {
     }
     if ($wimlib) {
         $tmpEsd = Join-Path $sourcesDir 'install.esd'
-        & $wimlib export $P.BaseWim 1 $tmpEsd --compress=LZMS --solid 2>&1 | Out-String | Write-Host
+        & $wimlib export $P.BaseWim 1 $tmpEsd --compress=LZMS:100 --solid 2>&1 | Out-String | Write-Host
         if ((Test-Path $tmpEsd) -and (Get-Item $tmpEsd).Length -gt 100MB) {
             Log ('install.esd (LZMS solid): ' + [math]::Round((Get-Item $tmpEsd).Length / 1MB) + ' MB')
             Remove-FileIfExists $installWim
