@@ -1,5 +1,12 @@
 # Changelog
 
+## rename: tools panel -> PICXY Tweaks (queued)
+
+- window title, header and message boxes now say **PICXY Tweaks**
+- desktop shortcut is `PICXY Tweaks.lnk` (stale `tools.lnk` is removed on install)
+- the preview file is `tools/PICXY-Tweaks-Preview.html`
+- internal paths stay stable (`C:\PICXY\tools\tools.bat`) so nothing breaks on upgrade
+
 ## quality gates: nothing is left undone (queued)
 
 - new phase `58-verify` between theme and assemble: mounts the image and checks every

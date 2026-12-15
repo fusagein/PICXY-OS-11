@@ -250,17 +250,17 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 - نگه‌داشته‌شده‌ها (تصمیم با تو): `Microsoft-Windows-Subsystem-Linux` (WSL) · `Containers` · `Containers-DisposableClientVM` (Sandbox) · `Printing-XPSServices-Features` + ۵ کامپوننت چاپ.
 - خروجی JSON پریست حالا `safeRemovals` را هم دارد: `components[]` · `features[]` · `heldBack[]`.
 
-### 🧰 `tools` panel on the desktop
+### 🧰 `PICXY Tweaks` on the desktop
 
 English UI · **Inter** font (bundled in `tweaks/tools/fonts`, loaded with `PrivateFontCollection`) · PICXY palette · grouped by category.
 
 | File | Role |
 |---|---|
 | `C:\PICXY\tools\tools.bat` | launcher (self-elevates to Administrator) |
-| `C:\PICXY\tools\tools-gui.ps1` | dark WinForms panel, 18 actions in 5 categories |
+| `C:\PICXY\tools\tools-gui.ps1` | **PICXY Tweaks** — dark WinForms panel, 22 actions in 6 categories |
 | `C:\PICXY\tools\fonts\Inter-Regular.ttf` + `Inter-SemiBold.ttf` | embedded UI font (no install needed) |
 | `C:\PICXY\tools\tools.ico` | monochrome gear icon (16–256 px) |
-| `C:\PICXY\tools\install-shortcut.ps1` | creates `tools.lnk` on the public + user desktop |
+| `C:\PICXY\tools\install-shortcut.ps1` | creates `PICXY Tweaks.lnk` on the public + user desktop |
 | `C:\PICXY\tools\tools.log` | every change is logged |
 
 **Categories** — NETWORK: firewall, DNS (Cloudflare / Shecan / Automatic), flush DNS + winsock · APPEARANCE: dark mode, transparency, animations, theme rollback · EXPLORER: folder grouping, file extensions, hidden files, restart explorer · INPUT: mouse acceleration, NumLock, clipboard history · SYSTEM: clean temp, open `C:\PICXY`.

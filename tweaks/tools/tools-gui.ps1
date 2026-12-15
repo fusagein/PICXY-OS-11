@@ -248,7 +248,7 @@ $Items = @(
         Run   = {
             $rb = 'C:\PICXY\theme-rollback.cmd'
             if (-not (Test-Path $rb)) { return 'theme-rollback.cmd not found' }
-            $a = [System.Windows.Forms.MessageBox]::Show('Restore the stock Windows theme?', 'PICXY tools', 'YesNo', 'Question')
+            $a = [System.Windows.Forms.MessageBox]::Show('Restore the stock Windows theme?', 'PICXY Tweaks', 'YesNo', 'Question')
             if ($a -ne 'Yes') { return 'Cancelled' }
             Start-Process -FilePath 'cmd.exe' -ArgumentList ('/c "' + $rb + '"') -Wait -WindowStyle Hidden
             WLog 'theme rollback executed'
@@ -428,7 +428,7 @@ $Items = @(
 
 # ---------------------------------------------------------------- admin check
 if (-not (Test-Admin)) {
-    $r = [System.Windows.Forms.MessageBox]::Show('PICXY tools needs Administrator rights. Elevate now?', 'PICXY tools', 'YesNo', 'Warning')
+    $r = [System.Windows.Forms.MessageBox]::Show('PICXY Tweaks needs Administrator rights. Elevate now?', 'PICXY Tweaks', 'YesNo', 'Warning')
     if ($r -eq 'Yes') {
         Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"')
     }
@@ -437,7 +437,7 @@ if (-not (Test-Admin)) {
 
 # ---------------------------------------------------------------- UI
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'PICXY tools'
+$form.Text = 'PICXY Tweaks'
 $form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
 $form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
 $form.ClientSize = New-Object System.Drawing.Size(772, 862)
@@ -451,7 +451,7 @@ $form.RightToLeft = 'No'
 $form.Font = New-Object System.Drawing.Font($FamRegular, 9)
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = 'PICXY tools'
+$title.Text = 'PICXY Tweaks'
 $title.Font = New-Object System.Drawing.Font($FamSemiBold, 18)
 $title.ForeColor = $C_TX
 $title.Location = New-Object System.Drawing.Point(22, 16)

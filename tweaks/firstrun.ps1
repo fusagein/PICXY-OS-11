@@ -53,14 +53,14 @@ try {
     Write-Host 'bcdedit: hypervisorlaunchtype off'
 } catch { Write-Host ('bcdedit skipped: ' + $_.Exception.Message) }
 
-# --- PICXY tools: desktop shortcut (icon: tools.ico) ---
+# --- PICXY Tweaks: desktop shortcut (icon: tools.ico) ---
 try {
     $sc = 'C:\PICXY\tools\install-shortcut.ps1'
     if (Test-Path $sc) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $sc | Out-Null
-        Write-Host 'tools panel shortcut created'
+        Write-Host 'PICXY Tweaks shortcut created'
     }
-} catch { Write-Host ('tools shortcut skipped: ' + $_.Exception.Message) }
+} catch { Write-Host ('PICXY Tweaks shortcut skipped: ' + $_.Exception.Message) }
 
 # --- CompactOS (XPRESS4K) on SSD only: saves disk, negligible cost on NVMe ---
 try {
