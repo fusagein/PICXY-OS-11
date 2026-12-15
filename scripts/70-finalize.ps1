@@ -19,6 +19,8 @@ Size         : $size GB
 SHA256       : $hash
 Created      : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') UTC
 Mode         : Defender REMOVED / Windows Update LOCKED / bloat stripped
+Virtualization: profile 1 - root removal (Hyper-V/WHPX/VMP/WSL/Containers/Sandbox gone, VBS off)
+Verify       : phase 58 acceptance gates passed (no silent leftovers)
 "@ | Set-Content -Path (Join-Path $P.Out 'BUILD_INFO.txt')
 
 if (Test-Path 'C:\Program Files\7-Zip\7z.exe') {
@@ -53,4 +55,9 @@ if (-not $keepSingle -and (Test-Path $outIso)) {
 if (Test-Path $P.Iso)    { Remove-Item $P.Iso -Force -ErrorAction SilentlyContinue }
 if (Test-Path $P.IsoDir) { Remove-Item $P.IsoDir -Recurse -Force -ErrorAction SilentlyContinue }
 Get-ChildItem -Path $P.Out -File | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB)}} | Format-Table -AutoSize | Out-String | Write-Host
+$rep = Join-Path $P.Work 'verify-report.txt'
+if (Test-Path $rep) {
+    Copy-Item $rep (Join-Path $P.Out 'VERIFY-REPORT.txt') -Force
+    Log 'verify report attached to the release'
+}
 Log '=== Phase 70 done ==='

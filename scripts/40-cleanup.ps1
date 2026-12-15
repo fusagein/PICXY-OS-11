@@ -11,6 +11,7 @@ try {
 
     $keepAppx = @(Get-CfgList 'Keep-Appx.txt')
     Log ('protected appx (never removed): ' + $keepAppx.Count)
+    $script:AppxForce = New-Object System.Collections.ArrayList
     $prov = @(Get-AppxProvisionedPackage -Path $P.Mount)
     Log ('provisioned appx found: ' + $prov.Count)
     $removed = 0
@@ -22,10 +23,19 @@ try {
                 Remove-AppxProvisionedPackage -Path $P.Mount -PackageName $name -ErrorAction Stop | Out-Null
                 Log ('appx removed: ' + $name)
                 $removed++
-            } catch { Warn ('appx failed: ' + $name + ' :: ' + $_.Exception.Message) }
+            } catch {
+                # servicing rejects some inbox apps (SecHealthUI etc.) - do not leave them behind:
+                # remember them and let phase 45 delete the payload directly, then verify it is gone
+                Log ('appx rejected by servicing, forcing payload removal: ' + $name + ' :: ' + $_.Exception.Message)
+                [void]$script:AppxForce.Add($name)
+            }
         }
     }
     Log ('appx removed total: ' + $removed)
+    if ($script:AppxForce.Count -gt 0) {
+        Set-Content -Path (Join-Path $P.Work 'appx-force.txt') -Value @($script:AppxForce) -Encoding UTF8
+        Log ('appx forced-removal queue: ' + $script:AppxForce.Count)
+    }
 
     foreach ($token in (Get-CfgList 'Remove-Capabilities.txt')) {
         $cands = @(Get-WindowsCapability -Path $P.Mount | Where-Object { $_.Name -like ('*' + $token + '*') -and $_.State -eq 'Installed' })

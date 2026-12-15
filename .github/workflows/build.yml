@@ -108,6 +108,9 @@ jobs:
           $whole = @(Get-ChildItem -Path out -Filter '*.iso' -ErrorAction SilentlyContinue)
           $info  = Test-Path out\BUILD_INFO.txt
           if (-not $info) { Write-Host "::error::BUILD_INFO.txt missing"; exit 1 }
+          $rep = 'out\VERIFY-REPORT.txt'
+          if (-not (Test-Path $rep)) { Write-Host "::error::VERIFY-REPORT.txt missing - phase 58 did not run"; exit 1 }
+          if ((Get-Content $rep -Raw) -match 'failed: [1-9]') { Write-Host "::error::verification gates failed"; exit 1 }
           if ($parts.Count -eq 0 -and $whole.Count -eq 0) { Write-Host "::error::no ISO payload in out/"; exit 1 }
           if ($whole.Count -gt 0) { Write-Host ("ISO (single): " + $whole[0].Name + " " + [math]::Round($whole[0].Length/1MB) + " MB") }
           if ($parts.Count -gt 0) { Write-Host "ISO parts: $($parts.Count)" }
@@ -146,6 +149,8 @@ jobs:
             | Accent / shell palette | monochrome PICXY palette (`#101010 → #F4F4F0`), registry **and** `aero.msstyles` patched |
             | Theme loader | SecureUxTheme 4.0.0 baked offline (IFEO hooks) + `C:\PICXY\theme-rollback.cmd` |
             | CompactOS | XPRESS4K on SSD, applied on first logon |
+            | Virtualization | **profile 1** — Hyper-V/WHPX/VMP/WSL/Containers/Sandbox removed at the root, VBS/HVCI/Credential Guard off, `hypervisorlaunchtype off` |
+            | Quality gate | phase 58 verifies every removal/keep item and fails the build on any leftover — see `VERIFY-REPORT.txt` |
 
             ### Install
             - user `ADMIN`, **no password**, auto-logon, computer name `PICXY-OS`

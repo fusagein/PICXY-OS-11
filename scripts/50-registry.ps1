@@ -46,11 +46,13 @@ try {
     Remove-DirIfExists $tdPath
     Log 'Defender :: files + services'
     $ws = Join-Path $P.Mount 'ProgramData\Microsoft\Windows Defender'
-    Remove-Item -LiteralPath $ws -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-DirIfExists $ws
     $pf = Join-Path $P.Mount 'Program Files\Windows Defender'
     $pfAdv = Join-Path $P.Mount 'Program Files\Windows Defender Advanced Threat Protection'
-    Get-ChildItem -LiteralPath $pf -Filter 'MpCmdRun.exe' -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
     Remove-DirIfExists $pfAdv
+    Remove-DirIfExists $pf
+    Remove-DirIfExists (Join-Path $P.Mount 'ProgramData\Microsoft\Windows Defender Advanced Threat Protection')
+    Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\MpSvc.dll')
     Remove-DirIfExists (Join-Path $P.Mount 'Program Files (x86)\Windows Defender')
     Remove-DirIfExists (Join-Path $P.Mount 'Windows\SystemApps\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy')
     Remove-FileIfExists (Join-Path $P.Mount 'Windows\System32\SecurityHealthSystray.exe')

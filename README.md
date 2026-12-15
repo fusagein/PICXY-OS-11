@@ -217,6 +217,12 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 از `renderComps` / `renderWinf` / `renderFeats` / `renderFonts` / `renderSvc` حذف می‌شوند و در کارت‌های بالای صفحه
 («قطعیت‌ها» و «حذف کامل موارد کاملاً بی‌خطر») فهرست می‌شوند.
 
+### 🚦 گیت پذیرش (قانون: هیچ چیزی جا نمی‌ماند)
+
+فاز `58-verify` بین تم و assemble تصویر را mount می‌کند و **هر آیتم را واقعاً می‌سنجد**؛
+اگر چیزی حذف نشده باشد یا چیزی که باید بماند نباشد، بیلد همان‌جا می‌خوابد و
+`VERIFY-REPORT.txt` دقیقاً می‌گوید چه چیزی مانده. جزئیات: `docs/QUALITY-GATES.md`.
+
 ### 🧨 پروفایل ۱ — حذف ریشه‌ای ماشین مجازی (قطعی)
 
 | لایه | کاری که می‌شود |

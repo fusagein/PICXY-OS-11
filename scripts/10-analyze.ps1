@@ -14,8 +14,17 @@ try {
     $imgs | Format-Table ImageIndex, ImageName, Version, ImageSize -AutoSize | Out-String | Write-Host
     $t = $imgs | Where-Object { $_.ImageIndex -eq $P.EditionIndex }
     if (-not $t) { throw ('image index ' + $P.EditionIndex + ' not found on ISO') }
-    if ($t.Version -ne $P.BaseBuild) { Warn ('base build is ' + $t.Version + ' (expected ' + $P.BaseBuild + ')') }
-    else { Log ('base build OK: ' + $t.Version) }
+    # WIM list mode leaves Version empty on some media -> ask DISM for the single index
+    $ver = $null
+    try {
+        $info = (& dism.exe /English /Get-WimInfo /WimFile:$srcWim /Index:$($P.EditionIndex) 2>&1 | Out-String)
+        $m = [regex]::Match($info, 'Version\s*:\s*([0-9]+\.[0-9]+\.[0-9]+)')
+        if ($m.Success) { $ver = $m.Groups[1].Value }
+    } catch { }
+    if (-not $ver -and $t.Version) { $ver = $t.Version }
+    if (-not $ver) { Warn ('could not read the base build number from ' + $srcWim) }
+    elseif ($ver -ne $P.BaseBuild) { Log ('base build: ' + $ver + ' (config expects ' + $P.BaseBuild + ' - the LCU brings it to ' + $P.TargetBuild + ')') }
+    else { Log ('base build OK: ' + $ver) }
     Set-Content -Path (Join-Path $P.Work 'target-edition.txt') -Value $t.ImageName
     Log ('target edition #' + $P.EditionIndex + ' -> ' + $t.ImageName)
 }

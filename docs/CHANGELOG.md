@@ -1,5 +1,21 @@
 # Changelog
 
+## quality gates: nothing is left undone (queued)
+
+- new phase `58-verify` between theme and assemble: mounts the image and checks every
+  removal/keep item, the offline registry (UBR 2283, clipboard history, cbdhsvc, VBS off,
+  disabled services), the delivery payloads and the theme marker
+- `Warn()` now records every warning; the gate fails the build when the warning count is not zero
+- hardened `Remove-ForceDir` (icacls + takeown + attrib + rd /s/q + 4 passes) fixes the build-14
+  leftovers: Program Files\Windows Defender, Windows Defender ATP, WinSxS\Backup,
+  SystemApps\PeopleExperienceHost, Sysprep\ActionFiles
+- apps the servicing stack rejects (SecHealthUI) are queued in work/appx-force.txt and their
+  payload is deleted directly in phase 45
+- `aero.msstyles` write is retried through a temp file and is now fatal instead of "non-fatal"
+- base build number is read with `dism /Get-WimInfo` instead of the always-empty WIM Version
+- services missing from the SKU are no longer warnings ("already absent")
+- `VERIFY-REPORT.txt` is published next to the ISO and enforced by the workflow
+
 ## virtualization profile 1 locked (queued)
 
 - six virtualization features are now in `config/Remove-Features.txt` and removed with payload:

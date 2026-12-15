@@ -144,18 +144,36 @@ public static class PicxyScan {
         } catch { Warn ('palette scan failed: ' + $_.Exception.Message) }
 
         if ($total -gt 0) {
+            # a WIM mount keeps the image ACLs -> clear them before writing
+            Clear-Restrictions $msstyle
             try { & attrib.exe -R $msstyle | Out-Null } catch { }
             try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
-            [IO.File]::WriteAllBytes($msstyle, $bytes)
+            $written = $false
+            for ($attempt = 1; $attempt -le 3 -and -not $written; $attempt++) {
+                try {
+                    $tmp = $msstyle + '.picxy'
+                    [IO.File]::WriteAllBytes($tmp, $bytes)
+                    Move-Item -LiteralPath $tmp -Destination $msstyle -Force
+                    $written = $true
+                } catch {
+                    Log ('msstyles write attempt ' + $attempt + ' failed: ' + $_.Exception.Message)
+                    Clear-Restrictions $msstyle
+                    try { Remove-Item ($msstyle + '.picxy') -Force -ErrorAction SilentlyContinue } catch { }
+                    Start-Sleep -Milliseconds 500
+                }
+            }
+            if (-not $written) { throw 'aero.msstyles could not be written after 3 attempts' }
             Log ('aero.msstyles patched: ' + $total + ' colour entries')
-        } else { Warn 'no accent colour found in aero.msstyles (build may already differ)' }
+        } else { throw 'no accent colour found in aero.msstyles' }
 
         # stale glyph cache must go, otherwise old colours survive
         foreach ($rel in @('VSCache', 'DarkMode\VSCache')) {
             Remove-DirIfExists (Join-Path $themeDir $rel)
         }
     } else { Warn 'aero.msstyles not found' }
-    } catch { Warn ('msstyles patch failed (non-fatal): ' + $_.Exception.Message) }
+    } catch { throw ('msstyles patch failed: ' + $_.Exception.Message) }
+
+    Set-Content -Path (Join-Path $P.Work 'theme-gate.txt') -Value ('msstyles hits=' + $total) -Encoding UTF8
 
     # ---- 4) rollback helper inside the image ----
     try {

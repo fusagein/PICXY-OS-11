@@ -154,6 +154,23 @@ try {
     }
     Log ('virtualization binaries removed: ' + $hvN + ' files')
 
+    # 3h) apps the servicing stack refused to unprovision: delete the payload ----
+    $forceFile = Join-Path $P.Work 'appx-force.txt'
+    if (Test-Path $forceFile) {
+        foreach ($name in @(Get-Content $forceFile -Encoding UTF8)) {
+            if (-not $name) { continue }
+            $short = ($name -split '_')[0]
+            foreach ($rel in @(('Windows\SystemApps\' + $name), ('Program Files\WindowsApps\' + $name))) {
+                Remove-DirIfExists (Join-Path $P.Mount $rel)
+            }
+            foreach ($base in @('Windows\SystemApps', 'Program Files\WindowsApps')) {
+                Get-ChildItem -LiteralPath (Join-Path $P.Mount $base) -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -like ($short + '*') } | ForEach-Object { Remove-DirIfExists $_.FullName }
+            }
+            Log ('forced appx payload removed: ' + $short)
+        }
+    }
+
     # 4) Component store: superseded components + payload ------------------
     $scratch = Join-Path $P.Work 'scratch'
     New-Item -ItemType Directory -Force -Path $scratch | Out-Null

@@ -35,7 +35,14 @@ $P.KeepXbox  = ($env:PICXY_KEEP_XBOX -eq 'true')
 $P.OutIso    = Join-Path $P.Out ('PICXY-OS11-' + $P.TargetBuild + '-Pro-x64.iso')
 
 function Log  { param([string]$Message) Write-Host ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $Message) }
-function Warn { param([string]$Message) Log ('WARN >> ' + $Message) }
+$global:PICXY_WARNINGS = New-Object System.Collections.ArrayList
+function Warn {
+    param([string]$Message)
+    Log ('WARN >> ' + $Message)
+    [void]$global:PICXY_WARNINGS.Add($Message)
+    if ($env:GITHUB_ACTIONS) { Write-Host ('::warning::' + $Message) }
+}
+function Get-WarningCount { if ($global:PICXY_WARNINGS) { return $global:PICXY_WARNINGS.Count } ; return 0 }
 
 function Get-CfgList {
     param([string]$File)
@@ -104,7 +111,7 @@ function Set-SvcStart {
             $found = $true
         }
     }
-    if (-not $found) { Warn ('service not found: ' + $ServiceName) }
+    if (-not $found) { Log ('service already absent (ok): ' + $ServiceName) }
 }
 
 $HiveMap = [ordered]@{
@@ -165,18 +172,88 @@ function Save-PhaseImage {
     Log 'image saved'
 }
 
+# ---- hardened removal: ACL / attributes / long paths / retries --------------
+function Clear-Restrictions {
+    param([string]$Path)
+    try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { }
+    try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { }
+    try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { }
+}
+
+function Remove-ForceDir {
+    param([string]$Path, [int]$Tries = 4)
+    if (-not (Test-Path -LiteralPath $Path)) { return $true }
+    for ($i = 1; $i -le $Tries; $i++) {
+        Clear-Restrictions $Path
+        try { & cmd.exe /c ('rd /s /q "' + $Path + '"') 2>$null | Out-Null } catch { }
+        if (-not (Test-Path -LiteralPath $Path)) { return $true }
+        try { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue } catch { }
+        if (-not (Test-Path -LiteralPath $Path)) { return $true }
+        try {
+            Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue |
+                ForEach-Object { try { $_.Attributes = 'Normal' } catch { } }
+        } catch { }
+        Start-Sleep -Milliseconds 400
+    }
+    return (-not (Test-Path -LiteralPath $Path))
+}
+
 function Remove-DirIfExists {
     param([string]$Path)
     if (Test-Path -LiteralPath $Path) {
-        Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
-        if (Test-Path -LiteralPath $Path) { Warn ('not fully deleted: ' + $Path) } else { Log ('deleted dir: ' + (Split-Path $Path -Leaf)) }
+        if (Remove-ForceDir -Path $Path) { Log ('deleted dir: ' + (Split-Path $Path -Leaf)) }
+        else { Warn ('not fully deleted: ' + $Path) }
     }
 }
 
 function Remove-FileIfExists {
     param([string]$Path)
     if (Test-Path -LiteralPath $Path) {
-        Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
-        Log ('deleted file: ' + (Split-Path $Path -Leaf))
+        foreach ($attempt in 1..3) {
+            try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
+            try { [IO.File]::SetAttributes($Path, [IO.FileAttributes]::Normal) } catch { }
+            Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $Path)) { break }
+            Start-Sleep -Milliseconds 300
+        }
+        if (Test-Path -LiteralPath $Path) { Warn ('file not deleted: ' + $Path) }
+        else { Log ('deleted file: ' + (Split-Path $Path -Leaf)) }
+    }
+}
+
+# ---- acceptance gates: nothing may be left silently undone ----------------
+$global:PICXY_GATE = @{ Pass = (New-Object System.Collections.ArrayList); Fail = (New-Object System.Collections.ArrayList) }
+function Gate-Check {
+    param([string]$Name, [bool]$Ok, [string]$Detail = '')
+    if ($Ok) {
+        [void]$global:PICXY_GATE.Pass.Add($Name)
+        Log ('GATE ok   :: ' + $Name)
+    } else {
+        [void]$global:PICXY_GATE.Fail.Add(($Name + ' :: ' + $Detail).TrimEnd(' :'))
+        Log ('GATE FAIL :: ' + $Name + ' :: ' + $Detail)
+    }
+}
+function Gate-Report {
+    param([string]$Path = '')
+    $failList = @($global:PICXY_GATE.Fail)
+    $passCount = $global:PICXY_GATE.Pass.Count
+    $lines = New-Object System.Collections.ArrayList
+    [void]$lines.Add('PICXY-OS 11 :: verification report')
+    [void]$lines.Add(('passed: ' + $passCount))
+    [void]$lines.Add(('failed: ' + $failList.Count))
+    if ($failList.Count -gt 0) {
+        [void]$lines.Add('')
+        [void]$lines.Add('FAILED CHECKS:')
+        foreach ($f in $failList) { [void]$lines.Add('  - ' + $f) }
+    }
+    $warnList = @($global:PICXY_WARNINGS)
+    [void]$lines.Add('')
+    [void]$lines.Add(('warnings: ' + $warnList.Count))
+    foreach ($w in $warnList) { [void]$lines.Add('  ! ' + $w) }
+    $text = $lines -join [Environment]::NewLine
+    if ($Path) { Set-Content -Path $Path -Value $text -Encoding UTF8 }
+    Write-Host $text
+    if ($failList.Count -gt 0) {
+        throw ('VERIFY FAILED - ' + $failList.Count + ' check(s) not satisfied: ' + ($failList -join ' | '))
     }
 }
