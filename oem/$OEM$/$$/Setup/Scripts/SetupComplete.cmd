@@ -35,6 +35,9 @@ for %%R in ("OEM-Information.reg" "No-BitLocker-No-Hello.reg" "New-Text-Document
   if exist "%SystemDrive%\PICXY\reg\%%~R" reg import "%SystemDrive%\PICXY\reg\%%~R" >nul 2>&1
 )
 
+rem --- 5b) tools panel shortcut (desktop) ---------------------------------------
+if exist "%SystemDrive%\PICXY\tools\install-shortcut.ps1" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%SystemDrive%\PICXY\tools\install-shortcut.ps1" >nul 2>&1
+
 rem --- 6) password never expires -------------------------------------------------
 net accounts /maxpwage:unlimited >nul 2>&1
 exit /b 0

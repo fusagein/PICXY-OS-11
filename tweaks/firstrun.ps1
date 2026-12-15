@@ -1,4 +1,4 @@
-# PICXY-OS 11 :: first logon (runs once as admin via autounattend FirstLogonCommands)
+﻿# PICXY-OS 11 :: first logon (runs once as admin via autounattend FirstLogonCommands)
 $ErrorActionPreference = 'SilentlyContinue'
 $log = 'C:\PICXY\firstrun.log'
 Start-Transcript -Path $log -Append | Out-Null
@@ -46,6 +46,15 @@ if (Test-Path $regDir) {
         Write-Host ("reg import " + $r.Name + " -> " + $code)
     }
 }
+
+# --- PICXY tools: desktop shortcut (icon: tools.ico) ---
+try {
+    $sc = 'C:\PICXY\tools\install-shortcut.ps1'
+    if (Test-Path $sc) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $sc | Out-Null
+        Write-Host 'tools panel shortcut created'
+    }
+} catch { Write-Host ('tools shortcut skipped: ' + $_.Exception.Message) }
 
 # --- CompactOS (XPRESS4K) on SSD only: saves disk, negligible cost on NVMe ---
 try {

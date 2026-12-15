@@ -207,6 +207,18 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
 
+### 🧰 پنل `tools` روی دسکتاپ
+
+| فایل | نقش |
+|---|---|
+| `C:\PICXY\tools\tools.bat` | لانچر (خودکار با Administrator اجرا می‌شود) |
+| `C:\PICXY\tools\tools-gui.ps1` | رابط گرافیکی WinForms تیره با ۱۶ ابزار |
+| `C:\PICXY\tools\tools.ico` | آیکون مونوکروم (چرخ‌دنده، پالت PICXY) |
+| `C:\PICXY\tools\install-shortcut.ps1` | ساخت شورتکات `tools.lnk` روی دسکتاپ Public + کاربر |
+| `C:\PICXY\tools\tools.log` | لاگ همه تغییرات |
+
+امکانات: روشن/خاموش **فایروال** · تاریخچه کلیپ‌بورد · تیره/روشن · شفافیت · انیمیشن · شتاب ماوس · پسوند و فایل مخفی · **DNS** (کلادفلر/شکن/خودکار) · پاک‌سازی Temp · فلاش DNS + ری‌ست winsock · ری‌استارت اکسپلورر · برگشت تم استوک · باز کردن `C:\PICXY`
+
 ### 🧹 حذفیات ریشه‌ای جدید
 
 | مورد | کاری که انجام می‌شود |

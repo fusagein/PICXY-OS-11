@@ -1,5 +1,14 @@
 # Changelog
 
+## tools panel (queued)
+
+- new desktop item **`tools`**: `tweaks/tools/` ships `tools.bat` (self-elevating launcher),
+  `tools-gui.ps1` (dark WinForms panel, 16 actions), `tools.ico` (monochrome gear icon,
+  7 sizes) and `install-shortcut.ps1` (creates `tools.lnk` on the public + user desktop).
+- shortcut is created twice: `SetupComplete.cmd` (before first logon) and `firstrun.ps1`.
+- every action is logged to `C:\PICXY\tools\tools.log`; firewall/DNS/theme actions are
+  reversible from the same window.
+
 ## features update (queued)
 
 - **DirectPlay is kept**: `config/Keep-Features.txt` lists it, phase 40 enables the feature

@@ -1,0 +1,25 @@
+﻿# PICXY-OS 11 :: create the "tools" desktop shortcut (icon + bat launcher)
+$ErrorActionPreference = 'SilentlyContinue'
+$bat  = 'C:\PICXY\tools\tools.bat'
+$icon = 'C:\PICXY\tools\tools.ico'
+if (-not (Test-Path $bat)) { Write-Host 'tools.bat missing'; exit 1 }
+
+$targets = @(
+    (Join-Path $env:PUBLIC 'Desktop'),
+    [Environment]::GetFolderPath('Desktop'),
+    'C:\Users\ADMIN\Desktop'
+) | Select-Object -Unique
+
+$sh = New-Object -ComObject WScript.Shell
+foreach ($dir in $targets) {
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+    $lnkPath = Join-Path $dir 'tools.lnk'
+    $lnk = $sh.CreateShortcut($lnkPath)
+    $lnk.TargetPath       = $bat
+    $lnk.WorkingDirectory = 'C:\PICXY\tools'
+    $lnk.IconLocation     = $icon + ',0'
+    $lnk.WindowStyle      = 7
+    $lnk.Description      = 'PICXY tools - firewall, DNS, tweaks'
+    $lnk.Save()
+    Write-Host ('shortcut: ' + $lnkPath)
+}
