@@ -362,7 +362,7 @@ $Items = @(
     # ---------- VIRTUALIZATION ----------
     @{
         Cat = 'VIRTUALIZATION'; Label = 'Profile 1 · Remove payload'
-        State = { 'bcd: ' + (Get-HvLaunch) + ' · hyperv: ' + (Get-FeatureState 'Microsoft-Hyper-V-All') }
+        State = { 'bcd ' + (Get-HvLaunch) + ' · hyper-v ' + (Get-FeatureState 'Microsoft-Hyper-V-All') }
         Btn   = { 'Apply' }
         Run   = {
             Set-Profile 'none'
@@ -371,7 +371,7 @@ $Items = @(
     }
     @{
         Cat = 'VIRTUALIZATION'; Label = 'Profile 2 · Keep payload, hv off'
-        State = { 'bcd: ' + (Get-HvLaunch) + ' · VT free for LDPlayer' }
+        State = { 'bcd ' + (Get-HvLaunch) + ' · VT free' }
         Btn   = { 'Apply' }
         Run   = {
             Set-Profile 'emu'
@@ -379,8 +379,17 @@ $Items = @(
         }
     }
     @{
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 3 · Full hypervisor'
+        State = { 'hyper-v ' + (Get-FeatureState 'Microsoft-Hyper-V-All') + ' · vmp ' + (Get-FeatureState 'VirtualMachinePlatform') }
+        Btn   = { 'Apply' }
+        Run   = {
+            Set-Profile 'full'
+            'Profile 3 applied (Hyper-V + WHPX + VMP on) - restart required'
+        }
+    }
+    @{
         Cat = 'VIRTUALIZATION'; Label = 'Driver Signature Enforcement'
-        State = { if (Get-NoIntegrity) { 'OFF (nointegritychecks)' } else { 'ON (default)' } }
+        State = { if (Get-NoIntegrity) { 'OFF · nointegrity' } else { 'ON · default' } }
         Btn   = { if (Get-NoIntegrity) { 'Turn on' } else { 'Turn off' } }
         Run   = {
             $cur = Get-NoIntegrity
@@ -391,16 +400,6 @@ $Items = @(
             else { 'Driver signature enforcement OFF (test mode) - restart required' }
         }
     }
-    @{
-        Cat = 'VIRTUALIZATION'; Label = 'Profile 3 · Full hypervisor'
-        State = { 'hyperv: ' + (Get-FeatureState 'Microsoft-Hyper-V-All') + ' · vmp: ' + (Get-FeatureState 'VirtualMachinePlatform') }
-        Btn   = { 'Apply' }
-        Run   = {
-            Set-Profile 'full'
-            'Profile 3 applied (Hyper-V + WHPX + VMP on) - restart required'
-        }
-    }
-
     # ---------- SYSTEM ----------
     @{
         Cat = 'SYSTEM'; Label = 'Clean Temp Files'
@@ -439,7 +438,10 @@ if (-not (Test-Admin)) {
 # ---------------------------------------------------------------- UI
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'PICXY tools'
-$form.Size = New-Object System.Drawing.Size(780, 900)
+$form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
+$form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
+$form.ClientSize = New-Object System.Drawing.Size(772, 862)
+$form.MinimumSize = New-Object System.Drawing.Size(640, 480)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = $C_BG
 $form.ForeColor = $C_TX
@@ -461,16 +463,19 @@ $status.Text = ''
 $status.Font = New-Object System.Drawing.Font($FamRegular, 9)
 $status.ForeColor = $C_SUB
 $status.BackColor = $C_CARD2
-$status.Location = New-Object System.Drawing.Point(0, 824)
+$status.Location = New-Object System.Drawing.Point(0, 832)
 $status.Size = New-Object System.Drawing.Size(772, 30)
+$status.Anchor = 'Bottom, Left, Right'
 $status.TextAlign = 'MiddleLeft'
 $status.Padding = New-Object System.Windows.Forms.Padding(22, 0, 0, 0)
 $form.Controls.Add($status)
 
 $panel = New-Object System.Windows.Forms.Panel
 $panel.Location = New-Object System.Drawing.Point(14, 62)
-$panel.Size = New-Object System.Drawing.Size(742, 752)
+$panel.Size = New-Object System.Drawing.Size(742, 760)
+$panel.Anchor = 'Top, Bottom, Left, Right'
 $panel.AutoScroll = $true
+$panel.HorizontalScroll.Enabled = $false
 $panel.BackColor = $C_BG
 $form.Controls.Add($panel)
 
@@ -499,17 +504,19 @@ foreach ($cat in $cats) {
         $lab.Font = New-Object System.Drawing.Font($FamSemiBold, 10)
         $lab.ForeColor = $C_TX
         $lab.Location = New-Object System.Drawing.Point(16, 15)
-        $lab.Size = New-Object System.Drawing.Size(300, 24)
+        $lab.Size = New-Object System.Drawing.Size(268, 24)
         $lab.TextAlign = 'MiddleLeft'
+        $lab.AutoEllipsis = $true
         $card.Controls.Add($lab)
 
         $st = New-Object System.Windows.Forms.Label
         $st.Text = [string](& $it.State)
         $st.Font = New-Object System.Drawing.Font($FamRegular, 9)
         $st.ForeColor = $C_SUB
-        $st.Location = New-Object System.Drawing.Point(320, 15)
-        $st.Size = New-Object System.Drawing.Size(196, 24)
+        $st.Location = New-Object System.Drawing.Point(288, 15)
+        $st.Size = New-Object System.Drawing.Size(226, 24)
         $st.TextAlign = 'MiddleRight'
+        $st.AutoEllipsis = $true
         $card.Controls.Add($st)
 
         $btn = New-Object System.Windows.Forms.Button
@@ -517,6 +524,7 @@ foreach ($cat in $cats) {
         $btn.Font = New-Object System.Drawing.Font($FamSemiBold, 9)
         $btn.Size = New-Object System.Drawing.Size(160, 32)
         $btn.Location = New-Object System.Drawing.Point(530, 11)
+        $btn.Anchor = 'Top, Right'
         $btn.FlatStyle = 'Flat'
         $btn.FlatAppearance.BorderColor = $C_LINE
         $btn.FlatAppearance.BorderSize = 1
@@ -546,6 +554,13 @@ foreach ($cat in $cats) {
             }
         })
         $card.Controls.Add($btn)
+        # hover tint: the card paints itself, the labels tint their parent card
+        $card.Add_MouseEnter({ $this.BackColor = $C_HOVER })
+        $card.Add_MouseLeave({ $this.BackColor = $C_CARD })
+        foreach ($h in @($lab, $st)) {
+            $h.Add_MouseEnter({ $this.Parent.BackColor = $C_HOVER })
+            $h.Add_MouseLeave({ $this.Parent.BackColor = $C_CARD })
+        }
 
         $y += 62
     }
