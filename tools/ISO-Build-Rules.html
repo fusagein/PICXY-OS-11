@@ -462,6 +462,26 @@ const SECS = [
 ];
 const pill = l => `<span class="pill ${LV[l].c}">${LV[l].n}</span>`;
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+/* ---------- safe (lvl 0) removals : always removed ---------- */
+const PROT_RE = /clipboard|screen|snip|directplay|store|calculator|camera|netfx|game|segoe|emoji|symbol/i;
+const HELD_RE = /subsystem-linux|^containers|containers-disposable|virtualmachine|hyper-v|print/i;
+const SAFE_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && !PROT_RE.test(c.id + ' ' + c.en) && !HELD_RE.test(c.id + ' ' + c.en));
+const SAFE_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && !PROT_RE.test(f.en) && !HELD_RE.test(f.en));
+const HELD_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && HELD_RE.test(c.id + ' ' + c.en));
+const HELD_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && HELD_RE.test(f.en));
+/* ---------- locked sets : decided items are NOT controllable ---------- */
+const LOCKED_COMP = new Set(SAFE_COMPS.map(c => c.id).concat(DATA.locked.compsRemove || []));
+const LOCKED_WINF = new Set(SAFE_WINF.map(f => f.en).concat(DATA.locked.winfRemove || []));
+const LOCKED_FEAT = new Set(DATA.feats.filter(f => f.locked).map(f => f.en));
+const LOCKED_SVC  = new Set((DATA.locked.servicesRemove || []).map(x => String(x).split('\\')[0].toLowerCase()));
+const LOCK_SVG = '<span title="locked - decided" style="font-size:15px">🔒</span>';
+function lockPill(kind){
+  return kind === 'keep'
+    ? '<span class="pill pYes">keep</span>'
+    : '<span class="pill pNo">remove</span>';
+}
+
 const fmt = n => Number(n).toLocaleString("fa");
 
 /* ---------------- state ---------------- */
@@ -635,18 +655,6 @@ function renderLeverTotal(){
 }
 
 /* ---------------- components ---------------- */
-
-/* ---------- locked sets : decided items are NOT controllable ---------- */
-const LOCKED_COMP = new Set(SAFE_COMPS.map(c => c.id).concat(DATA.locked.compsRemove || []));
-const LOCKED_WINF = new Set(SAFE_WINF.map(f => f.en).concat(DATA.locked.winfRemove || []));
-const LOCKED_FEAT = new Set(DATA.feats.filter(f => f.locked).map(f => f.en));
-const LOCKED_SVC  = new Set((DATA.locked.servicesRemove || []).map(x => String(x).split('\\')[0].toLowerCase()));
-const LOCK_SVG = '<span title="locked - decided" style="font-size:15px">🔒</span>';
-function lockPill(kind){
-  return kind === 'keep'
-    ? '<span class="pill pYes">keep</span>'
-    : '<span class="pill pNo">remove</span>';
-}
 
 function renderComps(){
   h("rows-comps", DATA.comps.filter(c=>!LOCKED_COMP.has(c.id)).map(c=>`
@@ -850,14 +858,6 @@ function paginate(boxId){
 
 /* ---------------- export ---------------- */
 
-/* ---------- safe (lvl 0) removals : always removed ---------- */
-const PROT_RE = /clipboard|screen|snip|directplay|store|calculator|camera|netfx|game|segoe|emoji|symbol/i;
-const HELD_RE = /subsystem-linux|^containers|containers-disposable|virtualmachine|hyper-v|print/i;
-const SAFE_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && !PROT_RE.test(c.id + ' ' + c.en) && !HELD_RE.test(c.id + ' ' + c.en));
-const SAFE_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && !PROT_RE.test(f.en) && !HELD_RE.test(f.en));
-const HELD_COMPS = DATA.comps.filter(c => c.lvl === 0 && !c.locked && HELD_RE.test(c.id + ' ' + c.en));
-const HELD_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && HELD_RE.test(f.en));
-
 function renderSafe(){
   const box = document.getElementById('safeBox');
   if (!box) return;
@@ -868,8 +868,8 @@ function renderSafe(){
   const permSvc   = [...LOCKED_SVC];
   const lockedFonts = DATA.fonts.filter(f => f.locked).map(f => f.fa);
   const listBlock = (title, arr) => (arr && arr.length)
-    ? `<div style="margin-top:8px"><b style="font-size:12px">${title} (${arr.length}):</b>
-         <div style="font-size:12px;line-height:1.9;color:var(--tx2)"><span class="mono" dir="ltr">${arr.map(x => esc(String(x))).join(', ')}</span></div></div>`
+    ? `<div style="margin-top:10px"><b style="font-size:12px">${title} (${arr.length}):</b>
+         <div style="font-size:12px;line-height:1.8;color:var(--tx)"><span class="mono" dir="ltr">${arr.map(x => esc(String(x))).join('</span><br><span class="mono" dir="ltr">')}</span></div></div>`
     : '';
   const rmMB  = SAFE_COMPS.reduce((a, c) => a + (c.mb || 0), 0);
   const rmFMB = SAFE_WINF.reduce((a, f) => a + (f.mb || 0), 0);
@@ -877,8 +877,10 @@ function renderSafe(){
   SAFE_COMPS.forEach(c => { (byCat[c.cat] = byCat[c.cat] || []).push(c); });
   const cats = Object.keys(byCat).map(k => {
     const mb = byCat[k].reduce((a, c) => a + (c.mb || 0), 0);
-    return `<div style="margin-top:10px"><b>${k}</b> <span class="mono" style="color:var(--tx2)">${byCat[k].length} · ${mb} MB</span>
-      <div style="font-size:12px;line-height:1.9;color:var(--tx2)">${byCat[k].map(c => esc(c.fa || c.en)).join(' · ')}</div></div>`;
+    const lines = byCat[k].map(c => `<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #232323;padding:3px 0">
+        <span>${esc(c.fa || c.en)}</span><span class="mono" style="color:var(--tx2);white-space:nowrap">${c.mb || 0} MB · ${esc(c.id)}</span></div>`).join('');
+    return `<div style="margin-top:12px"><b>${k}</b> <span class="mono" style="color:var(--tx2)">${byCat[k].length} مورد · ${mb} MB</span>
+      <div style="font-size:12px;line-height:1.7;color:var(--tx)">${lines}</div></div>`;
   }).join('');
   box.firstElementChild.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
@@ -886,7 +888,8 @@ function renderSafe(){
       <span class="pill p0">فیچر: ${SAFE_WINF.length} مورد · ${rmFMB} MB</span>
       <span class="pill p1">نگه‌داشته‌شده: ${HELD_COMPS.length + HELD_WINF.length} مورد</span>
     </div>
-    <div style="font-size:12px;line-height:1.9"><b>فیچرهای حذفی:</b> <span class="mono" dir="ltr">${SAFE_WINF.map(f => f.en).join(', ')}</span></div>
+    <div style="font-size:12px;line-height:1.8"><b>فیچرهای حذفی (${SAFE_WINF.length}):</b>
+      ${SAFE_WINF.map(f => `<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #232323;padding:3px 0"><span class="mono" dir="ltr">${esc(f.en)}</span><span class="mono" style="color:var(--tx2)">${f.mb || 0} MB</span></div>`).join('')}</div>
     ${cats}
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
       <b>⏸ نگه‌داشته‌شده (تصمیم با تو):</b>
@@ -1136,8 +1139,23 @@ function refresh(){
 load();
 document.getElementById("userNote").value = ST.note || "";
 renderProfiles(); renderOverview(); renderComps(); renderWinf(); renderFeats(); renderSvc();
-renderTweaks(); renderCustom(); renderFonts(); renderLocked(); renderSafe(); refresh();
+try { renderTweaks(); renderCustom(); renderFonts(); renderLocked(); renderSafe(); refresh(); }
+catch (e) { console.error('PICXY-OS studio render error:', e); }
 ['rows-comps','rows-winf','rows-fonts','rows-feat','rows-svc'].forEach(paginate);
+
+/* ---------- empty sections: point to the top lists ---------- */
+(function(){
+  const note = (id, txt) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rows = el.querySelectorAll('.row:not(.minihead)').length;
+    if (rows === 0) el.innerHTML = `<div style="padding:16px;color:var(--tx2);font-size:12px">${txt}</div>`;
+  };
+  setTimeout(() => {
+    note('rows-fonts', 'همه بسته‌های فونت از قبل قطعی شده‌اند — فهرست کامل در بالای صفحه است.');
+    note('rows-svc', 'همه سرویس‌های این پریست از قبل قطعی شده‌اند — فهرست کامل در بالای صفحه است.');
+  }, 0);
+})();
 </script>
 </body>
 </html>
