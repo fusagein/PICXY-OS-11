@@ -1,5 +1,15 @@
 # Changelog
 
+## numlock (queued)
+
+- **NumLock is always on**: `Control Panel\Keyboard\InitialKeyboardIndicators = 2` is written
+  into the DEFAULT hive (logon screen + every new profile, phase 50), applied by
+  `preset/registry/10-NumLock-Always.reg` at first logon, and a one-shot `RunOnce` entry sets
+  the indicator live for the first session.
+- tools panel row «NumLock همیشه روشن» can force it again at any time (18 rows now).
+- note: if the firmware turns NumLock off *before* Windows starts, that part is a BIOS/UEFI
+  setting and cannot be changed from the image.
+
 ## explorer grouping (queued)
 
 - **no folder is grouped in Explorer**: `Bags\AllFolders\Shell` gets `GroupView=0`,

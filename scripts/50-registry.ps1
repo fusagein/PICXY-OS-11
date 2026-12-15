@@ -224,6 +224,12 @@ try {
     }
     Log 'Spotlight :: registry done'
 
+    # ================= NumLock : always on =================
+    Log 'NumLock :: InitialKeyboardIndicators = 2 (logon screen + new profiles)'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' 'String'
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' 'PICXY-NumLock' 'powershell -NoProfile -WindowStyle Hidden -Command "[console]::NumberLock=$true"' 'String'
+    Log 'NumLock :: registry done'
+
     # ================= Explorer : folders are never grouped =================
     Log 'Explorer :: disable folder grouping (Group by = None)'
     $bags = 'HKLM:\PICXY_DEFAULT\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'

@@ -134,6 +134,23 @@ $Items = @(
         }
     }
     @{
+        Fa = 'NumLock همیشه روشن'; En = 'NumLock always on'
+        State = { if ((Get-ItemProperty 'HKCU:\Control Panel\Keyboard' -Name InitialKeyboardIndicators -ErrorAction SilentlyContinue).InitialKeyboardIndicators -eq '2') { 'روشن' } else { 'خاموش' } }
+        Btn   = { 'روشن کن' }
+        Run   = {
+            Set-Reg 'HKCU:\Control Panel\Keyboard' 'InitialKeyboardIndicators' '2' 'String'
+            try { [console]::NumberLock = $true } catch { }
+            try {
+                $def = Join-Path $env:WINDIR 'System32\config\DEFAULT'
+                & reg.exe load 'HKLM\PICXY_DEFAULT_TMP' $def 2>$null | Out-Null
+                & reg.exe add 'HKLM\PICXY_DEFAULT_TMP\Control Panel\Keyboard' /v InitialKeyboardIndicators /t REG_SZ /d 2 /f | Out-Null
+                & reg.exe unload 'HKLM\PICXY_DEFAULT_TMP' | Out-Null
+            } catch { }
+            WLog 'numlock forced on'
+            'NumLock همیشه روشن شد (از این پس در بوت و صفحه ورود هم روشن است)'
+        }
+    }
+    @{
         Fa = 'گروه‌بندی اکسپلورر'; En = 'Explorer grouping (off)'
         State = { $b = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'; if ((Get-RegInt $b 'GroupView' 0) -eq 0) { 'گروه‌بندی خاموش' } else { 'گروه‌بندی روشن' } }
         Btn   = { $b = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'; if ((Get-RegInt $b 'GroupView' 0) -eq 0) { 'بررسی/اصلاح' } else { 'خاموش کن' } }
