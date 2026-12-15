@@ -64,15 +64,22 @@ try {
     foreach ($sub in @('Windows\System32', 'Windows\SysWOW64', 'Windows\PolicyDefinitions')) {
         $dir = Join-Path $P.Mount $sub
         if (-not (Test-Path $dir)) { continue }
-        $cands = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue | Where-Object {
-            $_.Name -match '^[a-zA-Z]{2,3}(-[a-zA-Z]{2,8}){1,2}$' -and ($keepLocales -notcontains $_.Name.ToLowerInvariant())
+        $all = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue)
+        $cands = @($all | Where-Object {
+            $n = $_.Name
+            ($n -like '??-??' -or $n -like '???-??' -or $n -like '??-????') -and ($keepLocales -notcontains $n.ToLowerInvariant())
         })
+        if ($sub -eq 'Windows\System32') { Log ('locale dirs seen: ' + $all.Count + ' / to drop: ' + $cands.Count) }
         foreach ($c in $cands) {
             $full = $c.FullName
             $mb = 0
             try { $mb = [double](Get-ChildItem -LiteralPath $full -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB } catch { $mb = 0 }
             Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
-            if (-not (Test-Path -LiteralPath $full)) { $locN++; $locMb += $mb }
+            if (Test-Path -LiteralPath $full) {
+                try { & attrib.exe -R ($full + '\*') /S /D | Out-Null; & attrib.exe -S -H ($full + '\*') /S /D | Out-Null } catch { }
+                Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            if (-not (Test-Path -LiteralPath $full)) { $locN++; $locMb += $mb } else { Warn ('locale kept (locked): ' + $c.Name) }
         }
     }
     Log ('language folders removed: ' + $locN + ' / ' + [math]::Round($locMb, 1) + ' MB')

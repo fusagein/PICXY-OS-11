@@ -102,6 +102,13 @@ $efiBoot  = Join-Path $P.IsoDir 'efi\microsoft\boot\efisys.bin'
 $oscdArgs = @('-m', '-o', '-u2', '-udfver102', ('-bootdata:2#p0,e,b' + $etfsBoot + '#pEF,e,b' + $efiBoot), '-lPICXY_OS11', $P.IsoDir, $P.OutIso)
 New-Item -ItemType Directory -Force -Path $P.Out | Out-Null
 if (Test-Path $P.OutIso) { Remove-Item $P.OutIso -Force }
+Log 'largest files staged for the ISO:'
+Get-ChildItem -LiteralPath $P.IsoDir -Recurse -File -ErrorAction SilentlyContinue |
+    Sort-Object Length -Descending | Select-Object -First 12 | ForEach-Object {
+        Log ('  ' + [math]::Round($_.Length / 1MB) + ' MB  ' + $_.FullName.Substring($P.IsoDir.Length).TrimStart('\'))
+    }
+$stagedMB = [math]::Round(((Get-ChildItem -LiteralPath $P.IsoDir -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB)
+Log ('staged payload total: ' + $stagedMB + ' MB')
 & $oscdimg @oscdArgs
 if ($LASTEXITCODE -ne 0) { throw ('oscdimg failed: ' + $LASTEXITCODE) }
 $gb = [math]::Round((Get-Item $P.OutIso).Length / 1GB, 2)

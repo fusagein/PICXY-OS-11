@@ -69,6 +69,8 @@ try {
         $stock = Join-Path $themeDir 'aero.msstyles.stock'
         if (-not (Test-Path $stock)) { Copy-Item $msstyle $stock -Force; Log 'stock style backed up (aero.msstyles.stock)' }
 
+        try { & attrib.exe -R $msstyle | Out-Null } catch { }
+        try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
         $bytes = [IO.File]::ReadAllBytes($msstyle)
         # .msstyles keeps colours as BGR(A): 3-byte triple + 00/FF alpha.
         # A 3-byte scan is endian-safe and does not depend on the alpha byte.
@@ -114,7 +116,36 @@ try {
             if ($hits -gt 0) { Log ('msstyles ' + $e.S + ' -> ' + $e.N + ' (' + $hits + ' hits)') }
             $total += $hits
         }
+        # diagnostic: which blue-dominant colours actually exist in this build?
+        # (C# scan: 10 MB byte array in ~100 ms instead of minutes of PowerShell loops)
+        try {
+            if (-not ('PicxyScan' -as [type])) {
+                Add-Type -TypeDefinition @"
+using System; using System.Collections.Generic; using System.Linq;
+public static class PicxyScan {
+    public static string[] TopBlues(byte[] b, int n) {
+        var d = new Dictionary<int, int>();
+        for (int i = 0; i + 2 < b.Length; i++) {
+            int bl = b[i], g = b[i + 1], r = b[i + 2];
+            if (bl > 110 && (bl - r) > 45 && (bl - g) > 25) {
+                int k = (bl << 16) | (g << 8) | r;
+                int c; d.TryGetValue(k, out c); d[k] = c + 1;
+            }
+        }
+        return d.OrderByDescending(x => x.Value).Take(n)
+                .Select(x => string.Format("{0:X2},{1:X2},{2:X2} x{3}",
+                        (x.Key >> 16) & 0xFF, (x.Key >> 8) & 0xFF, x.Key & 0xFF, x.Value))
+                .ToArray();
+    }
+}
+"@ -ErrorAction Stop
+            }
+            foreach ($line in [PicxyScan]::TopBlues($bytes, 12)) { Log ('blue present: ' + $line) }
+        } catch { Warn ('palette scan failed: ' + $_.Exception.Message) }
+
         if ($total -gt 0) {
+            try { & attrib.exe -R $msstyle | Out-Null } catch { }
+            try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
             [IO.File]::WriteAllBytes($msstyle, $bytes)
             Log ('aero.msstyles patched: ' + $total + ' colour entries')
         } else { Warn 'no accent colour found in aero.msstyles (build may already differ)' }
