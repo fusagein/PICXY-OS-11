@@ -127,6 +127,33 @@ try {
         if (Test-Path $full) { Remove-DirIfExists $full; Log ('spotlight payload removed: ' + $rel) }
     }
 
+    # 3g) virtualization stack: hypervisor binaries + guest drivers --------
+    $hvFiles = @(
+        'Windows\System32\hvix64.exe', 'Windows\System32\hvax64.exe',
+        'Windows\System32\hvloader.dll', 'Windows\System32\WinHvPlatform.dll',
+        'Windows\System32\WinHvEmulation.dll', 'Windows\System32\vmcompute.exe',
+        'Windows\System32\vmms.exe', 'Windows\System32\vmwp.exe',
+        'Windows\System32\drivers\winhvr.sys', 'Windows\System32\drivers\vmbus.sys',
+        'Windows\System32\drivers\vmbusr.sys', 'Windows\System32\drivers\vmbkmcl.sys',
+        'Windows\System32\drivers\vmbkmclr.sys', 'Windows\System32\drivers\vmsproxy.sys',
+        'Windows\System32\drivers\vmsmp.sys'
+    )
+    $hvN = 0
+    foreach ($rel in $hvFiles) {
+        $full = Join-Path $P.Mount $rel
+        if (Test-Path $full) {
+            try { & attrib.exe -R $full | Out-Null } catch { }
+            Remove-Item -LiteralPath $full -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path $full)) { $hvN++ }
+        }
+    }
+    foreach ($rel in @('Windows\System32\WindowsPowerShell\v1.0\Modules\Hyper-V',
+                       'Windows\System32\WindowsPowerShell\v1.0\Modules\Microsoft.HyperV.PowerShell',
+                       'Windows\System32\containers', 'Windows\System32\vmcompute.dll')) {
+        Remove-DirIfExists (Join-Path $P.Mount $rel)
+    }
+    Log ('virtualization binaries removed: ' + $hvN + ' files')
+
     # 4) Component store: superseded components + payload ------------------
     $scratch = Join-Path $P.Work 'scratch'
     New-Item -ItemType Directory -Force -Path $scratch | Out-Null

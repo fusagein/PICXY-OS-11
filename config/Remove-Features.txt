@@ -23,3 +23,10 @@ Client-DeviceLockdown
 AppServerClient
 Windows-Identity-Foundation
 MSIX-PackagingTool
+# --- Virtualization: profile 1 = root removal (no VMs, ever) ---
+Microsoft-Hyper-V-All
+HypervisorPlatform
+VirtualMachinePlatform
+Containers
+Containers-DisposableClientVM
+Microsoft-Windows-Subsystem-Linux

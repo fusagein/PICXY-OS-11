@@ -1,5 +1,17 @@
 # Changelog
 
+## virtualization profile 1 locked (queued)
+
+- six virtualization features are now in `config/Remove-Features.txt` and removed with payload:
+  Hyper-V-All, HypervisorPlatform, VirtualMachinePlatform, Containers,
+  Containers-DisposableClientVM, Subsystem-Linux
+- phase 45 deletes the hypervisor binaries (hvix64/hvax64/hvloader/WinHvPlatform/WinHvEmulation/
+  vmcompute/vmms/vmwp + winhvr/vmbus/vmbusr/vmbkmcl/vmsproxy/vmsmp drivers) and the Hyper-V
+  PowerShell module
+- phase 50 turns VBS, HVCI, Credential Guard and System Guard off (DeviceGuard + LsaCfgFlags=0)
+- 11 virtualization services set to Start=4; firstrun applies `bcdedit hypervisorlaunchtype off`
+- studio: the six features moved from "held back" to the decided list (locked + remove pill)
+
 ## decided items live only in the top lists (queued)
 
 - decided options are **filtered out** of the lower sections instead of being locked in place:

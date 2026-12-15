@@ -204,6 +204,18 @@ try {
     Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'HistoricalCaptureEnabled' 0
 
+    # ================= VBS / HVCI / Credential Guard : off =================
+    Log 'VBS :: DeviceGuard + HVCI + Credential Guard off'
+    $dg = 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\DeviceGuard'
+    Set-RegValue $dg 'EnableVirtualizationBasedSecurity' 0
+    Set-RegValue $dg 'RequirePlatformSecurityFeatures' 0
+    Set-RegValue ($dg + '\Scenarios\HypervisorEnforcedCodeIntegrity') 'Enabled' 0
+    Set-RegValue ($dg + '\Scenarios\CredentialGuard') 'Enabled' 0
+    Set-RegValue ($dg + '\Scenarios\SystemGuard') 'Enabled' 0
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Lsa' 'LsaCfgFlags' 0
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\DeviceGuard' 'EnableVirtualizationBasedSecurity' 0
+    Log 'VBS :: done'
+
     # ================= Windows Spotlight : root removal =================
     Log 'Spotlight :: policies + ContentDeliveryManager off'
     $cc = 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\CloudContent'

@@ -47,6 +47,12 @@ if (Test-Path $regDir) {
     }
 }
 
+# --- virtualization: no Windows hypervisor (VT-x stays free for emulators) ---
+try {
+    & bcdedit /set '{current}' hypervisorlaunchtype off | Out-Null
+    Write-Host 'bcdedit: hypervisorlaunchtype off'
+} catch { Write-Host ('bcdedit skipped: ' + $_.Exception.Message) }
+
 # --- PICXY tools: desktop shortcut (icon: tools.ico) ---
 try {
     $sc = 'C:\PICXY\tools\install-shortcut.ps1'

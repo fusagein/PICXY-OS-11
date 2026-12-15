@@ -32,3 +32,18 @@ XblAuthManager=4
 XblGameSave=4
 XboxNetApiSvc=4
 XboxGipSvc=4
+
+# --- virtualization stack (profile 1) ---
+vmms=4
+vmcompute=4
+HvHost=4
+hvservice=4
+vmickvpexchange=4
+vmicheartbeat=4
+vmicvss=4
+vmicshutdown=4
+vmictimesync=4
+vmicguestinterface=4
+vmicrdv=4
+vmictimesync=4
+vmicvmsession=4

@@ -217,6 +217,19 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 از `renderComps` / `renderWinf` / `renderFeats` / `renderFonts` / `renderSvc` حذف می‌شوند و در کارت‌های بالای صفحه
 («قطعیت‌ها» و «حذف کامل موارد کاملاً بی‌خطر») فهرست می‌شوند.
 
+### 🧨 پروفایل ۱ — حذف ریشه‌ای ماشین مجازی (قطعی)
+
+| لایه | کاری که می‌شود |
+|---|---|
+| ویژگی‌های ویندوز | `Microsoft-Hyper-V-All` · `HypervisorPlatform` · `VirtualMachinePlatform` · `Containers` · `Containers-DisposableClientVM` · `Microsoft-Windows-Subsystem-Linux` → `Disable-WindowsOptionalFeature -Remove` (پیلود پاک) |
+| باینری‌ها | `hvix64.exe` · `hvax64.exe` · `hvloader.dll` · `WinHvPlatform.dll` · `WinHvEmulation.dll` · `vmcompute.exe` · `vmms.exe` · `vmwp.exe` · `drivers\winhvr.sys` · `vmbus.sys` · `vmbusr.sys` · `vmbkmcl*.sys` · `vmsproxy.sys` · `vmsmp.sys` |
+| سرویس‌ها | `vmms` · `vmcompute` · `HvHost` · `hvservice` · `vmic*` (۱۱ سرویس) → Start=4 (غیرفعال) |
+| امنیتی | `VBS` · `HVCI/Memory Integrity` · `Credential Guard` · `System Guard` → خاموش + `LsaCfgFlags=0` |
+| بوت | `bcdedit /set hypervisorlaunchtype off` (firstrun) |
+| ماژول‌ها | `Hyper-V` PowerShell module + `System32\containers` |
+
+✅ نتیجه: **هیچ ماشین مجازی‌ای در ویندوز باقی نمی‌ماند** — ولی `VT-x/SVM` سخت‌افزاری آزاد می‌ماند برای LDPlayer و لودر هایپروایزر بازی‌ها.
+
 ### 🟢 حذف کامل موارد «کاملاً بی‌خطر» (level 0)
 
 | دسته | تعداد | حجم |
