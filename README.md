@@ -196,4 +196,15 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 - 📉 حجم: هدف ISO **زیر ۳ گیگ** با حذف کامپوننت‌ها + حذف WinRE + `ResetBase` + فشرده‌سازی LZX/LZMS.
 - 🧪 این نسخه **بتا** است: پچ تم `uxtheme`/msstyles و پروفایل لپ‌تاپ در بیلد بعدی می‌آید.
 
+## 🛡️ قوانین نصب سخت‌افزاری (TPM و محدودیت‌های Win11)
+
+> هر دو مورد **کامل و ریشه‌ای** حذف شده‌اند: یک‌بار در WinPE قبل از اسکن سازگاری، یک‌بار داخل ایمیج آفلاین.
+
+| محدودیت | نحوه حذف | محل اعمال |
+|---|---|---|
+| **TPM 2.0** | `BypassTPMCheck=1` · `BypassTPMControl=1` · `BypassSecureBootCheck=1` → `HKLM\SYSTEM\Setup\LabConfig` | `autounattend.xml` (WinPE) + فاز ۵۰ + `07-Hardware-Bypass.reg` |
+| **سخت‌افزار Win11 (RAM/CPU/Storage/Disk)** | `BypassRAMCheck=1` · `BypassCPUCheck=1` · `BypassStorageCheck=1` · `BypassDiskCheck=1` | همان سه محل بالا |
+| **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
+| **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
+
 <div align="center"><sub>Built by PICXY Team · powered by GitHub Actions</sub></div>

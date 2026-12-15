@@ -1,5 +1,17 @@
 # Changelog
 
+## build 15 (queued — not started yet)
+
+- **TPM 2.0 requirement removed at the root**: `HKLM\SYSTEM\Setup\LabConfig` ->
+  `BypassTPMCheck`, `BypassTPMControl`, `BypassSecureBootCheck` written in the WinPE pass
+  (`autounattend.xml`), baked into the offline SYSTEM hive (phase 50) and re-applied by
+  `preset/registry/07-Hardware-Bypass.reg`.
+- **every Windows 11 hardware check removed**: `BypassRAMCheck`, `BypassCPUCheck`,
+  `BypassStorageCheck`, `BypassDiskCheck` + `HKLM\SYSTEM\Setup\MoSetup\AllowUpgradesWithUnsupportedTPMOrCPU=1`
+- phase 60 deletes `sources\appraiserres.dll` so setup cannot re-run the compatibility scan
+- Windows partition is now labelled `OS` directly in `autounattend.xml`
+- preset HTML: new locked block + "قوانین نصب سخت‌افزاری" table, exported as `hardwareBypass` in JSON
+
 ## build 14 (in progress)
 
 - **first full ISO delivered** in build 13: `PICXY-OS11-22621.2283-x64.iso` (3485 MB, split in 2 parts)

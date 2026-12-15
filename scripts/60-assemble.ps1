@@ -102,6 +102,15 @@ $efiBoot  = Join-Path $P.IsoDir 'efi\microsoft\boot\efisys.bin'
 $oscdArgs = @('-m', '-o', '-u2', '-udfver102', ('-bootdata:2#p0,e,b' + $etfsBoot + '#pEF,e,b' + $efiBoot), '-lPICXY_OS11', $P.IsoDir, $P.OutIso)
 New-Item -ItemType Directory -Force -Path $P.Out | Out-Null
 if (Test-Path $P.OutIso) { Remove-Item $P.OutIso -Force }
+# compat scan lives in appraiserres.dll -- drop it so setup cannot re-evaluate hardware
+foreach ($ap in @('sources\appraiserres.dll', 'sources\appraiserd.dll')) {
+    $apt = Join-Path $P.IsoDir $ap
+    if (Test-Path $apt) {
+        try { & attrib.exe -R $apt | Out-Null } catch { }
+        Remove-Item -LiteralPath $apt -Force -ErrorAction SilentlyContinue
+        if (-not (Test-Path $apt)) { Log ('hardware bypass :: removed ' + $ap) } else { Warn ('could not remove ' + $ap) }
+    }
+}
 Log 'largest files staged for the ISO:'
 Get-ChildItem -LiteralPath $P.IsoDir -Recurse -File -ErrorAction SilentlyContinue |
     Sort-Object Length -Descending | Select-Object -First 12 | ForEach-Object {

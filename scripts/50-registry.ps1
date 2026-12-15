@@ -20,6 +20,16 @@ try {
     $SW  = 'HKLM:\PICXY_SOFTWARE'
     $CMP = 'HKLM:\PICXY_COMPONENTS'
 
+    # ================= hardware requirements : full bypass =================
+    # TPM 2.0 / Secure Boot / CPU / RAM / storage checks must never block setup
+    Log 'Hardware bypass :: LabConfig + MoSetup (offline SYSTEM hive)'
+    foreach ($n in @('BypassTPMCheck', 'BypassTPMControl', 'BypassSecureBootCheck',
+                     'BypassRAMCheck', 'BypassCPUCheck', 'BypassStorageCheck', 'BypassDiskCheck')) {
+        Set-RegValue "$SYS\Setup\LabConfig" $n 1
+    }
+    Set-RegValue "$SYS\Setup\MoSetup" 'AllowUpgradesWithUnsupportedTPMOrCPU' 1
+    Log 'Hardware bypass :: registry done'
+
     # ================= Defender : nuclear removal =================
     Log 'Defender :: policies + disable'
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender' 'DisableAntiSpyware' 1
