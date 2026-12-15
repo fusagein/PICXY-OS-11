@@ -1,5 +1,14 @@
 # Changelog
 
+## explorer grouping (queued)
+
+- **no folder is grouped in Explorer**: `Bags\AllFolders\Shell` gets `GroupView=0`,
+  `GroupByKey=""`, `GroupByDirection=0` and `Explorer\Advanced\GroupBy=""`.
+  Written into the DEFAULT user hive (phase 50) and applied by
+  `preset/registry/09-Explorer-NoGroup.reg` at first logon.
+- tools panel gained a 17th row: «گروه‌بندی اکسپلورر» which re-applies the setting and
+  restarts Explorer.
+
 ## tools panel (queued)
 
 - new desktop item **`tools`**: `tweaks/tools/` ships `tools.bat` (self-elevating launcher),

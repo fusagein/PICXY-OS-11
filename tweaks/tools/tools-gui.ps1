@@ -134,6 +134,23 @@ $Items = @(
         }
     }
     @{
+        Fa = 'گروه‌بندی اکسپلورر'; En = 'Explorer grouping (off)'
+        State = { $b = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'; if ((Get-RegInt $b 'GroupView' 0) -eq 0) { 'گروه‌بندی خاموش' } else { 'گروه‌بندی روشن' } }
+        Btn   = { $b = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'; if ((Get-RegInt $b 'GroupView' 0) -eq 0) { 'بررسی/اصلاح' } else { 'خاموش کن' } }
+        Run   = {
+            $b = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
+            Set-Reg $b 'GroupView' 0
+            Set-Reg $b 'GroupByDirection' 0
+            Set-Reg $b 'GroupByKey' '' 'String'
+            Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'GroupBy' '' 'String'
+            Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 900
+            if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+            WLog 'explorer grouping disabled'
+            'گروه‌بندی پوشه‌ها خاموش شد · اکسپلورر ری‌استارت شد'
+        }
+    }
+    @{
         Fa = 'پسوند فایل‌ها'; En = 'Show file extensions'
         State = { if ((Get-RegInt 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt' 1) -eq 0) { 'نمایش' } else { 'مخفی' } }
         Btn   = { if ((Get-RegInt 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt' 1) -eq 0) { 'مخفی کن' } else { 'نمایش بده' } }

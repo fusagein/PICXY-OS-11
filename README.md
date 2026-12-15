@@ -217,13 +217,14 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | `C:\PICXY\tools\install-shortcut.ps1` | ساخت شورتکات `tools.lnk` روی دسکتاپ Public + کاربر |
 | `C:\PICXY\tools\tools.log` | لاگ همه تغییرات |
 
-امکانات: روشن/خاموش **فایروال** · تاریخچه کلیپ‌بورد · تیره/روشن · شفافیت · انیمیشن · شتاب ماوس · پسوند و فایل مخفی · **DNS** (کلادفلر/شکن/خودکار) · پاک‌سازی Temp · فلاش DNS + ری‌ست winsock · ری‌استارت اکسپلورر · برگشت تم استوک · باز کردن `C:\PICXY`
+امکانات: حذف **گروه‌بندی پوشه‌های اکسپلورر** · روشن/خاموش **فایروال** · تاریخچه کلیپ‌بورد · تیره/روشن · شفافیت · انیمیشن · شتاب ماوس · پسوند و فایل مخفی · **DNS** (کلادفلر/شکن/خودکار) · پاک‌سازی Temp · فلاش DNS + ری‌ست winsock · ری‌استارت اکسپلورر · برگشت تم استوک · باز کردن `C:\PICXY`
 
 ### 🧹 حذفیات ریشه‌ای جدید
 
 | مورد | کاری که انجام می‌شود |
 |---|---|
 | 🖼️ **پس‌زمینه‌های ویندوز (همه)** | حذف `Windows\Web\Wallpaper` + `Windows\Web\4K` + `Windows\Web\Screen` · پس‌زمینه یکدست `#101010` · تم تیره قفل |
+| 🗂️ **گروه‌بندی اکسپلورر** | هیچ پوشه‌ای Group شده نیست — `Bags\AllFolders\Shell` → `GroupView=0` + `GroupByKey=""` (هیو DEFAULT + لیو کاربر) |
 | 🖱️ **موس‌های اضافی** | فقط ست استاندارد Aero می‌ماند؛ بقیه فایل‌ها حذف، کلید `Cursors\Schemes` پاک و طرح پیش‌فرض در رجیستری قفل می‌شود |
 | 🔆 **Windows Spotlight** | حذف ریشه‌ای `Microsoft.Windows.ContentDeliveryManager` + `SystemData` + پالیسی‌های `CloudContent` + ۱۶ کلید `ContentDeliveryManager` |
 

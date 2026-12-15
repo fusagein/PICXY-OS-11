@@ -224,6 +224,15 @@ try {
     }
     Log 'Spotlight :: registry done'
 
+    # ================= Explorer : folders are never grouped =================
+    Log 'Explorer :: disable folder grouping (Group by = None)'
+    $bags = 'HKLM:\PICXY_DEFAULT\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
+    Set-RegValue $bags 'GroupView' 0
+    Set-RegValue $bags 'GroupByDirection' 0
+    Set-RegValue $bags 'GroupByKey' '' 'String'
+    Set-RegValue 'HKLM:\PICXY_DEFAULT\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'GroupBy' '' 'String'
+    Log 'Explorer :: grouping disabled'
+
     # ================= mouse cursors : stock scheme only =================
     Log 'Cursors :: pin Windows default scheme, drop extra schemes'
     $cur = 'HKLM:\PICXY_DEFAULT\Control Panel\Cursors'
