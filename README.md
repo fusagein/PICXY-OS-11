@@ -210,11 +210,12 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 ### 🔒 قانون ثابت پروژه
 
 > هر گزینه‌ای که تکلیفش در لیست‌های قطعی (locked / keep / remove / level-0 safe / DirectPlay و…) مشخص شده،
-> در `ISO-Build-Rules.html` **دیگر قابل کنترل نیست**: چک‌باکس ندارد، با آیکون 🔒 و برچسب `remove`/`keep`
-> نمایش داده می‌شود و مقدارش همیشه در JSON خروجی اعمال می‌شود.
+> **از بخش‌های پایین HTML حذف می‌شود** (نه قفل) و فقط در لیست‌های بالای صفحه دیده می‌شود.
+> مقدارش همیشه در JSON خروجی اعمال می‌شود؛ هیچ چک‌باکسی برایش وجود ندارد.
 
-پیاده‌سازی: `LOCKED_COMP`، `LOCKED_WINF`، `LOCKED_FEAT`، `LOCKED_SVC` در HTML — کامپوننت‌ها، فیچرها،
-فیچرهای رسانه‌ای، فونت‌ها و سرویس‌های قطعی‌شده همه read-only هستند.
+پیاده‌سازی: `LOCKED_COMP` / `LOCKED_WINF` / `LOCKED_FEAT` / `LOCKED_SVC` — ردیف‌های قطعی‌شده با `.filter(...)`
+از `renderComps` / `renderWinf` / `renderFeats` / `renderFonts` / `renderSvc` حذف می‌شوند و در کارت‌های بالای صفحه
+(«قطعیت‌ها» و «حذف کامل موارد کاملاً بی‌خطر») فهرست می‌شوند.
 
 ### 🟢 حذف کامل موارد «کاملاً بی‌خطر» (level 0)
 

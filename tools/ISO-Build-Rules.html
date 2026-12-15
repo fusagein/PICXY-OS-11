@@ -603,9 +603,9 @@ function renderOverview(){
      ["سرویس‌ها","۲۵","✅ فعال"],
      ["رجیستری (SmartScreen، WU، تلمتری، Widgets، Copilot، Recall…)","۱۳۷ عملیات","✅ فعال"],
      ["تسک‌های زمان‌بندی‌شده","۹ الگو","🟡 جزئی"],
-     ["<b>حذف کامپوننت با DISM</b>","۰","❌ نداریم ← دلیل ۴.۵۸ گیگ"],
-     ["<b>حذف Windows Feature</b>","۰","❌ نداریم"],
-     ["<b>حذف WinRE / زبان اضافه</b>","۰","❌ نداریم"]
+     ["<b>حذف کامپوننت</b> (AppX + Capability + پکیج)","۱۸۰+ مورد","✅ فعال"],
+     ["<b>حذف Windows Feature</b>","۲۲ فیچر","✅ فعال (فاز ۴۰)"],
+     ["<b>حذف WinRE / بار زبان</b>","WinRE + لوکالها","✅ فعال (فاز ۴۵)"]
     ].map(([a,b,c])=>`<div class="row" style="grid-template-columns:minmax(240px,1.7fr) 110px minmax(150px,1.4fr)">
       <div class="c">${a}</div><div class="c"><span class="mono">${b}</span></div><div class="c">${c}</div></div>`).join(""));
 
@@ -649,37 +649,37 @@ function lockPill(kind){
 }
 
 function renderComps(){
-  h("rows-comps", DATA.comps.map(c=>`
+  h("rows-comps", DATA.comps.filter(c=>!LOCKED_COMP.has(c.id)).map(c=>`
     <div class="row g-comp" data-row="1" data-name="${esc(c.id+' '+c.en+' '+c.fa+' '+c.cat)}" data-lvl="${c.lvl}">
-      <div class="c cc">${LOCKED_COMP.has(c.id) ? LOCK_SVG : `<input type="checkbox" data-comp="${esc(c.id)}" ${ST.comps[c.id]?"checked":""}>`}</div>
+      <div class="c cc"><input type="checkbox" data-comp="${esc(c.id)}" ${ST.comps[c.id]?"checked":""}></div>
       <div class="c nm"><span class="id">${esc(c.id)}</span><span class="en">${esc(c.en)}</span></div>
       <div class="c fa" data-l="توضیح">${esc(c.fa)}</div>
       <div class="c" data-l="دسته"><span class="tag">${c.cat}</span></div>
       <div class="c" data-l="حجم"><span class="mono">${c.mb} MB</span></div>
       <div class="c" data-l="سطح">${pill(c.lvl)}</div>
-      <div class="c" data-l="وضعیت">${LOCKED_COMP.has(c.id) ? lockPill('remove') : '<span class="pill pYes">پریست ✅</span> <span class="pill pNo">ما ❌</span>'}</div>
+      <div class="c" data-l="وضعیت"><span class="pill pYes">پریست ✅</span> <span class="pill pNo">ما ❌</span></div>
     </div>`).join(""));
   document.querySelectorAll("[data-comp]").forEach(cb=>cb.onchange=()=>{ ST.comps[cb.dataset.comp]=cb.checked; refresh(); });
 }
 
 /* ---------------- windows features ---------------- */
 function renderWinf(){
-  h("rows-winf", DATA.winf.map(w=>`
+  h("rows-winf", DATA.winf.filter(w=>!LOCKED_WINF.has(w.en)).map(w=>`
     <div class="row g-win" data-row="1" data-name="${esc(w.en+' '+w.fa+' '+w.note)}" data-lvl="${w.lvl}">
-      <div class="c cc">${LOCKED_WINF.has(w.en) ? LOCK_SVG : `<input type="checkbox" data-winf="${esc(w.en)}" ${ST.winf[w.en]?"checked":""}>`}</div>
+      <div class="c cc"><input type="checkbox" data-winf="${esc(w.en)}" ${ST.winf[w.en]?"checked":""}></div>
       <div class="c nm"><span class="id">${esc(w.en)}</span><span class="en">${esc(w.fa)}</span></div>
       <div class="c note" data-l="توضیح">${esc(w.note)||"—"}</div>
       <div class="c" data-l="حجم"><span class="mono">${w.mb} MB</span></div>
       <div class="c" data-l="سطح">${pill(w.lvl)}</div>
-      <div class="c" data-l="پریست">${LOCKED_WINF.has(w.en) ? lockPill('remove') : '<span class="pill pNone">دست نمی‌زند</span>'}</div>
+      <div class="c" data-l="پریست"><span class="pill pNone">دست نمی‌زند</span></div>
     </div>`).join(""));
   document.querySelectorAll("[data-winf]").forEach(cb=>cb.onchange=()=>{ ST.winf[cb.dataset.winf]=cb.checked; refresh(); });
 }
 
 /* ---------------- fonts ---------------- */
 function renderFonts(){
-  h("rows-fonts", DATA.fonts.map(f=>{
-    const locked = f.locked;
+  h("rows-fonts", DATA.fonts.filter(f=>!f.locked).map(f=>{
+    const locked = false;
     return `<div class="row" style="grid-template-columns:34px minmax(230px,1.7fr) 84px 92px minmax(220px,1.6fr)"
         data-row="1" data-lvl="${f.lvl}" data-name="${esc(f.id+' '+f.fa+' '+f.note)}">
       <div class="c cc">${locked
@@ -707,9 +707,9 @@ function renderLocked(){
 
 /* ---------------- compat ---------------- */
 function renderFeats(){
-  h("rows-feat", DATA.feats.map(f=>`
+  h("rows-feat", DATA.feats.filter(f=>!(f.locked || LOCKED_FEAT.has(f.en))).map(f=>`
     <div class="row g-feat" data-row="1" data-name="${esc(f.en+' '+f.note)}" data-lvl="${f.lvl}">
-      <div class="c cc">${(f.locked || LOCKED_FEAT.has(f.en)) ? LOCK_SVG : `<input type="checkbox" data-feat="${esc(f.en)}" ${ST.feats[f.en]?"checked":""}>`}</div>
+      <div class="c cc"><input type="checkbox" data-feat="${esc(f.en)}" ${ST.feats[f.en]?"checked":""}></div>
       <div class="c nm"><span class="id">${esc(f.en)}</span></div>
       <div class="c" data-l="در پریست">${f.preset==="yes"?'<span class="pill pYes">yes</span>':'<span class="pill pNo">no</span>'}</div>
       <div class="c" data-l="سطح">${pill(f.lvl)}</div>
@@ -720,10 +720,10 @@ function renderFeats(){
 
 /* ---------------- services + tasks ---------------- */
 function renderSvc(){
-  h("rows-svc", DATA.services.map(s=>`
+  h("rows-svc", DATA.services.filter(s=>!LOCKED_SVC.has(s.en.split("\\")[0].toLowerCase())).map(s=>`
     <div class="row" style="grid-template-columns:34px minmax(200px,1.4fr) 130px 92px minmax(240px,2fr)" data-row="1" data-lvl="${s.lvl}"
          data-name="${esc(s.en+' '+s.note)}">
-      <div class="c cc">${LOCKED_SVC.has(s.en.split("\\")[0].toLowerCase()) ? LOCK_SVG : `<input type="checkbox" data-svc="${esc(s.en)}" ${ST.svc[s.en]?"checked":""}>`}</div>
+      <div class="c cc"><input type="checkbox" data-svc="${esc(s.en)}" ${ST.svc[s.en]?"checked":""}></div>
       <div class="c nm"><span class="id">${esc(s.en.split("\\")[0])}</span></div>
       <div class="c" data-l="پریست"><span class="mono">Start=${s.val}</span></div>
       <div class="c" data-l="سطح">${pill(s.lvl)}</div>
@@ -861,6 +861,16 @@ const HELD_WINF  = DATA.winf.filter(f => f.lvl === 0 && !f.locked && HELD_RE.tes
 function renderSafe(){
   const box = document.getElementById('safeBox');
   if (!box) return;
+  const safeCIds = new Set(SAFE_COMPS.map(c => c.id));
+  const safeWEns = new Set(SAFE_WINF.map(f => f.en));
+  const permComps = [...LOCKED_COMP].filter(id => !safeCIds.has(id));
+  const permWinf  = [...LOCKED_WINF].filter(en => !safeWEns.has(en));
+  const permSvc   = [...LOCKED_SVC];
+  const lockedFonts = DATA.fonts.filter(f => f.locked).map(f => f.fa);
+  const listBlock = (title, arr) => (arr && arr.length)
+    ? `<div style="margin-top:8px"><b style="font-size:12px">${title} (${arr.length}):</b>
+         <div style="font-size:12px;line-height:1.9;color:var(--tx2)"><span class="mono" dir="ltr">${arr.map(x => esc(String(x))).join(', ')}</span></div></div>`
+    : '';
   const rmMB  = SAFE_COMPS.reduce((a, c) => a + (c.mb || 0), 0);
   const rmFMB = SAFE_WINF.reduce((a, f) => a + (f.mb || 0), 0);
   const byCat = {};
@@ -881,6 +891,13 @@ function renderSafe(){
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
       <b>⏸ نگه‌داشته‌شده (تصمیم با تو):</b>
       <div style="font-size:12px;line-height:1.9;color:var(--tx2)"><span class="mono" dir="ltr">${[...HELD_WINF.map(f => f.en), ...HELD_COMPS.map(c => c.id)].join(', ')}</span></div>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <b>🔒 تصمیم قطعی — دیگر در بخش‌های پایین نمایش داده نمی‌شوند:</b>
+      ${listBlock('کامپوننت‌های حذفی', permComps)}
+      ${listBlock('فیچرهای حذفی', permWinf)}
+      ${listBlock('سرویس‌های حذفی', permSvc)}
+      ${listBlock('فونت‌های حذفی', lockedFonts)}
     </div>`;
 }
 

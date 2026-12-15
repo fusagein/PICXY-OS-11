@@ -1,5 +1,13 @@
 # Changelog
 
+## decided items live only in the top lists (queued)
+
+- decided options are **filtered out** of the lower sections instead of being locked in place:
+  `renderComps` / `renderWinf` / `renderFeats` / `renderFonts` / `renderSvc` skip everything in
+  `LOCKED_COMP` / `LOCKED_WINF` / `LOCKED_FEAT` / `LOCKED_SVC` / `locked fonts`.
+- everything still visible at the top: «🟢 حذف کامل موارد کاملاً بی‌خطر» + a new
+  «🔒 تصمیم قطعی» block that lists the permanently decided components, features, services and fonts.
+
 ## locked options are read-only (queued)
 
 - anything already decided (locked list, keep list, level-0 safe removals, DirectPlay, fonts,
