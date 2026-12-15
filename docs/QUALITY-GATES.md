@@ -15,12 +15,15 @@
 
 ## ۲) چک‌های فاز ۵۸
 
-1. **۲۸ فیچر حذفی** (`Remove-Features.txt`) → وضعیت باید `Absent` / `Disabled` / `DisabledWithPayloadRemoved` باشد
+1. **۲۹ فیچر حذفی** (`Remove-Features.txt`) → وضعیت باید `Absent` / `Disabled` / `DisabledWithPayloadRemoved` باشد
 2. **فیچرهای محافظت‌شده** (`Keep-Features.txt`) → باید `Enabled` باشند (DirectPlay)
 3. **Appx** → هیچ پکیج provisioned که در لیست حذف است و در `Keep-Appx.txt` نیست
 4. **مسیرهای ممنوع** → WinRE، هر سه پوشه Defender، smartscreen، `Windows\Web\Wallpaper`، ۱۲ فایل هایپروایزر، ماژول Hyper-V، `SystemApps\PeopleExperienceHost`، `Sysprep\ActionFiles`، `WinSxS\Backup`، `Windows\Panther`، `SoftwareDistribution\Download`
+4b. **پیلود کامپوننت‌ها** (`Remove-Payloads.txt` — ۶۵ هدف، فاز ۴۵) → هر مسیر/الگو باید **غایب** باشد
+4c. **دفترچه پریست** (`Remove-Components.txt` — ≥۱۰۰ ردیف) → هر هدف باید در فایل مکانیزم خودش موجود باشد (اتصال ledger ↔ config)
+4d. **تسک‌های زمانبندی** (`ScheduledTasks-Remove.txt`) → هیچ فایل/پوشه‌ای با آن نامِ آخر زیر `Tasks` نمانده باشد
 5. **پیلود محافظت‌شده** → ScreenSketch (Win+Shift+S)، `seguiemj.ttf`، `malgun.ttf`، `dwm.exe`
-6. **رجیستری آفلاین** → `CurrentBuild=22621` + `UBR=2283` · `AllowClipboardHistory=1` · `cbdhsvc` موجود · `EnableVirtualizationBasedSecurity=0` · همه سرویس‌های `Services-Disable.txt` روی `Start=4`
+6. **رجیستری آفلاین** → `CurrentBuild=22621` + `UBR=2283` · `AllowClipboardHistory=1` · `cbdhsvc` موجود · `EnableVirtualizationBasedSecurity=0` · همه سرویس‌های `Services-Disable.txt` روی `Start=4` · **`WpnService`/`WpnUserService` موجود و `Start≠4`** (اعلان‌های ویندوز باید کار کنند) · `Keep-Services.txt` شامل آن دو سرویس
 7. **پیلود تحویل** → `$OEM$\$$\Setup\Scripts\SetupComplete.cmd` · `autounattend.xml` · `boot.wim` · مارکر پچ تم
 8. **صفر اخطار** → `Get-WarningCount == 0`؛ یعنی هر WARN باید یا رفع شود یا اصلاً تولید نشود
 
@@ -37,6 +40,7 @@
 | `WARN version != 22621.2283` | نسخه با `dism /Get-WimInfo` پارس می‌شود؛ نبود عدد هم خودش اخطار می‌شود |
 | سرویس‌هایی که در SKU نیستند WARN می‌دادند | «already absent (ok)» — نبودن یعنی هدف محقق شده |
 | `Remove-FileIfExists` بدون تأیید حذف لاگ «deleted» می‌داد | حالا با ۳ تلاش و بررسی نهایی: یا حذف می‌شود یا WARN می‌دهد |
+| تسک‌ها هیچ‌وقت حذف نمی‌شدند — `UpdateOrchestrator` به‌جای `Microsoft\Windows\UpdateOrchestrator` (مسیر نادرست، بدون WARN) | فاز ۵۰ بعد از مسیر دقیق، جست‌وجوی **leaf name** را اجرا می‌کند (فایل یا پوشه) + گیت 4d |
 
 ## ۴) تعریف Done
 

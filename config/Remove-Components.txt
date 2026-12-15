@@ -1,0 +1,182 @@
+# PICXY-OS 11 :: preset ledger - NTLite level-0 (completely safe) components
+# format: id | kind | target | note
+#   kind: appx sysapp cap pkg svc task feat dir file phase
+#   phase = handled by a hardcoded step of an existing phase (no config entry)
+#   every non-phase target MUST exist in its config file (gate: phase 58)
+# source: preset/picxy-beta.json removeComponents, level from tools/ISO-Build-Rules.html
+# applied=98 excluded=14 deferred=24 total_level0=136
+#
+# --- EXCLUDED (preset compatibility.keep / user rules) ---
+# EXCLUDED cloudid | Store sign-in / Activation cloud identity dependency
+# EXCLUDED cloudnotifications | USER RULE: Windows notifications must keep working
+# EXCLUDED nettopology | preset compatibility.keep = NetworkDiscovery
+# EXCLUDED rascmd | RAS/VPN command line - VPN safety
+# EXCLUDED rdpserver | preset compatibility.keep = RDPServer
+# EXCLUDED rdpserverlic | preset compatibility.keep = RDPServer
+# EXCLUDED remoteactivex32 | RDP client ActiveX dependency (mstsc)
+# EXCLUDED remotefx | RDS graphics - RDPServer keep
+# EXCLUDED remoteportredirector | RDS stack - RDPServer keep
+# EXCLUDED stici | preset compatibility.keep = Scanning (WIA)
+# EXCLUDED tabletextservice | preset compatibility.keep = Recommended-Tablet
+# EXCLUDED tabletpc | preset compatibility.keep = Recommended-Tablet
+# EXCLUDED wificloudstore | preset compatibility.keep = WLAN
+# EXCLUDED wifinetworkmanager | preset compatibility.keep = WLAN
+#
+# --- DEFERRED (needs the image inventory from the next build) ---
+# DEFERRED audit | auditpol.exe must stay - payload unknown
+# DEFERRED clouddesktop | payload unknown
+# DEFERRED commmc32 | COM+ console file name unknown (comsvcs.dll risk)
+# DEFERRED deviceexperience | payload unknown
+# DEFERRED devicesync | Sync Framework payload unknown
+# DEFERRED enterprisedataprotection | policy-based (EDP/WIP) - no file/service known
+# DEFERRED f46d4000-fd22-4db4-ac8e-4e1ddde828fe | unknown GUID component - needs inventory
+# DEFERRED firstlogonanim | OOBE keep + payload unknown
+# DEFERRED kerneldebug | kernel-level binaries - needs image inventory first
+# DEFERRED la57 | ntdll/kernel level - never touch
+# DEFERRED ndisimplat | NDIS driver stack
+# DEFERRED ndu | DriverStore (ndu.sys)
+# DEFERRED nfc | DriverStore driver stack - needs pnputil-aware pass
+# DEFERRED perftools | payload unknown - perfmon (lvl1) must stay functional
+# DEFERRED photocodec32 | WIC codec name unknown (WindowsCodecs.dll risk)
+# DEFERRED proximity | payload unknown
+# DEFERRED reliabilityanalysis | payload unknown
+# DEFERRED rotationmanager | service name unknown
+# DEFERRED sleepstudy | powercfg must stay - payload unknown
+# DEFERRED smartworkflows | payload unknown
+# DEFERRED smsrouter | service/file name unknown (sms* glob would hit smss.exe)
+# DEFERRED sustainabilityservice | service name unknown
+# DEFERRED textprediction | typing suggestions - mechanism unknown
+# DEFERRED universalprintsvc | service name unknown
+#
+# --- APPLIED ---
+aarsvc | svc | AarSvc=4 | 
+aarsvc | file | Windows\System32\AarSvc* | 
+accountscontrol | file | Windows\System32\AccountsControl* | 
+appv | file | Windows\System32\AppV* | 
+asimov | file | Windows\System32\Asimov* | 
+azman32 | file | Windows\SysWOW64\azman* | 
+branchcacheclient | svc | PeerDistSvc=4 | 
+certmgr32 | file | Windows\SysWOW64\certmgr* | 
+compmgmt32 | file | Windows\SysWOW64\compmgmt* | 
+copilotpwa | appx | Microsoft.Copilot | 
+dcsvc | svc | dcsvc=4 | 
+desktopactivitymoderator | file | Windows\System32\dam.dll | 
+desktopimgdownldr | file | Windows\System32\DesktopImgDownldr* | 
+devicepicker | file | Windows\System32\DevicePicker* | 
+deviceupdatecenter | file | Windows\System32\DeviceUpdate* | 
+diskdiagnosis | task | Microsoft\Windows\DiskDiagnostic | 
+dmenrollmentsvc | svc | DmEnrollmentSvc=4 | 
+dmwappushsvc | svc | dmwappushservice=4 | 
+dvdplay | file | Windows\System32\dvdplay* | 
+embeddedexperience | svc | EmbedController=4 | 
+embeddedmode | file | Windows\System32\*EmbeddedMode* | 
+entappsvc | svc | entappsvc=4 | 
+eudcedit | file | Windows\System32\eudcedit.exe | 
+eventviewer32 | file | Windows\SysWOW64\eventvwr* | 
+exchangeactivesync | appx | microsoft.windowscommunicationsapps | 
+fciclient | svc | SRMSVC=4 | 
+filerevocationmanager | file | Windows\System32\*FileRevocation* | 
+flipgridpwa | appx | Microsoft.Flipgrid | 
+folderredirection | file | Windows\System32\fdeploy* | 
+fontpreviewer32 | file | Windows\SysWOW64\fontview.exe | 
+fsmgmt32 | file | Windows\SysWOW64\fsmgmt* | 
+hbaapi | file | Windows\System32\hba* | 
+hwsupport_infrared | svc | irmon=4 | 
+hwsupport_internetprintingclient | file | Windows\System32\httpprint* | 
+hwsupport_telephony | svc | TapiSrv=4 | 
+ias | svc | IAS=4 | 
+imapiv232 | file | Windows\SysWOW64\imapi* | 
+iscsi | svc | msiscsi=4 | 
+isoburn | file | Windows\System32\isoburn.exe | 
+langimejp | file | Windows\System32\InputMethod\*jp* | 
+laps | file | Windows\System32\laps* | 
+lcu | dir | Windows\SoftwareDistribution | 
+location | svc | lfsvc=4 | 
+lpasvc | svc | lpasvc=4 | 
+lusrmgr32 | file | Windows\SysWOW64\lusrmgr* | 
+mapcontrol | appx | Microsoft.WindowsMaps | 
+messagingsvc | svc | MessagingService=4 | 
+microsoft.windows.callingshellapp | appx | Microsoft.Windows.Call | 
+microsoft.windows.contentdeliverymanager | phase | phase 45 spotlight payload removal | 
+microsoft.windows.parentalcontrols | appx | Microsoft.Windows.ParentalControls | user rule: family fully removed
+microsoft.windows.parentalcontrols | appx | MicrosoftCorporationII.MicrosoftFamily | user rule: family fully removed
+microsoft.windows.parentalcontrols | sysapp | *ParentalControls* | user rule: family fully removed
+microsoft.windows.parentalcontrols | dir | ProgramData\Microsoft\Windows\ParentalControls | user rule: family fully removed
+microsoft.windows.parentalcontrols | svc | WpcMonSvc=4 | user rule: family fully removed
+microsoft.windows.printqueueactioncenter | appx | Microsoft.Windows.PrintQueueActionCenter | 
+microsoft.windows.printqueueactioncenter | sysapp | *PrintQueueActionCenter* | 
+microsoft.windows.secureassessmentbrowser | appx | Microsoft.Windows.SecureAssessmentBrowser | 
+microsoft.windows.secureassessmentbrowser | sysapp | *SecureAssessmentBrowser* | 
+mixedreality | appx | Microsoft.MixedReality.Portal | 
+mixedreality | appx | Microsoft.Windows.HolographicFirstRun | 
+mixedreality | sysapp | *HolographicFirstRun* | 
+mixedreality | sysapp | *MixedReality* | 
+mmga | file | Windows\System32\mmga* | 
+mobiledevicemanagement | svc | DmEnrollmentSvc=4 | 
+mobiledevicemanagement | file | Windows\System32\mdm* | 
+mobilepc_location | file | Windows\System32\location* | 
+mobilepc_networkprojection | file | Windows\System32\netproj* | 
+ndiscap | file | Windows\System32\ndiscap* | 
+offlinefiles | svc | CscService=4 | 
+opclib | file | Windows\System32\opc* | 
+outlookpwa | appx | Microsoft.OutlookForWindows | 
+payments | file | Windows\System32\Payment* | 
+peertopeer | svc | pnrpsvc=4 | 
+performancerecorder | file | Windows\System32\wpr.exe | 
+phonesvc | svc | PhoneSvc=4 | 
+pickerhost32 | file | Windows\SysWOW64\pickerhost* | 
+pktmon | file | Windows\System32\pktmon.exe | 
+print3d32 | appx | Microsoft.Print3D | 
+printworkflow | appx | Microsoft.Windows.PrintWorkflow | 
+printworkflow | sysapp | *PrintWorkflow* | 
+projfs | file | Windows\System32\prj* | 
+pushtoinstall | svc | PushToInstall=4 | 
+rasauto | svc | RasAuto=4 | 
+rdmaping | file | Windows\System32\rdmaping* | 
+remoteaccessservice | svc | RemoteAccess=4 | 
+remoteaccessservice | svc | RasAuto=4 | 
+remoteassistance | file | Windows\System32\msra.exe | 
+retaildemo | svc | RetailDemo=4 | 
+retaildemo | dir | Windows\RetailDemo | 
+retaildemo | dir | ProgramData\Microsoft\Windows\RetailDemo | 
+screensavers | file | Windows\System32\*.scr | 
+screensavers | file | Windows\SysWOW64\*.scr | 
+sendmail | file | Windows\System32\sendmail* | 
+servicesmmc32 | file | Windows\SysWOW64\services.msc | 
+sharedpc | file | Windows\System32\SharedPc* | 
+sharemediacpl | file | Windows\System32\ShareMedia* | 
+skypeortc | file | Windows\System32\skype* | 
+skypeortc | file | Windows\System32\ortc* | 
+srumon | dir | Windows\System32\sru | 
+srumon | file | Windows\System32\srum* | 
+startexperiencesapp | appx | Microsoft.Windows.StartExperiencesApp | 
+startexperiencesapp | sysapp | *StartExperiencesApp* | 
+sysprep | dir | Windows\System32\Sysprep | 
+targetedcontent32 | file | Windows\SysWOW64\targetedcontent* | 
+taskschdmsc32 | file | Windows\SysWOW64\taskschd.msc | 
+tftpclient | file | Windows\System32\tftp* | 
+tpmmmc32 | file | Windows\SysWOW64\tpm* | 
+tzautoupdate | svc | tzautoupdate=4 | 
+uev | file | Windows\System32\Uev* | 
+wallpaperdefault | phase | phase 45 Windows\Web removal | 
+wcn | file | Windows\System32\Wcn* | 
+wfmmc32 | file | Windows\SysWOW64\wf.msc | 
+windows.cbspreview | appx | Microsoft.Windows.CBSPreview | 
+windows.cbspreview | sysapp | *CBSPreview* | 
+windows.devicesflow32 | file | Windows\SysWOW64\devicesflow* | 
+windows.devicesflow32 | file | Windows\SysWOW64\deviceflow* | 
+winocr | feat | Language.OCR~~~en-US | 
+winrm | svc | WinRM=4 | 
+wwanautoconfig | svc | WwanSvc=4 | 
+#
+# --- user rules (family/backup/notifications) - non-component commitments ---
+family-backup | appx | WindowsBackup | user rule: backup fully removed
+bcastdvr | svc | BcastDVRUserService=4 | preset servicesDisable gap
+family | svc | WpcMonSvc=4 | user rule: family fully removed
+backup | svc | fhsvc=4 | user rule: backup fully removed
+backup | svc | VSS=4 | user rule: backup fully removed
+backup | svc | swprv=4 | user rule: backup fully removed
+backup | file | Windows\System32\sdclt.exe | user rule: backup fully removed
+backup | file | Windows\System32\wbadmin.exe | user rule: backup fully removed
+notifications | keep | WpnService | user rule: windows notifications must work
+notifications | keep | WpnUserService | user rule: windows notifications must work

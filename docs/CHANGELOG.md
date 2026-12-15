@@ -1,5 +1,37 @@
 # Changelog
 
+## preset level-0 wave + family/backup/notifications rules (queued)
+
+- **ledger** `config/Remove-Components.txt` — all 136 level-0 (completely safe) preset
+  components with an explicit disposition: 95 applied now + 3 already covered,
+  14 excluded (preset `compatibility.keep` = RDPServer/Recommended-Tablet/NetworkDiscovery/
+  Scanning/WLAN + RDP/VPN safety + user rule notifications), 24 deferred (payload name needs
+  the image inventory). Generator: `tools/gen-level0-wiring.py` (idempotent, self-checking).
+- **new** `config/Remove-Payloads.txt` (65 targets) — root payload deletion executed by
+  phase 45 after ResetBase (hardened `Remove-ImagePayloadItem`: takeown/icacls/attrib/retries)
+  and **gated** in phase 58: every entry must be absent.
+- wiring into the existing mechanisms: +12 appx tokens (Copilot, Flipgrid, Call, ParentalControls,
+  SecureAssessmentBrowser, PrintQueueActionCenter, CBSPreview, StartExperiencesApp,
+  MixedReality Portal, HolographicFirstRun, PrintWorkflow, WindowsBackup),
+  +9 SystemApps patterns, +25 services (incl. `BcastDVRUserService` — the missing preset service),
+  +1 feature (`Printing-XPSServices-Features`), +1 task (`Microsoft\Windows\DiskDiagnostic`).
+- **task removal fixed**: entries like `UpdateOrchestrator` never matched
+  `Tasks\Microsoft\Windows\UpdateOrchestrator` (silent no-op). Phase 50 now falls back to a
+  leaf-name search (files and dirs), and phase 58 gates that no leaf name remains.
+- **user rule — family fully removed**: appx `MicrosoftCorporationII.MicrosoftFamily` +
+  `Microsoft.Windows.ParentalControls` + SystemApps `*ParentalControls*` + payload
+  `ProgramData\Microsoft\Windows\ParentalControls` + service `WpcMonSvc`.
+- **user rule — backup fully removed**: appx `WindowsBackup` + SystemApps `*WindowsBackup*` +
+  `fhsvc` (File History) + `sdclt.exe`/`wbadmin.exe` payload + `VSS`/`swprv` shadow copies
+  (preset compatibility.drop already lists VSS).
+- **user rule — windows notifications must work**: `WpnService` + `WpnUserService` added to
+  `Keep-Services.txt`, runtime gate in 58 (present + Start<>4 + protected), locked.keep entry
+  in ISO-Build-Rules.html. `cloudnotifications`/`pushnotificationssvc` are excluded from removal.
+- **inventory dump** in phase 40 (`work/inventory/{packages,capabilities,appx,features}.txt`,
+  copied to `out/` in phase 70) — feeds the next mapping pass for the 24 deferred components.
+- new acceptance gates in 58: payload-absent, ledger-consistency (>=100 entries), task-leaf,
+  notification services.
+
 ## rename: tools panel -> PICXY Tweaks (queued)
 
 - window title, header and message boxes now say **PICXY Tweaks**

@@ -81,6 +81,58 @@ try {
     }
     Gate-Check 'leftover paths are gone' ($stillThere.Count -eq 0) (($stillThere -join ', '))
 
+    # ------------------------------------------------------------------ 4b) component payloads gone
+    $pl = @(Get-CfgList 'Remove-Payloads.txt')
+    Log ('verifying ' + $pl.Count + ' component payload entries')
+    $plBad = New-Object System.Collections.ArrayList
+    foreach ($rel in $pl) {
+        $hits = @(Get-ImagePayloadMatches $rel)
+        if ($hits.Count -gt 0) { [void]$plBad.Add($rel) }
+    }
+    Gate-Check 'component payloads gone (Remove-Payloads.txt)' ($plBad.Count -eq 0) (($plBad -join ', '))
+
+    # ------------------------------------------------------------------ 4c) preset ledger wired into configs
+    $ledgerMap = @{
+        appx = 'Remove-Appx.txt'; sysapp = 'SystemApps-Remove.txt'; cap = 'Remove-Capabilities.txt'
+        pkg = 'Remove-Package-Tokens.txt'; svc = 'Services-Disable.txt'
+        task = 'ScheduledTasks-Remove.txt'; feat = 'Remove-Features.txt'
+        dir = 'Remove-Payloads.txt'; file = 'Remove-Payloads.txt'; keep = 'Keep-Services.txt'
+    }
+    $ledCache = @{}
+    foreach ($f in @($ledgerMap.Values | Select-Object -Unique)) {
+        $ledCache[$f] = @(Get-CfgList $f | ForEach-Object { $_.Trim() })
+    }
+    $ledBad = New-Object System.Collections.ArrayList
+    $ledCount = 0
+    foreach ($line in @(Get-CfgList 'Remove-Components.txt')) {
+        $parts = $line -split '\|', 4
+        if ($parts.Count -lt 3) { [void]$ledBad.Add(('malformed line: ' + $line)); continue }
+        $ledId = $parts[0].Trim(); $ledKind = $parts[1].Trim().ToLowerInvariant(); $ledTarget = $parts[2].Trim()
+        $ledCount++
+        if ($ledKind -eq 'phase') { continue }
+        $ledFile = $ledgerMap[$ledKind]
+        if (-not $ledFile) { [void]$ledBad.Add(($ledId + ': unknown kind "' + $ledKind + '"')); continue }
+        $found = $false
+        foreach ($e in $ledCache[$ledFile]) { if ($e -ieq $ledTarget) { $found = $true; break } }
+        if (-not $found) { [void]$ledBad.Add(($ledId + ' -> ' + $ledTarget + ' missing from ' + $ledFile)) }
+    }
+    Gate-Check 'preset ledger wired into config files' ($ledBad.Count -eq 0) (($ledBad -join ' | '))
+    Gate-Check 'preset level-0 ledger complete' ($ledCount -ge 100) ('ledger entries=' + $ledCount)
+
+    # ------------------------------------------------------------------ 4d) scheduled tasks gone
+    $tasksRoot = Join-Path $P.Mount 'Windows\System32\Tasks'
+    $taskLeaves = @(Get-CfgList 'ScheduledTasks-Remove.txt' | ForEach-Object { (Split-Path $_ -Leaf).Trim() } | Where-Object { $_ })
+    $taskBad = New-Object System.Collections.ArrayList
+    if (Test-Path -LiteralPath $tasksRoot) {
+        $allTaskItems = @(Get-ChildItem -LiteralPath $tasksRoot -Recurse -Force -ErrorAction SilentlyContinue)
+        foreach ($it in $allTaskItems) {
+            foreach ($leaf in $taskLeaves) {
+                if ($it.Name -ieq $leaf) { [void]$taskBad.Add($it.FullName.Substring($tasksRoot.Length).TrimStart('\')); break }
+            }
+        }
+    }
+    Gate-Check 'scheduled tasks removed (ScheduledTasks-Remove.txt)' ($taskBad.Count -eq 0) (($taskBad -join ', '))
+
     # ------------------------------------------------------------------ 5) protected payload must exist
     $mustExist = @(
         'Windows\Fonts\seguiemj.ttf',
@@ -115,6 +167,22 @@ try {
     Gate-Check 'clipboard history enabled (Win+V)' $clipOk 'AllowClipboardHistory missing'
     $clipSvc = & reg.exe query 'HKLM\PICXY_SYSTEM\CurrentControlSet\Services\cbdhsvc'
     Gate-Check 'clipboard service present (cbdhsvc)' ($LASTEXITCODE -eq 0) 'cbdhsvc gone'
+
+    # windows notifications MUST keep working (user rule)
+    $notifBad = New-Object System.Collections.ArrayList
+    foreach ($notifSvc in @('WpnService', 'WpnUserService')) {
+        $q = & reg.exe query ('HKLM\PICXY_SYSTEM\CurrentControlSet\Services\' + $notifSvc)
+        if ($LASTEXITCODE -ne 0) { [void]$notifBad.Add(($notifSvc + '=absent')); continue }
+        $st = & reg.exe query ('HKLM\PICXY_SYSTEM\CurrentControlSet\Services\' + $notifSvc) /v Start
+        if ($LASTEXITCODE -eq 0) {
+            $val = (($st | Select-String 'Start').ToString() -split '\s+')[-1]
+            if ($val -eq '0x4') { [void]$notifBad.Add(($notifSvc + '=disabled')) }
+        }
+    }
+    Gate-Check 'windows notifications enabled (WpnService/WpnUserService)' ($notifBad.Count -eq 0) (($notifBad -join ', '))
+    $keepSvcNames = @(Get-CfgList 'Keep-Services.txt' | ForEach-Object { $_.ToLowerInvariant() })
+    $notifProtected = ($keepSvcNames -contains 'wpnservice') -and ($keepSvcNames -contains 'wpnuserservice')
+    Gate-Check 'notification services protected (Keep-Services.txt)' $notifProtected 'WpnService/WpnUserService missing from Keep-Services.txt'
 
     $cg = & reg.exe query 'HKLM\PICXY_SYSTEM\CurrentControlSet\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity
     $cgOk = ($LASTEXITCODE -ne 0 -or (($cg -join ' ') -match '0x0'))

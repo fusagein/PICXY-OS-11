@@ -52,3 +52,16 @@ Microsoft.Windows.NarratorQuickStart
 Microsoft.SecHealthUI
 # --- OneDrive appx (if present) ---
 Microsoft.OneDriveSync
+
+Microsoft.Copilot
+Microsoft.Flipgrid
+Microsoft.Windows.Call
+Microsoft.Windows.ParentalControls
+Microsoft.Windows.PrintQueueActionCenter
+Microsoft.Windows.SecureAssessmentBrowser
+Microsoft.MixedReality.Portal
+Microsoft.Windows.HolographicFirstRun
+Microsoft.Windows.PrintWorkflow
+Microsoft.Windows.StartExperiencesApp
+Microsoft.Windows.CBSPreview
+WindowsBackup

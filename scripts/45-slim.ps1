@@ -178,6 +178,25 @@ try {
     $out = & dism.exe /English /Image:$($P.Mount) /Cleanup-Image /StartComponentCleanup /ResetBase /ScratchDir:$scratch 2>&1 | Out-String
     if ($LASTEXITCODE -eq 0) { Log 'ResetBase OK' } else { Warn ('ResetBase exit ' + $LASTEXITCODE); Log $out }
     Remove-DirIfExists $scratch
+
+    # 5) component payload: preset level-0 root removals (Remove-Payloads.txt) ----
+    $payloads = @(Get-CfgList 'Remove-Payloads.txt')
+    Log ('component payload entries: ' + $payloads.Count)
+    $payN = 0; $payMb = 0.0; $payAbsent = 0
+    foreach ($rel in $payloads) {
+        $hits = @(Get-ImagePayloadMatches $rel)
+        if ($hits.Count -eq 0) { $payAbsent++; continue }
+        foreach ($h in $hits) {
+            $res = Remove-ImagePayloadItem $h
+            if ($res.Ok) {
+                $payN++; $payMb += $res.MB
+                Log ('payload removed: ' + $rel + ' (' + [math]::Round($res.MB, 1) + ' MB)')
+            } else {
+                Warn ('payload not deleted: ' + $h.FullName)
+            }
+        }
+    }
+    Log ('payload pruned: ' + $payN + ' items / ' + [math]::Round($payMb, 1) + ' MB; absent entries: ' + $payAbsent)
     $ok = $true
 }
 finally {

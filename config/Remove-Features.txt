@@ -30,3 +30,5 @@ VirtualMachinePlatform
 Containers
 Containers-DisposableClientVM
 Microsoft-Windows-Subsystem-Linux
+
+Printing-XPSServices-Features

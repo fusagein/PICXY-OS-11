@@ -60,4 +60,10 @@ if (Test-Path $rep) {
     Copy-Item $rep (Join-Path $P.Out 'VERIFY-REPORT.txt') -Force
     Log 'verify report attached to the release'
 }
+$invDir = Join-Path $P.Work 'inventory'
+if (Test-Path $invDir) {
+    $invFiles = @(Get-ChildItem -LiteralPath $invDir -File -ErrorAction SilentlyContinue)
+    foreach ($f in $invFiles) { Copy-Item $f.FullName (Join-Path $P.Out $f.Name) -Force }
+    Log ('inventory files attached to the release: ' + $invFiles.Count)
+}
 Log '=== Phase 70 done ==='

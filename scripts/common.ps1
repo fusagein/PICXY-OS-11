@@ -221,6 +221,66 @@ function Remove-FileIfExists {
     }
 }
 
+# ---- component payload helpers (Remove-Payloads.txt) ------------------------
+function Get-ImagePayloadMatches {
+    # resolve a payload pattern against the mounted image:
+    #   literal path        -> the item itself (or nothing)
+    #   path\with\*.ext     -> items in the directory whose NAME matches the leaf pattern
+    param([string]$Pattern)
+    if ([string]::IsNullOrWhiteSpace($Pattern)) { return ,@() }
+    $Pattern = $Pattern.Trim()
+    $wild = $Pattern.IndexOfAny([char[]]'*?')
+    if ($wild -lt 0) {
+        $full = Join-Path $P.Mount $Pattern
+        if (Test-Path -LiteralPath $full) { return ,@(Get-Item -LiteralPath $full -Force) }
+        return ,@()
+    }
+    $dirPart = $Pattern.Substring(0, $wild)
+    $slash = $dirPart.LastIndexOf('\')
+    if ($slash -ge 0) {
+        $dirRel = $Pattern.Substring(0, $slash)
+        $leaf = $Pattern.Substring($slash + 1)
+    } else {
+        $dirRel = ''
+        $leaf = $Pattern
+    }
+    $dir = $P.Mount
+    if ($dirRel) { $dir = Join-Path $P.Mount $dirRel }
+    if (-not (Test-Path -LiteralPath $dir)) { return ,@() }
+    $hits = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like $leaf })
+    return ,$hits
+}
+
+function Remove-ImagePayloadItem {
+    # hardened delete of one payload item (file or directory)
+    # returns @{ Ok = bool; MB = double }; Ok=$false must be turned into a Warn by the caller
+    param($Item)
+    $path = $Item.FullName
+    $mb = 0.0
+    try {
+        if ($Item.PSIsContainer) {
+            $sum = (Get-ChildItem -LiteralPath $path -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+            if ($sum) { $mb = [double]$sum / 1MB }
+        } else {
+            $mb = [double]$Item.Length / 1MB
+        }
+    } catch { $mb = 0.0 }
+    Clear-Restrictions $path
+    if ($Item.PSIsContainer) {
+        $ok = Remove-ForceDir -Path $path
+    } else {
+        foreach ($attempt in 1..3) {
+            try { & attrib.exe -R -H -S $path 2>$null | Out-Null } catch { }
+            try { [IO.File]::SetAttributes($path, [IO.FileAttributes]::Normal) } catch { }
+            Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $path)) { break }
+            Start-Sleep -Milliseconds 300
+        }
+        $ok = (-not (Test-Path -LiteralPath $path))
+    }
+    return [pscustomobject]@{ Ok = $ok; MB = $mb }
+}
+
 # ---- acceptance gates: nothing may be left silently undone ----------------
 $global:PICXY_GATE = @{ Pass = (New-Object System.Collections.ArrayList); Fail = (New-Object System.Collections.ArrayList) }
 function Gate-Check {

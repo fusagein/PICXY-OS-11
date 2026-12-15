@@ -311,7 +311,20 @@ try {
     $tasksRoot = Join-Path $P.Mount 'Windows\System32\Tasks'
     foreach ($t in (Get-CfgList 'ScheduledTasks-Remove.txt')) {
         $full = Join-Path $tasksRoot $t
-        Remove-DirIfExists $full
+        if (Test-Path -LiteralPath $full) { Remove-DirIfExists $full; continue }
+        # preset entries are Tree\... paths -> fall back to a leaf-name search anywhere
+        $leaf = Split-Path $t -Leaf
+        $hits = @()
+        if ($leaf -and (Test-Path -LiteralPath $tasksRoot)) {
+            $hits = @(Get-ChildItem -LiteralPath $tasksRoot -Recurse -Force -ErrorAction SilentlyContinue |
+                      Where-Object { $_.Name -ieq $leaf })
+        }
+        if ($hits.Count -gt 0) {
+            foreach ($h in $hits) { Remove-DirIfExists $h.FullName }
+            Log ('task removed by leaf match: ' + $leaf + ' (' + $hits.Count + ')')
+        } else {
+            Log ('task dir not present (ok): ' + $t)
+        }
     }
     $cu = Join-Path $tasksRoot 'Microsoft\Windows\Customer Experience Improvement Program'
     Remove-DirIfExists $cu

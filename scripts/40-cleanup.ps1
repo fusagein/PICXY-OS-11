@@ -105,6 +105,21 @@ try {
                 ForEach-Object { Remove-DirIfExists $_.FullName }
         }
     }
+
+    # ---- inventory for the next component-mapping pass (copied to out/ in phase 70) ----
+    try {
+        $invDir = Join-Path $P.Work 'inventory'
+        New-Item -ItemType Directory -Force -Path $invDir | Out-Null
+        @(Get-WindowsPackage -Path $P.Mount | ForEach-Object { $_.PackageName }) |
+            Set-Content -Path (Join-Path $invDir 'packages.txt') -Encoding UTF8
+        @(Get-WindowsCapability -Path $P.Mount | ForEach-Object { $_.Name + ' | ' + $_.State }) |
+            Set-Content -Path (Join-Path $invDir 'capabilities.txt') -Encoding UTF8
+        @(Get-AppxProvisionedPackage -Path $P.Mount | ForEach-Object { $_.PackageName }) |
+            Set-Content -Path (Join-Path $invDir 'appx.txt') -Encoding UTF8
+        @(Get-WindowsOptionalFeature -Path $P.Mount | ForEach-Object { $_.FeatureName + ' | ' + $_.State }) |
+            Set-Content -Path (Join-Path $invDir 'features.txt') -Encoding UTF8
+        Log ('inventory dumped: packages/capabilities/appx/features -> ' + $invDir)
+    } catch { Log ('inventory dump skipped: ' + $_.Exception.Message) }
     $ok = $true
 }
 finally {

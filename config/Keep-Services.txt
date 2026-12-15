@@ -4,3 +4,6 @@
 cbdhsvc
 CaptureService
 ClipboardUserService
+
+WpnService
+WpnUserService

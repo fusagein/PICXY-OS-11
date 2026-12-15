@@ -15,3 +15,5 @@ AppListBackup
 Siuf
 Data Integrity Scan
 Sysmain
+
+Microsoft\Windows\DiskDiagnostic
