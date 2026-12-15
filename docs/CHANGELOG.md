@@ -1,5 +1,13 @@
 # Changelog
 
+## locked options are read-only (queued)
+
+- anything already decided (locked list, keep list, level-0 safe removals, DirectPlay, fonts,
+  listed services) no longer renders a checkbox in the studio: it shows 🔒 plus a
+  `remove` / `keep` pill, and its value is always part of the exported JSON.
+- sets: `LOCKED_COMP`, `LOCKED_WINF`, `LOCKED_FEAT`, `LOCKED_SVC`.
+- legend added to the header: 🔒 = decided, not editable.
+
 ## safe (level-0) mass removal (queued)
 
 - the preset studio now starts with a **"🟢 حذف کامل موارد کاملاً بی‌خطر"** card:

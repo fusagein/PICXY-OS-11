@@ -255,7 +255,7 @@ footer{color:var(--tx3);font-size:11px;text-align:center;padding:26px 0}
     <div class="topbar">
       <div>
         <h2>مقایسه پریست NTLite با بیلد فعلی + تنظیمات بیلد بعدی</h2>
-        <div class="sub">هر تغییر فوراً در JSON خروجی ثبت می‌شود · همه‌چیز آفلاین و محلی است</div>
+        <div class="sub">هر تغییر فوراً در JSON خروجی ثبت می‌شود · همه‌چیز آفلاین و محلی است<span style="margin-inline-start:14px;color:var(--tx2)">🔒 = تکلیفش از قبل مشخص است — غیرقابل تغییر</span></div>
       </div>
       <div class="tools">
         <input type="search" id="q" placeholder="🔎 جستجو در همه بخش‌ها…">
@@ -635,16 +635,29 @@ function renderLeverTotal(){
 }
 
 /* ---------------- components ---------------- */
+
+/* ---------- locked sets : decided items are NOT controllable ---------- */
+const LOCKED_COMP = new Set(SAFE_COMPS.map(c => c.id).concat(DATA.locked.compsRemove || []));
+const LOCKED_WINF = new Set(SAFE_WINF.map(f => f.en).concat(DATA.locked.winfRemove || []));
+const LOCKED_FEAT = new Set(DATA.feats.filter(f => f.locked).map(f => f.en));
+const LOCKED_SVC  = new Set((DATA.locked.servicesRemove || []).map(x => String(x).split('\\')[0].toLowerCase()));
+const LOCK_SVG = '<span title="locked - decided" style="font-size:15px">🔒</span>';
+function lockPill(kind){
+  return kind === 'keep'
+    ? '<span class="pill pYes">keep</span>'
+    : '<span class="pill pNo">remove</span>';
+}
+
 function renderComps(){
   h("rows-comps", DATA.comps.map(c=>`
     <div class="row g-comp" data-row="1" data-name="${esc(c.id+' '+c.en+' '+c.fa+' '+c.cat)}" data-lvl="${c.lvl}">
-      <div class="c cc"><input type="checkbox" data-comp="${esc(c.id)}" ${ST.comps[c.id]?"checked":""}></div>
+      <div class="c cc">${LOCKED_COMP.has(c.id) ? LOCK_SVG : `<input type="checkbox" data-comp="${esc(c.id)}" ${ST.comps[c.id]?"checked":""}>`}</div>
       <div class="c nm"><span class="id">${esc(c.id)}</span><span class="en">${esc(c.en)}</span></div>
       <div class="c fa" data-l="توضیح">${esc(c.fa)}</div>
       <div class="c" data-l="دسته"><span class="tag">${c.cat}</span></div>
       <div class="c" data-l="حجم"><span class="mono">${c.mb} MB</span></div>
       <div class="c" data-l="سطح">${pill(c.lvl)}</div>
-      <div class="c" data-l="وضعیت"><span class="pill pYes">پریست ✅</span> <span class="pill pNo">ما ❌</span></div>
+      <div class="c" data-l="وضعیت">${LOCKED_COMP.has(c.id) ? lockPill('remove') : '<span class="pill pYes">پریست ✅</span> <span class="pill pNo">ما ❌</span>'}</div>
     </div>`).join(""));
   document.querySelectorAll("[data-comp]").forEach(cb=>cb.onchange=()=>{ ST.comps[cb.dataset.comp]=cb.checked; refresh(); });
 }
@@ -653,12 +666,12 @@ function renderComps(){
 function renderWinf(){
   h("rows-winf", DATA.winf.map(w=>`
     <div class="row g-win" data-row="1" data-name="${esc(w.en+' '+w.fa+' '+w.note)}" data-lvl="${w.lvl}">
-      <div class="c cc"><input type="checkbox" data-winf="${esc(w.en)}" ${ST.winf[w.en]?"checked":""}></div>
+      <div class="c cc">${LOCKED_WINF.has(w.en) ? LOCK_SVG : `<input type="checkbox" data-winf="${esc(w.en)}" ${ST.winf[w.en]?"checked":""}>`}</div>
       <div class="c nm"><span class="id">${esc(w.en)}</span><span class="en">${esc(w.fa)}</span></div>
       <div class="c note" data-l="توضیح">${esc(w.note)||"—"}</div>
       <div class="c" data-l="حجم"><span class="mono">${w.mb} MB</span></div>
       <div class="c" data-l="سطح">${pill(w.lvl)}</div>
-      <div class="c" data-l="پریست"><span class="pill pNone">دست نمی‌زند</span></div>
+      <div class="c" data-l="پریست">${LOCKED_WINF.has(w.en) ? lockPill('remove') : '<span class="pill pNone">دست نمی‌زند</span>'}</div>
     </div>`).join(""));
   document.querySelectorAll("[data-winf]").forEach(cb=>cb.onchange=()=>{ ST.winf[cb.dataset.winf]=cb.checked; refresh(); });
 }
@@ -696,7 +709,7 @@ function renderLocked(){
 function renderFeats(){
   h("rows-feat", DATA.feats.map(f=>`
     <div class="row g-feat" data-row="1" data-name="${esc(f.en+' '+f.note)}" data-lvl="${f.lvl}">
-      <div class="c cc"><input type="checkbox" data-feat="${esc(f.en)}" ${ST.feats[f.en]?"checked":""}></div>
+      <div class="c cc">${(f.locked || LOCKED_FEAT.has(f.en)) ? LOCK_SVG : `<input type="checkbox" data-feat="${esc(f.en)}" ${ST.feats[f.en]?"checked":""}>`}</div>
       <div class="c nm"><span class="id">${esc(f.en)}</span></div>
       <div class="c" data-l="در پریست">${f.preset==="yes"?'<span class="pill pYes">yes</span>':'<span class="pill pNo">no</span>'}</div>
       <div class="c" data-l="سطح">${pill(f.lvl)}</div>
@@ -710,7 +723,7 @@ function renderSvc(){
   h("rows-svc", DATA.services.map(s=>`
     <div class="row" style="grid-template-columns:34px minmax(200px,1.4fr) 130px 92px minmax(240px,2fr)" data-row="1" data-lvl="${s.lvl}"
          data-name="${esc(s.en+' '+s.note)}">
-      <div class="c cc"><input type="checkbox" data-svc="${esc(s.en)}" ${ST.svc[s.en]?"checked":""}></div>
+      <div class="c cc">${LOCKED_SVC.has(s.en.split("\\")[0].toLowerCase()) ? LOCK_SVG : `<input type="checkbox" data-svc="${esc(s.en)}" ${ST.svc[s.en]?"checked":""}>`}</div>
       <div class="c nm"><span class="id">${esc(s.en.split("\\")[0])}</span></div>
       <div class="c" data-l="پریست"><span class="mono">Start=${s.val}</span></div>
       <div class="c" data-l="سطح">${pill(s.lvl)}</div>

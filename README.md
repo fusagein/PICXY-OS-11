@@ -207,6 +207,15 @@ Scripts and preset data: MIT. Windows itself is Microsoft's — this repository 
 | **ارتقای درجا روی TPM/CPU ناموجود** | `AllowUpgradesWithUnsupportedTPMOrCPU=1` → `HKLM\SYSTEM\Setup\MoSetup` | فاز ۵۰ + `.reg` |
 | **اسکن سازگاری setup** | حذف فایل `sources\appraiserres.dll` | فاز ۶۰ |
 
+### 🔒 قانون ثابت پروژه
+
+> هر گزینه‌ای که تکلیفش در لیست‌های قطعی (locked / keep / remove / level-0 safe / DirectPlay و…) مشخص شده،
+> در `ISO-Build-Rules.html` **دیگر قابل کنترل نیست**: چک‌باکس ندارد، با آیکون 🔒 و برچسب `remove`/`keep`
+> نمایش داده می‌شود و مقدارش همیشه در JSON خروجی اعمال می‌شود.
+
+پیاده‌سازی: `LOCKED_COMP`، `LOCKED_WINF`، `LOCKED_FEAT`، `LOCKED_SVC` در HTML — کامپوننت‌ها، فیچرها،
+فیچرهای رسانه‌ای، فونت‌ها و سرویس‌های قطعی‌شده همه read-only هستند.
+
 ### 🟢 حذف کامل موارد «کاملاً بی‌خطر» (level 0)
 
 | دسته | تعداد | حجم |
