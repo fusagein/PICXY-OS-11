@@ -80,6 +80,42 @@ $AdvKey  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 $PersKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 $BagsKey = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
 
+
+function Get-HvLaunch {
+    $o = (& bcdedit /enum '{current}' 2>$null | Out-String)
+    if ($o -match 'hypervisorlaunchtype\s+(\w+)') { return $matches[1].ToLowerInvariant() }
+    return 'off'
+}
+
+function Get-FeatureState {
+    param([string]$Name)
+    $f = Get-WindowsOptionalFeature -Online -FeatureName $Name -ErrorAction SilentlyContinue
+    if (-not $f) { return 'absent' }
+    return ([string]$f.State).ToLowerInvariant()
+}
+
+function Set-Profile {
+    param([string]$Kind)
+    $hv = @('Microsoft-Hyper-V-All', 'HypervisorPlatform', 'VirtualMachinePlatform')
+    if ($Kind -eq 'none' -or $Kind -eq 'emu') {
+        foreach ($f in @('Microsoft-Hyper-V-All', 'VirtualMachinePlatform')) {
+            if ((Get-FeatureState $f) -eq 'enabled') { Disable-WindowsOptionalFeature -Online -FeatureName $f -NoRestart -ErrorAction SilentlyContinue | Out-Null }
+        }
+        if ($Kind -eq 'none' -and (Get-FeatureState 'HypervisorPlatform') -eq 'enabled') {
+            Disable-WindowsOptionalFeature -Online -FeatureName 'HypervisorPlatform' -NoRestart -ErrorAction SilentlyContinue | Out-Null
+        }
+        & bcdedit /set '{current}' hypervisorlaunchtype off | Out-Null
+        & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' /v Enabled /t REG_DWORD /d 0 /f | Out-Null
+        & reg.exe add 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity /t REG_DWORD /d 0 /f | Out-Null
+    } else {
+        foreach ($f in $hv) {
+            if ((Get-FeatureState $f) -ne 'enabled') { Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart -ErrorAction SilentlyContinue | Out-Null }
+        }
+        & bcdedit /set '{current}' hypervisorlaunchtype auto | Out-Null
+    }
+    WLog ('virtualization profile -> ' + $Kind)
+}
+
 # ---------------------------------------------------------------- actions
 $Items = @(
     # ---------- NETWORK ----------
@@ -301,6 +337,35 @@ $Items = @(
             Set-Reg 'HKCU:\Software\Microsoft\Clipboard' 'EnableClipboardHistory' $v
             WLog ('clipboard history -> ' + $v)
             if ($v -eq 1) { 'Clipboard history on' } else { 'Clipboard history off' }
+        }
+    }
+
+    # ---------- VIRTUALIZATION ----------
+    @{
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 1 · No VM'
+        State = { 'bcd: ' + (Get-HvLaunch) + ' · hyperv: ' + (Get-FeatureState 'Microsoft-Hyper-V-All') }
+        Btn   = { 'Apply' }
+        Run   = {
+            Set-Profile 'none'
+            'Profile 1 applied (hypervisor off, VBS off) - restart required'
+        }
+    }
+    @{
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 2 · Emulators'
+        State = { 'bcd: ' + (Get-HvLaunch) + ' · VT free for LDPlayer' }
+        Btn   = { 'Apply' }
+        Run   = {
+            Set-Profile 'emu'
+            'Profile 2 applied (hypervisor off, WHPX kept) - restart required'
+        }
+    }
+    @{
+        Cat = 'VIRTUALIZATION'; Label = 'Profile 3 · Full hypervisor'
+        State = { 'hyperv: ' + (Get-FeatureState 'Microsoft-Hyper-V-All') + ' · vmp: ' + (Get-FeatureState 'VirtualMachinePlatform') }
+        Btn   = { 'Apply' }
+        Run   = {
+            Set-Profile 'full'
+            'Profile 3 applied (Hyper-V + WHPX + VMP on) - restart required'
         }
     }
 
