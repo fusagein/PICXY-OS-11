@@ -1,28 +1,28 @@
 # PICXY-OS 11 :: optional features removed from the root (Disable + Remove payload).
 # Every entry here is level-0 ("completely safe") in the preset studio.
 # NEVER add anything listed in config/Keep-Features.txt (DirectPlay etc.).
-MicrosoftWindowsPowerShellISE
+# MicrosoftWindowsPowerShellISE  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 WCF-TCP-PortSharing45
-FaxService
-XPS-Viewer
+# FaxService  # absent in base image (DISM: not found) - out of active list, zero-warn gate
+# XPS-Viewer  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 SmbDirect
 TelnetClient
 SimpleTCP
-SNMP
+# SNMP  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 WorkFolders-Client
-NFS-Client
+# NFS-Client  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 IIS-WebServerRole
 IIS-FTPServer
 MSMQ-Container
 MSRDC-Infrastructure
 Windows-Defender-ApplicationGuard
-Microsoft.Windows.Sense.Client
-Language.OCR~~~en-US
-Language.TextToSpeech~~~en-US
+# Microsoft.Windows.Sense.Client  # absent in base image (DISM: not found) - out of active list, zero-warn gate
+# Language.OCR~~~en-US  # absent in base image (DISM: not found) - out of active list, zero-warn gate
+# Language.TextToSpeech~~~en-US  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 Client-DeviceLockdown
 AppServerClient
 Windows-Identity-Foundation
-MSIX-PackagingTool
+# MSIX-PackagingTool  # absent in base image (DISM: not found) - out of active list, zero-warn gate
 # --- Virtualization: profile 1 = root removal (no VMs, ever) ---
 Microsoft-Hyper-V-All
 HypervisorPlatform

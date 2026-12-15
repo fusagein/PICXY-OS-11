@@ -15,7 +15,7 @@
 
 ## ۲) چک‌های فاز ۵۸
 
-1. **۲۹ فیچر حذفی** (`Remove-Features.txt`) → وضعیت باید `Absent` / `Disabled` / `DisabledWithPayloadRemoved` باشد
+1. **۲۰ فیچر حذفی** (`Remove-Features.txt`؛ ۹ مورد غایب در base از لیست فعال خارج شدند) → وضعیت باید `Absent` / `Disabled` / `DisabledWithPayloadRemoved` باشد
 2. **فیچرهای محافظت‌شده** (`Keep-Features.txt`) → باید `Enabled` باشند (DirectPlay)
 3. **Appx** → هیچ پکیج provisioned که در لیست حذف است و در `Keep-Appx.txt` نیست
 4. **مسیرهای ممنوع** → WinRE، هر سه پوشه Defender، smartscreen، `Windows\Web\Wallpaper`، ۱۲ فایل هایپروایزر، ماژول Hyper-V، `SystemApps\PeopleExperienceHost`، `Sysprep\ActionFiles`، `WinSxS\Backup`، `Windows\Panther`، `SoftwareDistribution\Download`
@@ -42,6 +42,7 @@
 | `Remove-FileIfExists` بدون تأیید حذف لاگ «deleted» می‌داد | حالا با ۳ تلاش و بررسی نهایی: یا حذف می‌شود یا WARN می‌دهد |
 | **build-15:** پوشه‌های لوکیل (۰ از ۴۰) و کیورسورها (۰ از ۲.۵MB) زیر `Remove-Item` خام نمی‌مردند (ACL/اتریبیوت) | مسیر حذف از `Remove-ForceDir` (takeown+icacls+rd) + `Clear-Restrictions` فایل‌محور + گلوله نهایی `\\?\` در .NET |
 | **build-15:** بازگشت `,@()` در matcher پیلود → آرایه تو‌در‌تو → `LiteralPath null` و کرش فاز ۴۵ | matcher حالا آیتم‌ها را مستقیم خروجی می‌دهد؛ فاز ۴۵ هر هدف موجود را لاگ می‌کند و روی هر آیتم غیرفایل‌سیستمی WARN می‌دهد |
+| **build-16:** ۲۷۴ WARN (۱۴۱ کیورسور + ۱۱۴ پیلود + ۹ فایل) از قفلِ Defender زندهٔ runner روی فایل‌های mount (SecurityHealth/smartscreen) + ۹ فیچر غایب در base + WARN تکراری ورژن در فاز ۳۰ | افزودن `Add-MpPreference -ExclusionPath <workspace>` در start پایپ‌لاین، مسیر حذف‌ها از `Remove-ForceDir`/`Clear-Restrictions` در هر attempt، خروج ۹ فیچر غایب از لیست فعال (۲۹→۲۰)، و تبدیل چک ورژن فاز ۳۰ به Log (گیت مرجع = هایوی آفلاین در فاز ۵۸) |
 | تسک‌ها هیچ‌وقت حذف نمی‌شدند — `UpdateOrchestrator` به‌جای `Microsoft\Windows\UpdateOrchestrator` (مسیر نادرست، بدون WARN) | فاز ۵۰ بعد از مسیر دقیق، جست‌وجوی **leaf name** را اجرا می‌کند (فایل یا پوشه) + گیت 4d |
 
 ## ۴) تعریف Done

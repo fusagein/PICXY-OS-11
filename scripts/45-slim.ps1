@@ -113,6 +113,7 @@ try {
                 $curMb += $_.Length / 1MB
                 Clear-Restrictions $_.FullName
                 Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+                if (Test-Path -LiteralPath $_.FullName) { [void](Remove-ForceDir -Path $_.FullName) }
                 if (-not (Test-Path -LiteralPath $_.FullName)) { $curN++ }
                 else { Warn ('cursor not deleted: ' + $_.Name) }
             }

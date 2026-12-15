@@ -144,21 +144,27 @@ public static class PicxyScan {
         } catch { Warn ('palette scan failed: ' + $_.Exception.Message) }
 
         if ($total -gt 0) {
-            # a WIM mount keeps the image ACLs -> clear them before writing
-            Clear-Restrictions $msstyle
-            try { & attrib.exe -R $msstyle | Out-Null } catch { }
-            try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
             $written = $false
             for ($attempt = 1; $attempt -le 3 -and -not $written; $attempt++) {
+                $stage = 'attrs'
                 try {
+                    # WIM mounts keep image ACLs; re-clear on every attempt
+                    Clear-Restrictions $msstyle
+                    try { & attrib.exe -R -H -S $msstyle 2>$null | Out-Null } catch { }
+                    try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
+                    $stage = 'write-tmp'
                     $tmp = $msstyle + '.picxy'
                     [IO.File]::WriteAllBytes($tmp, $bytes)
-                    Move-Item -LiteralPath $tmp -Destination $msstyle -Force
+                    $stage = 'replace'
+                    # delete-then-move: Move-Item -Force cannot replace a
+                    # read-only/ACL'd destination ("file already exists")
+                    if ([IO.File]::Exists($msstyle)) { [IO.File]::Delete($msstyle) }
+                    [IO.File]::Move($tmp, $msstyle)
                     $written = $true
                 } catch {
-                    Log ('msstyles write attempt ' + $attempt + ' failed: ' + $_.Exception.Message)
+                    Log ('msstyles write attempt ' + $attempt + ' failed [' + $stage + ']: ' + $_.Exception.Message)
                     Clear-Restrictions $msstyle
-                    try { Remove-Item ($msstyle + '.picxy') -Force -ErrorAction SilentlyContinue } catch { }
+                    try { [IO.File]::Delete($msstyle + '.picxy') } catch { }
                     Start-Sleep -Milliseconds 500
                 }
             }

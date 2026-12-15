@@ -229,6 +229,7 @@ function Remove-FileIfExists {
     param([string]$Path)
     if (Test-Path -LiteralPath $Path) {
         foreach ($attempt in 1..3) {
+            Clear-Restrictions $Path
             try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
             try { [IO.File]::SetAttributes($Path, [IO.FileAttributes]::Normal) } catch { }
             Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
@@ -286,19 +287,9 @@ function Remove-ImagePayloadItem {
             $mb = [double]$Item.Length / 1MB
         }
     } catch { $mb = 0.0 }
-    Clear-Restrictions $path
-    if ($Item.PSIsContainer) {
-        $ok = Remove-ForceDir -Path $path
-    } else {
-        foreach ($attempt in 1..3) {
-            try { & attrib.exe -R -H -S $path 2>$null | Out-Null } catch { }
-            try { [IO.File]::SetAttributes($path, [IO.FileAttributes]::Normal) } catch { }
-            Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
-            if (-not (Test-Path -LiteralPath $path)) { break }
-            Start-Sleep -Milliseconds 300
-        }
-        $ok = (-not (Test-Path -LiteralPath $path))
-    }
+    # Remove-ForceDir handles files AND directories: Clear-Restrictions per
+    # attempt (takeown/icacls/attrib), rd + Remove-Item, then the \\?\ bullet.
+    $ok = Remove-ForceDir -Path $path
     return [pscustomobject]@{ Ok = $ok; MB = $mb }
 }
 

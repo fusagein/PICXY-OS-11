@@ -1,5 +1,14 @@
 # Changelog
 
+## build-16: phase 45 passed; first run of phases 50/55 (queued fixes)
+
+- **build-15 roots fixed (push 9f69058):** matcher output item-wise (no `,@()` wrap -> no `LiteralPath null` crash), `Clear-Restrictions` empty-guard + file mode, `Remove-ForceDir` `\\?\` bullet, locale step via `Remove-ForceDir` (**`language folders removed: 80 / 14.1 MB`**, was 0), cursor Clear-Restrictions+Warn, payload `payload present` log + tripwire.
+- **Phase 45 PASSED:** `ResetBase OK`; `payload pruned: 6 items / 1.7 MB; absent entries: 17`; backgrounds 25.8 MB; cursors 2.5 MB.
+- **Phase 50 (first ever): PASSED** — ledger/task gates green.
+- **Phase 55 (first ever) FAILED:** `Move-Item -Force` cannot replace read-only/ACL'd `aero.msstyles` ("file already exists") → fix: per-attempt `Clear-Restrictions` + stage-tagged errors + **delete-then-`[IO.File]::Move`**.
+- **274 WARNs root-caused (phase-58 zero-warn gate demands zero):** 141 cursor + 114 payload + 9 file deletes blocked by **live Defender on the runner holding handles inside the mount** (SecurityHealth*/smartscreen* are its own binaries) → `Add-MpPreference -ExclusionPath <workspace>` at pipeline start + hard-path routing (`Remove-FileIfExists` re-clears ACLs per attempt, payload items → `Remove-ForceDir`, cursor fallback → `Remove-ForceDir`); 9 `feature not found` = absent in base image (FoD/not shipped) → commented out of `Remove-Features.txt` (**29 → 20 active**); 1 `version !=` = null `Get-WindowsImage -Mounted` filter (empty since build-14) → phase 30 falls back and logs; authoritative `22621.2283` gate already runs at phase 58 via offline SOFTWARE hive.
+- **Untested until next run:** phases 58/60/70 + zero-warn gate.
+
 ## build-15 first-run fixes (queued)
 
 - **payload matcher crash**: `return ,@()` wrapped empty arrays reached phase 45 as one
