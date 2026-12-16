@@ -210,19 +210,32 @@ function Save-PhaseImage {
 
 # ---- hardened removal: ACL / attributes / long paths / retries --------------
 function Clear-Restrictions {
+    # take OWNERSHIP first: icacls /grant needs WRITE_DAC, which only the owner
+    # has - granting before takeown silently fails and files stay undeletable
+    # (build-18: 141 cursor + 114 payload + 9 file deletes all "access denied").
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return }
+    if (-not (Test-Path -LiteralPath $Path)) { return }
     $isDir = Test-Path -LiteralPath $Path -PathType Container
-    if ($isDir) {
-        try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { }
-        try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { }
-        try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
-        try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { }
-    } else {
-        try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /C /Q 2>$null | Out-Null } catch { }
-        try { & takeown.exe /F $Path /A /D Y 2>$null | Out-Null } catch { }
-        try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
-    }
+    # 1) ownership first
+    if ($isDir) { try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { } }
+    else { try { & takeown.exe /F $Path /A /D Y 2>$null | Out-Null } catch { } }
+    # 2) then grant Full control to Administrators
+    if ($isDir) { try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { } }
+    else { try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /C /Q 2>$null | Out-Null } catch { } }
+    # 3) strip read-only/system/hidden
+    try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
+    if ($isDir) { try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { } }
+    # 4) verify Administrators actually holds a usable (F)/(M) ACE now
+    $granted = $false
+    try {
+        $ver = (& icacls.exe $Path 2>$null | Out-String)
+        $granted = ($ver -match '(S-1-5-32-544|Administrators):[^\r\n]*\([FM]\)')
+        if (-not $granted) {
+            $one = (($ver -replace '\s+', ' ').Trim())
+            Log ('ACL verify: no F/M ace on ' + $Path + ' :: ' + $one.Substring(0, [Math]::Min(200, $one.Length)))
+        }
+    } catch { }
 }
 
 function Remove-ForceDir {

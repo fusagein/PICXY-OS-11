@@ -1,5 +1,14 @@
 # Changelog
 
+## build-18: phase 55 root cause = ACL order in Clear-Restrictions (queued fix)
+
+- **build-17 died at phase 10** (`ISO drive letter not found`, 3s sleep flake) -> `Mount-IsoWithLetter` helper: poll 30s via Get-Volume + Get-Partition, assign a letter explicitly if auto-mount lags (fixes phases 10 AND 20). Verified green in build-18.
+- **build-18 reached phase 55 again; stage-tagged log pinpointed `[replace]` = `Access denied` on `File.Delete`.**
+- **ROOT CAUSE (explains all 264 warns):** `Clear-Restrictions` ran `icacls /grant` BEFORE `takeown` - granting needs WRITE_DAC (owner-only), so the grant silently failed, takeown then handed over ownership but the grant was never re-applied -> DACL untouched -> every FILE delete in the mount died with access denied (141 cursor + 114 payload + 9 file + aero.msstyles). Directories survived because their image ACLs are already permissive enough for rd/Remove-Item (locale = 80/80 removed, payload dirs OK).
+- **Fix:** takeown FIRST, then icacls grant, then attrib, then verify (`icacls` output must show an `(F)`/`(M)` ace for Administrators/S-1-5-32-544, inherit-flag tolerant regex; failure logs `ACL verify: no F/M ace ...` with the actual ACL text). Void function (no stray `True` output).
+- **aero.msstyles belt:** if `File.Delete` is still blocked, fall back to in-place `[IO.File]::WriteAllBytes` (needs write-data only) + discard the tmp; stage tag `replace-inplace` keeps diagnosis exact.
+- **build-18 also proved:** Defender workspace exclusion applied; zero feature warns (29->20 list); zero version warn; phases 10/20/30/40/45/50 all green.
+
 ## build-16: phase 45 passed; first run of phases 50/55 (queued fixes)
 
 - **build-15 roots fixed (push 9f69058):** matcher output item-wise (no `,@()` wrap -> no `LiteralPath null` crash), `Clear-Restrictions` empty-guard + file mode, `Remove-ForceDir` `\\?\` bullet, locale step via `Remove-ForceDir` (**`language folders removed: 80 / 14.1 MB`**, was 0), cursor Clear-Restrictions+Warn, payload `payload present` log + tripwire.

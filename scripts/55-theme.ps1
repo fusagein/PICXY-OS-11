@@ -158,8 +158,20 @@ public static class PicxyScan {
                     $stage = 'replace'
                     # delete-then-move: Move-Item -Force cannot replace a
                     # read-only/ACL'd destination ("file already exists")
-                    if ([IO.File]::Exists($msstyle)) { [IO.File]::Delete($msstyle) }
-                    [IO.File]::Move($tmp, $msstyle)
+                    if ([IO.File]::Exists($msstyle)) {
+                        try {
+                            [IO.File]::Delete($msstyle)
+                            [IO.File]::Move($tmp, $msstyle)
+                        } catch {
+                            # delete still blocked -> overwrite the content in
+                            # place (needs write-data only, no delete right)
+                            $stage = 'replace-inplace'
+                            [IO.File]::WriteAllBytes($msstyle, $bytes)
+                            try { [IO.File]::Delete($tmp) } catch { }
+                        }
+                    } else {
+                        [IO.File]::Move($tmp, $msstyle)
+                    }
                     $written = $true
                 } catch {
                     Log ('msstyles write attempt ' + $attempt + ' failed [' + $stage + ']: ' + $_.Exception.Message)
