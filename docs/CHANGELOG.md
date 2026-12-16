@@ -1,5 +1,11 @@
 # Changelog
 
+## build-23: diagnostics nailed the store - six AppxProvisioning.xml found, structure mismatch (queued fix)
+
+- **DISM `/Image` failed with `Error 2: Unable to access the image`** even with a proven-valid path - path/arg form needs trimming/quoting.
+- **The recursive search FOUND the store: `Windows\System32\AppxProvisioning.xml` (+ SysWOW64 + 4 WinSxS copies)** - so the file exists; the b22 `AppxPackage` XPath matched **zero nodes** (structure mismatch, no exception), and the registry store `CurrentVersion\Appx` is absent in both hives.
+- **build-24 fix (four verified belts, each re-queried with phase 58's exact cmdlet):** (0) `Remove-AppxProvisionedPackage -Path` - the offline cmdlet (Get works offline, so Remove should too), (1) DISM with trimmed path + quoted args + path logging, (2) **structure-agnostic XML strip: remove the PARENT of any `PackageName` node matching the target** (works regardless of wrapper element), scoped to live stores only (WinSxS copies skipped) with a 300-char header dump + `hasTarget` flag for ground truth, (3) registry probe of SOFTWARE+COMPONENTS `CurrentVersion\Appx` with content-matched deletion.
+
 ## build-22: 7 of 8 gates GREEN - only SecHealthUI provisioned remains (queued store-strip)
 
 - **All seven other gates passed:** UBR hex parse (`0x8eb` -> 2283), `cbdhsvc` present, `WpnService/WpnUserService` present, `AllowClipboardHistory` enabled, `leftover paths are gone` (hv=8 files removed, `WinSxS\Backup` deleted AFTER ResetBase), services-disabled now a REAL check (ControlSet001) and green, protected files green.
