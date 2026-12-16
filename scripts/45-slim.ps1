@@ -83,11 +83,6 @@ try {
     }
     Log ('language folders removed: ' + $locN + ' / ' + [math]::Round($locMb, 1) + ' MB')
 
-    # 3c) component-store junk that ResetBase leaves behind -----------------
-    foreach ($rel in @('Windows\WinSxS\Backup', 'Windows\WinSxS\ManifestCache')) {
-        Remove-DirIfExists (Join-Path $P.Mount $rel)
-    }
-
     # 3d) wallpapers + lock-screen images (ALL of them) ---------------------
     $webMb = 0
     foreach ($rel in @('Windows\Web\Wallpaper', 'Windows\Web\4K', 'Windows\Web\Screen', 'Windows\Web\Screen_BG')) {
@@ -144,9 +139,8 @@ try {
     foreach ($rel in $hvFiles) {
         $full = Join-Path $P.Mount $rel
         if (Test-Path $full) {
-            try { & attrib.exe -R $full | Out-Null } catch { }
-            Remove-Item -LiteralPath $full -Force -ErrorAction SilentlyContinue
-            if (-not (Test-Path $full)) { $hvN++ }
+            if (Remove-ForceDir -Path $full) { $hvN++ }
+            else { Warn ('hv binary kept: ' + $rel) }
         }
     }
     foreach ($rel in @('Windows\System32\WindowsPowerShell\v1.0\Modules\Hyper-V',
@@ -169,6 +163,21 @@ try {
                 Get-ChildItem -LiteralPath (Join-Path $P.Mount $base) -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like ($short + '*') } | ForEach-Object { Remove-DirIfExists $_.FullName }
             }
+            # strip the provisioned registration too (servicing refuses it offline)
+            foreach ($apxRel in @('Windows\System32\AppxProvisioning.xml', 'Windows\AppxProvisioning.xml')) {
+                $apx = Join-Path $P.Mount $apxRel
+                if (Test-Path -LiteralPath $apx) {
+                    try {
+                        [xml]$doc = Get-Content -LiteralPath $apx -Raw
+                        $stripped = 0
+                        foreach ($pkgNode in @($doc.SelectNodes("//*[local-name()='AppxPackage']"))) {
+                            $pn = $pkgNode.SelectSingleNode("./*[local-name()='PackageName']")
+                            if ($pn -and $pn.InnerText -like ($short + '*')) { [void]$pkgNode.ParentNode.RemoveChild($pkgNode); $stripped++ }
+                        }
+                        if ($stripped -gt 0) { $doc.Save($apx); Log ('AppxProvisioning.xml entries stripped: ' + $stripped + ' (' + $short + ')') }
+                    } catch { Log ('AppxProvisioning strip failed: ' + $_.Exception.Message) }
+                }
+            }
             Log ('forced appx payload removed: ' + $short)
         }
     }
@@ -180,6 +189,10 @@ try {
     $out = & dism.exe /English /Image:$($P.Mount) /Cleanup-Image /StartComponentCleanup /ResetBase /ScratchDir:$scratch 2>&1 | Out-String
     if ($LASTEXITCODE -eq 0) { Log 'ResetBase OK' } else { Warn ('ResetBase exit ' + $LASTEXITCODE); Log $out }
     Remove-DirIfExists $scratch
+    # ResetBase RECREATES WinSxS\Backup -> clean only AFTER it runs
+    foreach ($rel in @('Windows\WinSxS\Backup', 'Windows\WinSxS\ManifestCache')) {
+        Remove-DirIfExists (Join-Path $P.Mount $rel)
+    }
 
     # 5) component payload: preset level-0 root removals (Remove-Payloads.txt) ----
     $payloads = @(Get-CfgList 'Remove-Payloads.txt')

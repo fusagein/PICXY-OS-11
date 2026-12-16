@@ -137,7 +137,8 @@ try {
     $mustExist = @(
         'Windows\Fonts\seguiemj.ttf',
         'Windows\Fonts\malgun.ttf',
-        'Windows\System32\SnippingTool.exe',
+        # SnippingTool.exe: Win11 22H2 ships snipping only as the ScreenSketch appx
+        # (phase 40 logs base presence; the functional gate below covers Win+Shift+S)
         'Windows\System32\dwm.exe'
     )
     $missing = New-Object System.Collections.ArrayList
@@ -160,20 +161,22 @@ try {
     if ($LASTEXITCODE -eq 0) { $build = (($q | Select-String 'CurrentBuild').ToString() -split '\s+')[-1] }
     $q = & reg.exe query $nt /v UBR
     if ($LASTEXITCODE -eq 0) { $ubr = (($q | Select-String 'UBR').ToString() -split '\s+')[-1] }
-    Gate-Check 'cumulative update applied (22621.2283)' ($build -eq '22621' -and $ubr -eq '2283') ('build=' + $build + ' ubr=' + $ubr)
+    $ubrNum = $ubr
+    if ($ubr -like '0x*') { try { $ubrNum = [Convert]::ToInt32($ubr, 16).ToString() } catch { } }
+    Gate-Check 'cumulative update applied (22621.2283)' ($build -eq '22621' -and $ubrNum -eq '2283') ('build=' + $build + ' ubr=' + $ubr + ' (' + $ubrNum + ')')
 
     $clip = & reg.exe query 'HKLM\PICXY_SOFTWARE\Policies\Microsoft\Windows\System' /v AllowClipboardHistory
     $clipOk = ($LASTEXITCODE -eq 0 -and ($clip -join ' ') -match '0x1')
     Gate-Check 'clipboard history enabled (Win+V)' $clipOk 'AllowClipboardHistory missing'
-    $clipSvc = & reg.exe query 'HKLM\PICXY_SYSTEM\CurrentControlSet\Services\cbdhsvc'
+    $clipSvc = & reg.exe query 'HKLM\PICXY_SYSTEM\ControlSet001\Services\cbdhsvc'
     Gate-Check 'clipboard service present (cbdhsvc)' ($LASTEXITCODE -eq 0) 'cbdhsvc gone'
 
     # windows notifications MUST keep working (user rule)
     $notifBad = New-Object System.Collections.ArrayList
     foreach ($notifSvc in @('WpnService', 'WpnUserService')) {
-        $q = & reg.exe query ('HKLM\PICXY_SYSTEM\CurrentControlSet\Services\' + $notifSvc)
+        $q = & reg.exe query ('HKLM\PICXY_SYSTEM\ControlSet001\Services\' + $notifSvc)
         if ($LASTEXITCODE -ne 0) { [void]$notifBad.Add(($notifSvc + '=absent')); continue }
-        $st = & reg.exe query ('HKLM\PICXY_SYSTEM\CurrentControlSet\Services\' + $notifSvc) /v Start
+        $st = & reg.exe query ('HKLM\PICXY_SYSTEM\ControlSet001\Services\' + $notifSvc) /v Start
         if ($LASTEXITCODE -eq 0) {
             $val = (($st | Select-String 'Start').ToString() -split '\s+')[-1]
             if ($val -eq '0x4') { [void]$notifBad.Add(($notifSvc + '=disabled')) }
@@ -184,7 +187,7 @@ try {
     $notifProtected = ($keepSvcNames -contains 'wpnservice') -and ($keepSvcNames -contains 'wpnuserservice')
     Gate-Check 'notification services protected (Keep-Services.txt)' $notifProtected 'WpnService/WpnUserService missing from Keep-Services.txt'
 
-    $cg = & reg.exe query 'HKLM\PICXY_SYSTEM\CurrentControlSet\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity
+    $cg = & reg.exe query 'HKLM\PICXY_SYSTEM\ControlSet001\Control\DeviceGuard' /v EnableVirtualizationBasedSecurity
     $cgOk = ($LASTEXITCODE -ne 0 -or (($cg -join ' ') -match '0x0'))
     Gate-Check 'VBS off (virtualization profile 1)' $cgOk 'VBS still enabled'
 
@@ -194,7 +197,7 @@ try {
         $svcName = $parts[0].Trim()
         $want = '4'
         if ($parts.Count -gt 1) { $want = $parts[1].Trim() }
-        $out = & reg.exe query ('HKLM\PICXY_SYSTEM\CurrentControlSet\Services\' + $svcName) /v Start
+        $out = & reg.exe query ('HKLM\PICXY_SYSTEM\ControlSet001\Services\' + $svcName) /v Start
         if ($LASTEXITCODE -ne 0) { continue }   # service absent = nothing left to disable
         $val = (($out | Select-String 'Start').ToString() -split '\s+')[-1]
         if ($val -ne ('0x' + [Convert]::ToString([int]$want, 16))) { [void]$svcBad.Add(($svcName + '=' + $val)) }

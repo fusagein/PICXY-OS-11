@@ -31,3 +31,5 @@ Language.Fonts.Geor
 Language.Fonts.Armn
 Language.Fonts.Syrc
 Language.Fonts.Tibt
+Language.OCR~~~en-US
+Language.TextToSpeech~~~en-US

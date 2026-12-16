@@ -73,6 +73,8 @@ try {
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows Defender Security Center\Notifications' 'DisableNotifications' 1
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Notifications' 'DisableNotifications' 1
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\System' 'EnableMpEngine' 0
+    # clipboard history (Win+V) is a user-rule keep -> enable the policy for real
+    Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\System' 'AllowClipboardHistory' 1
 
     # ================= Windows Update : locked =================
     Log 'Windows Update :: locked'
@@ -186,9 +188,9 @@ try {
     Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'MenuShowDelay' '0' 'String'
     Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'WaitToKillAppTimeout' '1500' 'String'
     Set-RegValue 'HKLM:\PICXY_DEFAULT\Control Panel\Desktop' 'AutoEndTasks' '1' 'String'
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control' 'WaitToKillServiceTimeout' '1500' 'String'
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Session Manager\Executive' 'AdditionalCriticalWorkerThreads' 32
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Session Manager\Executive' 'AdditionalDelayedWorkerThreads' 32
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control' 'WaitToKillServiceTimeout' '1500' 'String'
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\Session Manager\Executive' 'AdditionalCriticalWorkerThreads' 32
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\Session Manager\Executive' 'AdditionalDelayedWorkerThreads' 32
 
     # ================= Games : GameDVR off + GPU priority + timer resolution =================
     Log 'Games profile'
@@ -202,19 +204,19 @@ try {
     Set-RegValue "$g\Tasks\Games" 'Priority' 6
     Set-RegValue "$g\Tasks\Games" 'Scheduling Category' 'High' 'String'
     Set-RegValue "$g\Tasks\Games" 'SFIO Priority' 'High' 'String'
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' 38
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\PriorityControl' 'Win32PrioritySeparation' 38
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\GraphicsDrivers' 'HwSchMode' 2
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'HistoricalCaptureEnabled' 0
 
     # ================= VBS / HVCI / Credential Guard : off =================
     Log 'VBS :: DeviceGuard + HVCI + Credential Guard off'
-    $dg = 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\DeviceGuard'
+    $dg = 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\DeviceGuard'
     Set-RegValue $dg 'EnableVirtualizationBasedSecurity' 0
     Set-RegValue $dg 'RequirePlatformSecurityFeatures' 0
     Set-RegValue ($dg + '\Scenarios\HypervisorEnforcedCodeIntegrity') 'Enabled' 0
     Set-RegValue ($dg + '\Scenarios\CredentialGuard') 'Enabled' 0
     Set-RegValue ($dg + '\Scenarios\SystemGuard') 'Enabled' 0
-    Set-RegValue 'HKLM:\PICXY_SYSTEM\CurrentControlSet\Control\Lsa' 'LsaCfgFlags' 0
+    Set-RegValue 'HKLM:\PICXY_SYSTEM\ControlSet001\Control\Lsa' 'LsaCfgFlags' 0
     Set-RegValue 'HKLM:\PICXY_SOFTWARE\Policies\Microsoft\Windows\DeviceGuard' 'EnableVirtualizationBasedSecurity' 0
     Log 'VBS :: done'
 

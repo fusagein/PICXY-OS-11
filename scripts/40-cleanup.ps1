@@ -4,6 +4,10 @@ Log '=== Phase 40 :: strip content ==='
 Mount-PhaseImage $P.BaseWim
 $ok = $false
 try {
+    # record base presence of protected files (truth for the phase-58 gates)
+    foreach ($probe in @('Windows\System32\SnippingTool.exe', 'Windows\System32\dwm.exe', 'Windows\Fonts\seguiemj.ttf')) {
+        Log ('base probe: ' + $probe + ' = ' + (Test-Path (Join-Path $P.Mount $probe)))
+    }
     $patterns = @()
     $patterns += Get-CfgList 'Remove-Appx.txt'
     if (-not $P.KeepStore) { $patterns += Get-CfgList 'Remove-Appx-Store.txt' }

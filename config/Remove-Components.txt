@@ -165,7 +165,7 @@ windows.cbspreview | appx | Microsoft.Windows.CBSPreview |
 windows.cbspreview | sysapp | *CBSPreview* | 
 windows.devicesflow32 | file | Windows\SysWOW64\devicesflow* | 
 windows.devicesflow32 | file | Windows\SysWOW64\deviceflow* | 
-winocr | feat | Language.OCR~~~en-US | 
+winocr | cap | Language.OCR~~~en-US | capability form (not shipped as an optional feature in base) 
 winrm | svc | WinRM=4 | 
 wwanautoconfig | svc | WwanSvc=4 | 
 #

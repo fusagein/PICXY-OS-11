@@ -1,5 +1,18 @@
 # Changelog
 
+## build-21: phases 10-55 GREEN (zero warns) + phase 58's first full run -> 8 gates (queued fixes)
+
+- **takeown fix landed:** `ACL FAIL = 0`, `WARN = 0`, phase 45 down from ~13 min to ~4 min, **phase 55 passed** (`aero.msstyles patched (theme)`), and the **zero-warn acceptance gate passed**.
+- **Phase 58 ran for the first time and reported exactly 8 gate failures:**
+  1. **UBR gate was wrong, not the image:** `ubr=0x8eb` = **2283 decimal** - the update IS applied; gate now converts hex (`0x*` -> `ToInt32(x,16)`).
+  2. **cbdhsvc / WpnService / WpnUserService "absent" + vacuous services gate:** all offline queries used `CurrentControlSet`, a **volatile key that does not exist in a loaded offline hive** - `reg add` silently created a phantom key (losing the 7 phase-50 tweaks) and every `CurrentControlSet` gate either failed or passed vacuously (`continue` on absent). **All offline paths switched to `ControlSet001`** (50: 7 sites, 58: 5 sites).
+  3. **AllowClipboardHistory never written:** gate existed but no setter - added `Set-RegValue ...AllowClipboardHistory 1` to phase 50 (user-rule keep).
+  4. **hv binaries stayed** (`virtualization binaries removed: 0`): phase-45 block used raw attrib+Remove-Item with no ACL handling and no warn - now `Remove-ForceDir` + `Warn` on failure.
+  5. **WinSxS\Backup recreated:** the cleanup ran BEFORE ResetBase - moved to right after `ResetBase OK`.
+  6. **SecHealthUI still provisioned:** forced payload removal deleted folders but not the registration - phase 45 now strips the package node from `Windows\System32\AppxProvisioning.xml` (both candidate paths).
+  7. **winocr ledger wiring:** entry changed `feat -> cap` (Language.OCR is a capability name, not a feature) + `Language.OCR~~~en-US`/`Language.TextToSpeech~~~en-US` added to Remove-Capabilities.txt (silent when absent).
+  8. **SnippingTool.exe in strict mustExist:** Win11 22H2 ships snipping as the ScreenSketch appx only (it stayed protected+present; the functional `Win+Shift+S` gate passes) - exe removed from the strict list; phase 40 now logs **base presence probes** (SnippingTool/dwm/emoji font) for ground truth.
+
 ## build-20: THE one-line root cause - takeown /D without /R (queued fix)
 
 - The new `ACL FAIL` evidence line paid off immediately:
