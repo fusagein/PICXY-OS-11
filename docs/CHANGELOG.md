@@ -1,5 +1,13 @@
 # Changelog
 
+## build-24: belts identified their own bugs - full package name is the key (queued fix)
+
+- **belt 0 failed on the NAME, not the capability:** `Remove-AppxProvisionedPackage -PackageName Microsoft.SecHealthUI` -> "The parameter is incorrect" - the cmdlet wants the **full** package name (`Microsoft.SecHealthUI_1000.22621.1.0_x64__8wekyb3d8bbwe`).
+- **belt 1 (DISM) failed on the host:** `Error 87: The remove-provisionedpackage option is unknown` - the runner's Server-2025 DISM (10.0.26100) opened the image fine (Image Version printed) but does not support the option; DISM is now diagnostic-only (`/Get-ProvisionedAppxPackages` listing).
+- **belt 2 produced the real header:** `AppxProvisionList` with an `<EndOfLife>` section - `hasTarget=False` for both System32 and SysWOW64: **SecHealthUI is simply NOT in any AppxProvisioning.xml** (belt 2 now inventories every copy in the whole image: entries count + sample + hasSecHealth flag, and still strips structure-agnostically when present).
+- **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
+- **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
+
 ## build-23: diagnostics nailed the store - six AppxProvisioning.xml found, structure mismatch (queued fix)
 
 - **DISM `/Image` failed with `Error 2: Unable to access the image`** even with a proven-valid path - path/arg form needs trimming/quoting.
