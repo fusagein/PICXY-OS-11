@@ -224,8 +224,11 @@ try {
     # Store keep-rule: hard-keep list has it AND firstrun never kills it per-user
     $kaList = @(Get-CfgList 'Keep-Appx.txt')
     $kaStore = @($kaList | Where-Object { $_ -like '*WindowsStore*' }).Count -gt 0
-    $frRepo = Join-Path $P.Root 'tweaks\firstrun.ps1'
-    $frKill = (Test-Path $frRepo) -and ((Get-Content -LiteralPath $frRepo -Raw) -match 'Microsoft\.WindowsStore')
+    $frKill = $false
+    foreach ($frF in @('tweaks\firstrun.ps1', 'tweaks\firstrun-worker.ps1')) {
+        $frP = Join-Path $P.Root $frF
+        if ((Test-Path $frP) -and ((Get-Content -LiteralPath $frP -Raw) -match 'Microsoft\.WindowsStore')) { $frKill = $true }
+    }
     Gate-Check 'Store keep-rule (Keep-Appx + firstrun)' ($kaStore -and -not $frKill) (('Keep-Appx=' + $kaStore) + ' firstrunKills=' + $frKill)
 
     # ------------------------------------------------------------------ 7) delivery payloads

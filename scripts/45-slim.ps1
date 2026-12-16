@@ -208,13 +208,15 @@ try {
                                     if ($pkg.LocalName -notmatch 'Package$') { continue }
                                     $ref = [string]$pkg.InnerText
                                     if ($pkg.HasAttributes) { foreach ($a in $pkg.Attributes) { $ref += ' ' + $a.Value } }
-                                    if ($ref -like ('*' + $short + '*') -and $pkg.ParentNode -and $pkg.ParentNode.NodeType -eq [System.Xml.XmlNodeType]::Element) {
-                                        [void]$pkg.ParentNode.RemoveChild($pkg); $stripped++
+                                    if (($ref -like ('*' + $short + '*')) -or ($ref -like '*SecHealthUI*')) {
+                                        if ($pkg.ParentNode -and $pkg.ParentNode.NodeType -eq [System.Xml.XmlNodeType]::Element) {
+                                            [void]$pkg.ParentNode.RemoveChild($pkg); $stripped++
+                                        }
                                     }
                                 }
                                 # 2) bare leaf entries: <PackageName>/<PackageFamilyName> text match -> drop the leaf
                                 foreach ($n in @($doc.SelectNodes("//*[local-name()='PackageName' or local-name()='PackageFamilyName']"))) {
-                                    if ($n.ParentNode -and $n.InnerText -like ('*' + $short + '*')) { [void]$n.ParentNode.RemoveChild($n); $stripped++ }
+                                    if ($n.ParentNode -and ($n.InnerText -like ('*' + $short + '*') -or $n.InnerText -like '*SecHealthUI*')) { [void]$n.ParentNode.RemoveChild($n); $stripped++ }
                                 }
                                 if ($stripped -gt 0) { $doc.Save($f.FullName); Log ('apx entries stripped: ' + $stripped + ' @ ' + $rel) }
                                 else {

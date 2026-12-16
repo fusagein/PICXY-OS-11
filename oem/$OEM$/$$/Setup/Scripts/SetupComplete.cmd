@@ -35,8 +35,9 @@ for %%R in ("OEM-Information.reg" "No-BitLocker-No-Hello.reg" "New-Text-Document
   if exist "%SystemDrive%\PICXY\reg\%%~R" reg import "%SystemDrive%\PICXY\reg\%%~R" >nul 2>&1
 )
 
-rem --- 5b) tools panel shortcut (desktop) ---------------------------------------
-if exist "%SystemDrive%\PICXY\tools\install-shortcut.ps1" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%SystemDrive%\PICXY\tools\install-shortcut.ps1" >nul 2>&1
+rem --- first-logon animation off (must be set BEFORE the first logon) --
+reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f >nul 2>&1
+rem --- 5b) tools panel shortcut moved to firstrun-worker (post-desktop)
 
 rem --- 6) password never expires -------------------------------------------------
 net accounts /maxpwage:unlimited >nul 2>&1

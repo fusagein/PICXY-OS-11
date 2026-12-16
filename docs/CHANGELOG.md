@@ -8,6 +8,15 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## build-33 lesson: first-logon decoupled from the desktop (symptom persisted - awaiting logs)
+
+- **Honest status:** build-33's4 anti-regression gates all passed (AarSvc binary present, AppReadiness/AarSvc enabled, AutoLogon path, Store kept) **yet the user hit the same black screen + blinking cursor after install** - AarSvc was NOT the (only) root cause. Definitive fix now waits on `setupact.log` from the machine.
+- **Desktop-guarantee hardening (ships regardless):**
+  1. `tweaks/firstrun.ps1` is now a **launcher only**: it spawns `tweaks/firstrun-worker.ps1` detached (`Start-Process`, no `-Wait`) and exits immediately - FirstLogonCommands can never block the desktop again; a hang in Remove-AppxPackage/compact/AppXSvc now happens invisibly in the background with a transcript at `C:\PICXY\firstrun.log` + `FIRST_RUN_STARTED/DONE` markers.
+  2. `SetupComplete.cmd` slimmed: the pre-OOBE `powershell install-shortcut` call removed (shortcut now made by the worker post-desktop) and `EnableFirstLogonAnimation=0` moved here so it is set BEFORE the first logon.
+  3. Phase-45 XML belt also strips `SecHealthUI`-family entries (the `Microsoft.Windows.SecHealthUI` name with the `Windows.` infix in `AppxProvisionList/EndOfLife` never matched before).
+  4. Phase-58 Store keep-rule gate now scans launcher AND worker.
+
 ## ledger reconciliation: aarsvc moved to EXCLUDED at the source (gen-level0-wiring)
 
 - build-32 failed on the OLD `preset ledger wired` gate (correctly): the frozen level-0 wiring still demanded `AarSvc=4` + `AarSvc*` in the configs. **All 4 new first-logon gates passed** in the same run.
