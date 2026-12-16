@@ -78,7 +78,6 @@ A = {
  'remoteassistance': [('file', r'Windows\System32\msra.exe')],
  'pktmon': [('file', r'Windows\System32\pktmon.exe')],
  'langimejp': [('file', r'Windows\System32\InputMethod\*jp*')],
- 'aarsvc': [('svc', 'AarSvc=4'), ('file', r'Windows\System32\AarSvc*')],
  'appv': [('file', r'Windows\System32\AppV*')],
  'uev': [('file', r'Windows\System32\Uev*')],
  'asimov': [('file', r'Windows\System32\Asimov*')],
@@ -184,7 +183,7 @@ A = {
  # already handled by an existing phase / config
  'microsoft.windows.contentdeliverymanager': [('phase', 'phase 45 spotlight payload removal')],
  'wallpaperdefault': [('phase', 'phase 45 Windows\\Web removal')],
- 'winocr': [('feat', 'Language.OCR~~~en-US')],
+ 'winocr': [('cap', 'Language.OCR~~~en-US')],  # capability name, not an optional feature (build-22 fix)
 }
 
 EXCL = {
@@ -202,6 +201,7 @@ EXCL = {
  'wificloudstore': 'preset compatibility.keep = WLAN',
  'cloudnotifications': 'USER RULE: Windows notifications must keep working',
  'cloudid': 'Store sign-in / Activation cloud identity dependency',
+ 'aarsvc': 'USER RULE: AppReadiness agent - payload/service removal hangs first logon (build-29 black screen)',
 }
 
 DEFER = {

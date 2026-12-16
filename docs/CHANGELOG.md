@@ -8,6 +8,11 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## ledger reconciliation: aarsvc moved to EXCLUDED at the source (gen-level0-wiring)
+
+- build-32 failed on the OLD `preset ledger wired` gate (correctly): the frozen level-0 wiring still demanded `AarSvc=4` + `AarSvc*` in the configs. **All 4 new first-logon gates passed** in the same run.
+- Fix at the SOURCE: `tools/gen-level0-wiring.py` - `aarsvc` moved from applied `A` to `EXCL` with the user-rule reason; `winocr` kind fixed to `cap` in `A` (the generator run had reverted it to `feat` and appended `Language.OCR~~~en-US` to Remove-Features - undone, feature line stays commented as absent-in-base). Regenerated ledger: `applied=97 excluded=15 deferred=24`, 127 live entries, self-check OK, payload=64 (no AarSvc), Services-Disable untouched (keep comment intact).
+
 ## anti-regression gates: first-logon must reach the desktop (4 new phase-58 gates)
 
 - **User requirement:** new build, guaranteed never to repeat the black-screen hang, and install must land **on the desktop**.

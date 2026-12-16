@@ -4,9 +4,10 @@
 #   phase = handled by a hardcoded step of an existing phase (no config entry)
 #   every non-phase target MUST exist in its config file (gate: phase 58)
 # source: preset/picxy-beta.json removeComponents, level from tools/ISO-Build-Rules.html
-# applied=98 excluded=14 deferred=24 total_level0=136
+# applied=97 excluded=15 deferred=24 total_level0=136
 #
 # --- EXCLUDED (preset compatibility.keep / user rules) ---
+# EXCLUDED aarsvc | USER RULE: AppReadiness agent - payload/service removal hangs first logon (build-29 black screen)
 # EXCLUDED cloudid | Store sign-in / Activation cloud identity dependency
 # EXCLUDED cloudnotifications | USER RULE: Windows notifications must keep working
 # EXCLUDED nettopology | preset compatibility.keep = NetworkDiscovery
@@ -49,8 +50,6 @@
 # DEFERRED universalprintsvc | service name unknown
 #
 # --- APPLIED ---
-aarsvc | svc | AarSvc=4 | 
-aarsvc | file | Windows\System32\AarSvc* | 
 accountscontrol | file | Windows\System32\AccountsControl* | 
 appv | file | Windows\System32\AppV* | 
 asimov | file | Windows\System32\Asimov* | 
@@ -165,7 +164,7 @@ windows.cbspreview | appx | Microsoft.Windows.CBSPreview |
 windows.cbspreview | sysapp | *CBSPreview* | 
 windows.devicesflow32 | file | Windows\SysWOW64\devicesflow* | 
 windows.devicesflow32 | file | Windows\SysWOW64\deviceflow* | 
-winocr | cap | Language.OCR~~~en-US | capability form (not shipped as an optional feature in base) 
+winocr | cap | Language.OCR~~~en-US | 
 winrm | svc | WinRM=4 | 
 wwanautoconfig | svc | WwanSvc=4 | 
 #
