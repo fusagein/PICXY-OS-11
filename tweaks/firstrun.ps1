@@ -9,7 +9,7 @@ powercfg /hibernate off
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f
 
 # --- per-user bloat removal (belt & suspenders over provisioned cleanup) ---
-$kill = @('MicrosoftWindows.Client.WebExperience','Microsoft.BingWeather','Microsoft.BingNews','Microsoft.People','MSTeams','MicrosoftTeams','Clipchamp.Clipchamp','Microsoft.MicrosoftSolitaireCollection','Microsoft.GetHelp','Microsoft.WindowsFeedbackHub','Microsoft.YourPhone','Microsoft.ZuneMusic','Microsoft.ZuneVideo','Microsoft.OutlookForWindows','Microsoft.Todos','Microsoft.PowerAutomateDesktop','Microsoft.WindowsMaps','Microsoft.MicrosoftOfficeHub','Microsoft.WindowsAlarms','Microsoft.GamingApp','Microsoft.Xbox*','Microsoft.WindowsStore')
+$kill = @('MicrosoftWindows.Client.WebExperience','Microsoft.BingWeather','Microsoft.BingNews','Microsoft.People','MSTeams','MicrosoftTeams','Clipchamp.Clipchamp','Microsoft.MicrosoftSolitaireCollection','Microsoft.GetHelp','Microsoft.WindowsFeedbackHub','Microsoft.YourPhone','Microsoft.ZuneMusic','Microsoft.ZuneVideo','Microsoft.OutlookForWindows','Microsoft.Todos','Microsoft.PowerAutomateDesktop','Microsoft.WindowsMaps','Microsoft.MicrosoftOfficeHub','Microsoft.WindowsAlarms','Microsoft.GamingApp','Microsoft.Xbox*')
 foreach ($k in $kill) { Get-AppxPackage -Name $k | Remove-AppxPackage -ErrorAction SilentlyContinue }
 
 # --- widgets / chat / search UI off ---

@@ -8,6 +8,13 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## first-boot hang fix: keep the App Readiness agent (AarSvc) + Store keep-rule violation
+
+- **User report (VMware, build-29 install):** setup finished, logo showed for seconds, then **black screen with a blinking white cursor forever** (no OOBE, no desktop).
+- **Root cause found in our lists:** `Remove-Payloads.txt` deleted `Windows\System32\AarSvc*` (the **App Readiness agent** binary) AND `Services-Disable.txt` set `AarSvc=4` - at first logon `AppReadiness` waits on that agent to prepare apps and **hangs exactly like this** (black screen + cursor, infinite).
+- **Rule violation caught in the same pass:** `tweaks/firstrun.ps1` removed `Microsoft.WindowsStore` per-user - the keep-rule says **Store stays**; removed it from the kill list.
+- **Changes:** AarSvc line commented out of Remove-Payloads.txt (kept), `AarSvc=4` removed from Services-Disable.txt (kept), Store dropped from firstrun kill list. Recovery for the stuck VM: from ISO repair CMD - `sc config AppReadiness start= disabled && sc stop AppReadiness` then reboot (or confirm with `setupact.log` tail first).
+
 ## install UX: STOP at the disk selection page (user rule) - remove auto-wipe from autounattend
 
 - **User report (VMware):** `Windows cannot be installed to this disk. The selected disk is of the GPT partition style.` twice-rooted: (1) the VM was booting **Legacy BIOS while the disk is GPT** (firmware must be UEFI for GPT - host-side fix, the ISO cannot change it), (2) our `autounattend.xml` carried a `DiskConfiguration` block (`WillWipeDisk=true` + EFI/MSR layout + `InstallTo`) which **auto-skips the disk selection page** whenever it succeeds.

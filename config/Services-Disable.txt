@@ -47,7 +47,7 @@ vmicguestinterface=4
 vmicrdv=4
 vmicvmsession=4
 
-AarSvc=4
+# AarSvc kept (App Readiness agent) - disabling hangs first logon
 PeerDistSvc=4
 dcsvc=4
 DmEnrollmentSvc=4

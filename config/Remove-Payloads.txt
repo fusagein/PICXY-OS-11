@@ -9,7 +9,7 @@ ProgramData\Microsoft\Windows\RetailDemo
 ProgramData\Microsoft\Windows\ParentalControls
 Windows\System32\sru
 Windows\System32\InputMethod\*jp*
-Windows\System32\AarSvc*
+# Windows\System32\AarSvc*  # KEPT: App Readiness agent - deleting it hangs first logon (black screen + cursor)
 Windows\System32\wpr.exe
 Windows\System32\*.scr
 Windows\SysWOW64\*.scr
