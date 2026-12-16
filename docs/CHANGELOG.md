@@ -8,6 +8,14 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## build-25: THE store found and deleted (AppxAllUserStore keys) - but hive handles killed the unmount (queued fix)
+
+- **cmdlet with full name:** `Removal failed. Please contact your software vendor.` (offline removal blocked by design) - DISM stays demoted to diagnostic (`Error 87` on the host's 26100 DISM).
+- **All six AppxProvisioning.xml: `entries=47 :: hasSecHealth=True`** - and the registry hunt **found and deleted the real store keys**: `SOFTWARE\...\Appx\AppxAllUserStore\Applications\Microsoft.SecHealthUI_1000...` + `AppxAllUserStore\Staged\Microsoft.SecHealthUI_8wekyb3d8bbwe` (one child delete failed because its parent was already gone - benign). **This also proved the b24 "key absent" probes were VACUOUS (hives were never loaded in that phase).**
+- **Phase 45 then died at unmount:** `The directory could not be completely unmounted` - root cause chain: (1) `Remove-Item` on `HKLM:\PICXY_*` (PowerShell provider) **pins the loaded hive file**, (2) the post-hunt `Get-AppxProvisionedPackage` re-query ran **while hives were loaded**, opened the hive files, waited ~60s and threw, (3) the exception skipped `Dismount-OfflineHives`, so the WIM dismount found open handles.
+- **XML strip also matched zero nodes:** the files store `<Package FamilyName="...">` (attribute form), not `<PackageName>` children.
+- **build-26 fix:** belt 2 strip now matches any `*Package*` CONTAINER whose text OR attribute values reference the target (plus a zero-match log); belt 3 does ALL registry writes via `reg.exe` only (no provider), **unloads hives (verified, 3 retries + GC) BEFORE the cmdlet re-query**, and a final GC runs before the WIM dismount.
+
 ## build-23: diagnostics nailed the store - six AppxProvisioning.xml found, structure mismatch (queued fix)
 
 - **DISM `/Image` failed with `Error 2: Unable to access the image`** even with a proven-valid path - path/arg form needs trimming/quoting.

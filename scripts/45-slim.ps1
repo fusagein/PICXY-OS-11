@@ -203,47 +203,52 @@ try {
                             if ($names.Count -gt 0) { Log ('apx sample: ' + (($names | Select-Object -First 4) -join ' | ')) }
                             if ($has) {
                                 $stripped = 0
-                                foreach ($pn in @($doc.SelectNodes("//*[local-name()='PackageName']"))) {
-                                    if ($pn.InnerText -like ($short + '*')) {
-                                        $target = $pn.ParentNode
-                                        if ($target -and $target.ParentNode -and $target.ParentNode.NodeType -eq [System.Xml.XmlNodeType]::Element) { [void]$target.ParentNode.RemoveChild($target); $stripped++ }
+                                # structure-agnostic: any *Package* CONTAINER (Package/AppxPackage/...)
+                                # whose text or attribute values reference the target gets removed
+                                foreach ($pkg in @($doc.SelectNodes('//*'))) {
+                                    if ($pkg.LocalName -notmatch 'Package$') { continue }
+                                    $ref = [string]$pkg.InnerText
+                                    if ($pkg.HasAttributes) { foreach ($a in $pkg.Attributes) { $ref += ' ' + $a.Value } }
+                                    if ($ref -like ('*' + $short + '*') -and $pkg.ParentNode -and $pkg.ParentNode.NodeType -eq [System.Xml.XmlNodeType]::Element) {
+                                        [void]$pkg.ParentNode.RemoveChild($pkg); $stripped++
                                     }
                                 }
                                 if ($stripped -gt 0) { $doc.Save($f.FullName); Log ('apx entries stripped: ' + $stripped + ' @ ' + $rel) }
+                                else { Log ('apx zero-match: ' + $rel) }
                             }
                         } catch { Log ('apx inventory failed @ ' + $rel + ': ' + $_.Exception.Message) }
                     }
                     if (& $q) { Log ('provisioned removed (xml): ' + $short) }
                     else {
-                        # belt 3: registry stores (earlier probe was vacuous - hives were
-                        # not loaded in this phase); bounded so COMPONENTS is not walked
+                        # belt 3: registry hunt. WRITES via reg.exe ONLY - PowerShell
+                        # provider writes (Remove-Item on HKLM:\PICXY_*) pin the loaded
+                        # hive file and that blocks the WIM dismount at phase end.
                         $mountedHere = $false
                         if (-not (Test-Path 'HKLM:\PICXY_SOFTWARE')) { Mount-OfflineHives; $mountedHere = $true }
-                        foreach ($apxKey in @('HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Appx',
-                                             'HKLM:\PICXY_COMPONENTS\Microsoft\Windows\CurrentVersion\Appx')) {
-                            if (Test-Path $apxKey) {
-                                Log ('appx reg key present: ' + $apxKey)
-                                foreach ($k in @(Get-ChildItem $apxKey -ErrorAction SilentlyContinue)) {
-                                    if ($k.PSChildName -like '*SecHealthUI*') { Remove-Item -LiteralPath $k.PSPath -Recurse -Force; Log ('appx reg subkey removed: ' + $k.PSChildName) }
-                                }
-                                $kObj = Get-Item $apxKey
-                                foreach ($vn in @($kObj.GetValueNames())) {
-                                    $data = $kObj.GetValue($vn)
-                                    if (($vn -like '*SecHealthUI*') -or ("$data" -like '*SecHealthUI*')) { Remove-ItemProperty -Path $apxKey -Name $vn -Force; Log ('appx reg value removed: ' + $vn) }
-                                }
-                            } else { Log ('appx reg key absent: ' + $apxKey) }
-                        }
-                        # full name hunt inside the SOFTWARE hive only (bounded)
                         $rq = (& reg.exe query 'HKLM\PICXY_SOFTWARE' /f $short /k /s 2>&1 | Out-String)
+                        $deleted = 0
                         foreach ($l in @($rq -split "`r?`n")) {
                             if ($l -match 'HKEY_LOCAL_MACHINE' -and $l -match 'SecHealthUI') {
-                                $kp = ($l.Trim() -replace '^HKEY_LOCAL_MACHINE', 'HKLM:')
-                                try { Remove-Item -LiteralPath $kp -Recurse -Force; Log ('appx reg hunted key removed: ' + $kp) } catch { Log ('appx reg hunt delete failed: ' + $kp) }
+                                $kr = ($l.Trim() -replace '^HKEY_LOCAL_MACHINE', 'HKLM')
+                                $outD = (& reg.exe delete $kr /f 2>&1 | Out-String)
+                                if ($LASTEXITCODE -eq 0) { $deleted++; Log ('appx reg key deleted: ' + $kr) }
+                                else { Log ('appx reg delete rc=' + $LASTEXITCODE + ' (parent likely gone): ' + $kr) }
                             }
+                        }
+                        Log ('appx reg hunt deleted=' + $deleted)
+                        # unload hives BEFORE the cmdlet re-query: Get-AppxProvisionedPackage
+                        # opens the hive files and waits/fails (~60s) while they are loaded
+                        if ($mountedHere) {
+                            [gc]::Collect(); [gc]::WaitForPendingFinalizers()
+                            foreach ($i in 1..3) {
+                                try { Dismount-OfflineHives } catch { Log ('hive dismount try' + $i + ': ' + $_.Exception.Message) }
+                                if (-not (Test-Path 'HKLM:\PICXY_SOFTWARE')) { break }
+                                Start-Sleep -Seconds 3
+                            }
+                            Log ('hives unloaded: ' + (-not (Test-Path 'HKLM:\PICXY_SOFTWARE')))
                         }
                         if (& $q) { Log ('provisioned removed (reg): ' + $short) }
                         else { Log ('provisioned STILL present after all belts: ' + $short) }
-                        if ($mountedHere) { try { Dismount-OfflineHives } catch { Warn ('hive dismount issue: ' + $_.Exception.Message) } }
                     }
                 }
             }
@@ -286,6 +291,7 @@ try {
     $ok = $true
 }
 finally {
+    [gc]::Collect(); [gc]::WaitForPendingFinalizers()
     if ($ok) { Save-PhaseImage } else { Log 'phase failed -> discard'; Dismount-WindowsImage -Path $P.Mount -Discard }
 }
 Log ('base wim after slim: ' + [math]::Round((Get-Item $P.BaseWim).Length / 1MB) + ' MB')
