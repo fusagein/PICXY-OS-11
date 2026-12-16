@@ -163,20 +163,48 @@ try {
                 Get-ChildItem -LiteralPath (Join-Path $P.Mount $base) -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like ($short + '*') } | ForEach-Object { Remove-DirIfExists $_.FullName }
             }
-            # strip the provisioned registration too (servicing refuses it offline)
-            foreach ($apxRel in @('Windows\System32\AppxProvisioning.xml', 'Windows\AppxProvisioning.xml')) {
-                $apx = Join-Path $P.Mount $apxRel
-                if (Test-Path -LiteralPath $apx) {
+            # provisioned registration: offline DISM first, verify with the exact
+            # query phase 58 uses, then belt-and-braces store stripping
+            $d = (& dism.exe /Image:$P.Mount /Remove-ProvisionedPackage /PackageName:$short 2>&1 | Out-String)
+            Log ('dism remove-provisioned: ' + (($d -replace '\s+', ' ').Trim()))
+            $stillP = @(Get-AppxProvisionedPackage -Path $P.Mount -ErrorAction SilentlyContinue | Where-Object { $_.PackageName -like ($short + '*') })
+            if ($stillP.Count -eq 0) {
+                Log ('provisioned removed: ' + $short)
+            } else {
+                # belt 1: locate the provisioning XML anywhere under Windows\ and strip the node
+                $hits = @(Get-ChildItem -Path (Join-Path $P.Mount 'Windows') -Filter 'AppxProvisioning.xml' -File -Recurse -Depth 5 -ErrorAction SilentlyContinue)
+                foreach ($f in $hits) {
+                    Log ('apx file found: ' + $f.FullName.Substring($P.Mount.Length))
                     try {
-                        [xml]$doc = Get-Content -LiteralPath $apx -Raw
+                        [xml]$doc = Get-Content -LiteralPath $f.FullName -Raw
                         $stripped = 0
                         foreach ($pkgNode in @($doc.SelectNodes("//*[local-name()='AppxPackage']"))) {
                             $pn = $pkgNode.SelectSingleNode("./*[local-name()='PackageName']")
                             if ($pn -and $pn.InnerText -like ($short + '*')) { [void]$pkgNode.ParentNode.RemoveChild($pkgNode); $stripped++ }
                         }
-                        if ($stripped -gt 0) { $doc.Save($apx); Log ('AppxProvisioning.xml entries stripped: ' + $stripped + ' (' + $short + ')') }
-                    } catch { Log ('AppxProvisioning strip failed: ' + $_.Exception.Message) }
+                        if ($stripped -gt 0) { $doc.Save($f.FullName); Log ('apx entries stripped: ' + $stripped + ' (' + $short + ')') }
+                    } catch { Log ('apx strip failed: ' + $_.Exception.Message) }
                 }
+                $stillP = @(Get-AppxProvisionedPackage -Path $P.Mount -ErrorAction SilentlyContinue | Where-Object { $_.PackageName -like ($short + '*') })
+                # belt 2: offline store may live in the SOFTWARE hive -> probe + delete matches
+                if ($stillP.Count -gt 0) {
+                    $apxKey = 'HKLM:\PICXY_SOFTWARE\Microsoft\Windows\CurrentVersion\Appx'
+                    if (Test-Path $apxKey) {
+                        foreach ($k in @(Get-ChildItem $apxKey -ErrorAction SilentlyContinue)) {
+                            if ($k.PSChildName -like '*SecHealthUI*') { Remove-Item -LiteralPath $k.PSPath -Recurse -Force; Log ('appx reg subkey removed: ' + $k.PSChildName) }
+                            else { Log ('appx reg subkey: ' + $k.PSChildName) }
+                        }
+                        $kObj = Get-Item $apxKey
+                        foreach ($vn in @($kObj.GetValueNames())) {
+                            $data = $kObj.GetValue($vn)
+                            if (($vn -like '*SecHealthUI*') -or ("$data" -like '*SecHealthUI*')) { Remove-ItemProperty -Path $apxKey -Name $vn -Force; Log ('appx reg value removed: ' + $vn) }
+                            else { Log ('appx reg value: ' + $vn) }
+                        }
+                    } else { Log ('appx reg key absent: ' + $apxKey) }
+                    $stillP = @(Get-AppxProvisionedPackage -Path $P.Mount -ErrorAction SilentlyContinue | Where-Object { $_.PackageName -like ($short + '*') })
+                }
+                if ($stillP.Count -eq 0) { Log ('provisioned removed (belt): ' + $short) }
+                else { Log ('provisioned STILL present after all belts: ' + $short) }
             }
             Log ('forced appx payload removed: ' + $short)
         }

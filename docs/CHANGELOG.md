@@ -1,5 +1,12 @@
 # Changelog
 
+## build-22: 7 of 8 gates GREEN - only SecHealthUI provisioned remains (queued store-strip)
+
+- **All seven other gates passed:** UBR hex parse (`0x8eb` -> 2283), `cbdhsvc` present, `WpnService/WpnUserService` present, `AllowClipboardHistory` enabled, `leftover paths are gone` (hv=8 files removed, `WinSxS\Backup` deleted AFTER ResetBase), services-disabled now a REAL check (ControlSet001) and green, protected files green.
+- **Ground truth from the new probes:** `base probe: Windows\System32\SnippingTool.exe = False` - the base ISO never had it (Win11 22H2 ships snipping as the ScreenSketch appx only) - removing it from strict mustExist was correct.
+- **Last gate: `appx provisioned packages removed :: Microsoft.SecHealthUI`.** The build-22 XML strip found no `AppxProvisioning.xml` at either candidate path (silent), and it turned out **no script had ever attempted a real removal** (only queries existed; b20's planned DISM call was never committed).
+- **build-23 fix (belt-and-braces in the phase-45 force block):** (1) proper offline `dism /Image:$P.Mount /Remove-ProvisionedPackage`, (2) verify with the exact `Get-AppxProvisionedPackage` query phase 58 uses, (3) belt 1: bounded recursive search for the real `AppxProvisioning.xml` + node strip, (4) belt 2: deep probe of `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx` (subkeys + values incl. data) deleting SecHealthUI matches, each step re-verified and fully logged.
+
 ## build-21: phases 10-55 GREEN (zero warns) + phase 58's first full run -> 8 gates (queued fixes)
 
 - **takeown fix landed:** `ACL FAIL = 0`, `WARN = 0`, phase 45 down from ~13 min to ~4 min, **phase 55 passed** (`aero.msstyles patched (theme)`), and the **zero-warn acceptance gate passed**.
