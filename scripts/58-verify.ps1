@@ -204,6 +204,30 @@ try {
     }
     Gate-Check 'services disabled (Services-Disable.txt)' ($svcBad.Count -eq 0) (($svcBad -join ', '))
 
+    # ------------------------------------------- 6b) first-logon keepers (black-screen guard)
+    # build-29 regression: AarSvc* payload-deleted + AarSvc disabled -> AppReadiness hangs
+    # at first logon = black screen + blinking cursor forever. These gates block any repeat.
+    $aarBin = @(Get-ChildItem -Path (Join-Path $P.Mount 'Windows\System32') -Filter 'AarSvc*' -File -ErrorAction SilentlyContinue)
+    Gate-Check 'first-logon agent present (AarSvc binary)' ($aarBin.Count -gt 0) 'AarSvc* missing from System32'
+    $firstBad = @()
+    foreach ($fs in @('AppReadiness', 'AarSvc')) {
+        $o = & reg.exe query ('HKLM\PICXY_SYSTEM\ControlSet001\Services\' + $fs) /v Start
+        if ($LASTEXITCODE -ne 0) { $firstBad += ($fs + '=missing'); continue }
+        $v = ((($o | Out-String) -split '\s+') | Where-Object { $_ -match '^0x[0-9a-fA-F]+$' } | Select-Object -Last 1)
+        if ($v -eq '0x4') { $firstBad += ($fs + '=disabled') }
+    }
+    Gate-Check 'AppReadiness/AarSvc enabled (first logon must not hang)' ($firstBad.Count -eq 0) (($firstBad -join ', '))
+    # straight-to-desktop path: AutoLogon + OOBE skip + ADMIN account in the answer file
+    $auRaw = Get-Content -LiteralPath (Join-Path $P.Root 'autounattend.xml') -Raw
+    $deskOk = ($auRaw -match '<AutoLogon>') -and ($auRaw -match '<Enabled>true</Enabled>') -and ($auRaw -match '<SkipUserOOBE>') -and ($auRaw -match '<Name>ADMIN</Name>')
+    Gate-Check 'install lands on desktop (AutoLogon + OOBE skip + ADMIN)' $deskOk 'autounattend desktop path incomplete'
+    # Store keep-rule: hard-keep list has it AND firstrun never kills it per-user
+    $kaList = @(Get-CfgList 'Keep-Appx.txt')
+    $kaStore = @($kaList | Where-Object { $_ -like '*WindowsStore*' }).Count -gt 0
+    $frRepo = Join-Path $P.Root 'tweaks\firstrun.ps1'
+    $frKill = (Test-Path $frRepo) -and ((Get-Content -LiteralPath $frRepo -Raw) -match 'Microsoft\.WindowsStore')
+    Gate-Check 'Store keep-rule (Keep-Appx + firstrun)' ($kaStore -and -not $frKill) (('Keep-Appx=' + $kaStore) + ' firstrunKills=' + $frKill)
+
     # ------------------------------------------------------------------ 7) delivery payloads
     $setupCmd = Join-Path $P.Oem '$OEM$\$$\Setup\Scripts\SetupComplete.cmd'
     Gate-Check 'SetupComplete.cmd in the OEM folder' (Test-Path $setupCmd) $setupCmd

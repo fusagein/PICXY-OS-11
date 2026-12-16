@@ -75,7 +75,8 @@ try {
 } catch { Write-Host ('CompactOS skipped: ' + $_.Exception.Message) }
 
 # --- finish ---
-Remove-Item 'C:\Windows\System32\WindowsPowerShell\v1.0\Modules\*' -Recurse -Force -ErrorAction SilentlyContinue
+# PS modules KEPT - wiping System32\WindowsPowerShell\v1.0\Modules breaks every
+# future PowerShell tool call (Get-AppxPackage etc.) after first logon
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f
 Set-Content -Path 'C:\PICXY\FIRST_RUN_DONE' -Value (Get-Date)
 Stop-Transcript | Out-Null

@@ -4,3 +4,4 @@ Microsoft.ScreenSketch
 Microsoft.SnippingTool
 Microsoft.Windows.Clipboard
 Microsoft.Windows.ShellExperienceHost
+Microsoft.WindowsStore

@@ -8,6 +8,16 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## anti-regression gates: first-logon must reach the desktop (4 new phase-58 gates)
+
+- **User requirement:** new build, guaranteed never to repeat the black-screen hang, and install must land **on the desktop**.
+- **Four new phase-58 gates (build fails on any repeat):**
+  1. `first-logon agent present (AarSvc binary)` - `System32\AarSvc*` must exist in the image.
+  2. `AppReadiness/AarSvc enabled (first logon must not hang)` - both service Start values read from the offline SYSTEM hive must not be `0x4`.
+  3. `install lands on desktop (AutoLogon + OOBE skip + ADMIN)` - answer file must keep `<AutoLogon>` enabled + `SkipUserOOBE` + the ADMIN local account.
+  4. `Store keep-rule (Keep-Appx + firstrun)` - `Microsoft.WindowsStore` in the hard-keep list AND never in firstrun's per-user kill list.
+- **Belt additions:** `Microsoft.WindowsStore` added to `Keep-Appx.txt`; firstrun's `Remove-Item ...\WindowsPowerShell\v1.0\Modules\*` wipe **removed** (it broke every future PowerShell tool call after first logon).
+
 ## first-boot hang fix: keep the App Readiness agent (AarSvc) + Store keep-rule violation
 
 - **User report (VMware, build-29 install):** setup finished, logo showed for seconds, then **black screen with a blinking white cursor forever** (no OOBE, no desktop).
