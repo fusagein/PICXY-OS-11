@@ -76,7 +76,7 @@ try {
             try { $mb = [double](Get-ChildItem -LiteralPath $full -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB } catch { $mb = 0 }
             # hardened removal: locale dirs keep TrustedInstaller ACLs + locked attributes,
             # plain Remove-Item never gets them (build-15 proved it: 0 of 40)
-            try { & attrib.exe -R -H -S $full 2>$null | Out-Null } catch { }
+            $null = Invoke-Cmd ('attrib -R -H -S "' + $full + '"')
             if (Remove-ForceDir -Path $full) { $locN++; $locMb += $mb }
             else { Warn ('locale kept (locked): ' + $c.Name) }
         }

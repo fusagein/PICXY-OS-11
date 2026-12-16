@@ -150,7 +150,7 @@ public static class PicxyScan {
                 try {
                     # WIM mounts keep image ACLs; re-clear on every attempt
                     Clear-Restrictions $msstyle
-                    try { & attrib.exe -R -H -S $msstyle 2>$null | Out-Null } catch { }
+                    $null = Invoke-Cmd ('attrib -R -H -S "' + $msstyle + '"')
                     try { (Get-Item $msstyle).IsReadOnly = $false } catch { }
                     $stage = 'write-tmp'
                     $tmp = $msstyle + '.picxy'

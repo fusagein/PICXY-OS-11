@@ -1,5 +1,12 @@
 # Changelog
 
+## build-19: takeown/icacls never ran -> EAP-safe native execution (queued fix)
+
+- **takeown-first did not help:** stage log + the new ACL verify showed the DACL after the "grant" was still `TrustedInstaller:(F) / Administrators:(RX)` -> **the tools were never actually applying anything** (1194 ACL-verify failures across Cursors/System32/Themes; locale dirs still fine because their image ACLs are already permissive).
+- **ROOT CAUSE: PowerShell 5.1 + `$ErrorActionPreference='Stop'` + `2>$null` on native calls = terminating `NativeCommandError` on any stderr -> the try/catch swallowed the real takeown/icacls errors.** The project already knew this class of bug: `Invoke-RegExe` exists with exactly that comment - `Clear-Restrictions` and the raw `attrib`/`rd` calls never got the same treatment.
+- **Fix:** new `Invoke-Cmd` helper (runs through `cmd.exe /c ... 2>&1` with EAP lowered to Continue, returns `@{Code; Out}`) used by every ACL/attrib/rd call; `Enable-ImagePrivileges` (P/Invoke `AdjustTokenPrivileges`: SeTakeOwnership/SeBackup/SeRestore, compiled once) as the belt for genuine privilege failures; `Clear-Restrictions` now takes ownership first, grants second, and on verify failure logs **the real exit codes + tool messages** (`ACL FAIL ... takeown=... icacls=...`) so the next failure is diagnosable from one line.
+- All `try { ... 2>$null ... } catch {}` sites eliminated from scripts (0 left).
+
 ## build-18: phase 55 root cause = ACL order in Clear-Restrictions (queued fix)
 
 - **build-17 died at phase 10** (`ISO drive letter not found`, 3s sleep flake) -> `Mount-IsoWithLetter` helper: poll 30s via Get-Volume + Get-Partition, assign a letter explicitly if auto-mount lags (fixes phases 10 AND 20). Verified green in build-18.

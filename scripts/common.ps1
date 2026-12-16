@@ -209,33 +209,86 @@ function Save-PhaseImage {
 }
 
 # ---- hardened removal: ACL / attributes / long paths / retries --------------
+function Invoke-Cmd {
+    # run one command line through cmd.exe with EAP lowered: PowerShell 5.1
+    # turns redirected native stderr into terminating NativeCommandErrors under
+    # $ErrorActionPreference='Stop' (same reason Invoke-RegExe exists), which
+    # silently killed takeown/icacls -> the image DACL never changed (build-19:
+    # verify showed TrustedInstaller:(F)/Administrators:(RX) after the "grant").
+    param([string]$CommandLine)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = (cmd.exe /c ($CommandLine + ' 2>&1')) -join ' '
+        return @{ Code = $LASTEXITCODE; Out = (($out -replace '\s+', ' ').Trim()) }
+    } catch {
+        return @{ Code = -1; Out = (('THROW: ' + $_.Exception.Message) -replace '\s+', ' ').Trim() }
+    } finally { $ErrorActionPreference = $prev }
+}
+
+$script:PicxyPrivReady = $false
+function Enable-ImagePrivileges {
+    # SeTakeOwnership/SeBackup/SeRestore let an elevated admin take ownership of
+    # TrustedInstaller-owned files inside the mount; compiled once per process.
+    if ($script:PicxyPrivReady) { return }
+    if (-not ('Picxy.NativePriv' -as [type])) {
+        try {
+            Add-Type -Namespace Picxy -Name NativePriv -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true)]
+public static extern bool OpenProcessToken(System.IntPtr h, uint access, out System.IntPtr token);
+[System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true)]
+public static extern bool LookupPrivilegeValue(string system, string name, out long luid);
+[System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true)]
+public static extern bool AdjustTokenPrivileges(System.IntPtr token, bool disAll, ref TOKEN_PRIVILEGES newState, int len, System.IntPtr prev, System.IntPtr retLen);
+[System.Runtime.InteropServices.DllImport("kernel32.dll")]
+public static extern System.IntPtr GetCurrentProcess();
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+public struct TOKEN_PRIVILEGES { public int Count; public long Luid; public int Attr; }
+public static bool Enable(string name) {
+    System.IntPtr tok;
+    if (!OpenProcessToken(GetCurrentProcess(), 0x28, out tok)) return false;
+    long luid;
+    if (!LookupPrivilegeValue(null, name, out luid)) return false;
+    TOKEN_PRIVILEGES tp;
+    tp.Count = 1;
+    tp.Luid = luid;
+    tp.Attr = 0x2;
+    return AdjustTokenPrivileges(tok, false, ref tp, 0, System.IntPtr.Zero, System.IntPtr.Zero);
+}
+'@ -ErrorAction Stop
+        } catch { Log ('privilege helper unavailable: ' + $_.Exception.Message) }
+    }
+    $script:PicxyPrivReady = $true
+    foreach ($pv in @('SeTakeOwnershipPrivilege', 'SeBackupPrivilege', 'SeRestorePrivilege')) {
+        try { $null = [Picxy.NativePriv]::Enable($pv) } catch { }
+    }
+}
+
 function Clear-Restrictions {
-    # take OWNERSHIP first: icacls /grant needs WRITE_DAC, which only the owner
-    # has - granting before takeown silently fails and files stay undeletable
-    # (build-18: 141 cursor + 114 payload + 9 file deletes all "access denied").
+    # 1) enable takeover privileges, 2) OWNERSHIP first (icacls /grant needs the
+    # owner's WRITE_DAC), 3) every native tool through Invoke-Cmd (EAP-safe),
+    # 4) VERIFY the (F)/(M) ace is really there. Builds 18/19 proved the old
+    # 2>$null calls never changed the DACL: every file delete stayed denied.
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return }
     if (-not (Test-Path -LiteralPath $Path)) { return }
+    Enable-ImagePrivileges
     $isDir = Test-Path -LiteralPath $Path -PathType Container
-    # 1) ownership first
-    if ($isDir) { try { & takeown.exe /F $Path /R /A /D Y 2>$null | Out-Null } catch { } }
-    else { try { & takeown.exe /F $Path /A /D Y 2>$null | Out-Null } catch { } }
-    # 2) then grant Full control to Administrators
-    if ($isDir) { try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /T /C /Q 2>$null | Out-Null } catch { } }
-    else { try { & icacls.exe $Path /grant '*S-1-5-32-544:(F)' /C /Q 2>$null | Out-Null } catch { } }
-    # 3) strip read-only/system/hidden
-    try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
-    if ($isDir) { try { & attrib.exe -R -H -S $Path /S /D 2>$null | Out-Null } catch { } }
-    # 4) verify Administrators actually holds a usable (F)/(M) ACE now
-    $granted = $false
-    try {
-        $ver = (& icacls.exe $Path 2>$null | Out-String)
-        $granted = ($ver -match '(S-1-5-32-544|Administrators):[^\r\n]*\([FM]\)')
-        if (-not $granted) {
-            $one = (($ver -replace '\s+', ' ').Trim())
-            Log ('ACL verify: no F/M ace on ' + $Path + ' :: ' + $one.Substring(0, [Math]::Min(200, $one.Length)))
-        }
-    } catch { }
+    $pq = '"' + $Path + '"'
+    if ($isDir) { $to = Invoke-Cmd ('takeown /F ' + $pq + ' /R /A /D Y') }
+    else { $to = Invoke-Cmd ('takeown /F ' + $pq + ' /A /D Y') }
+    if ($isDir) { $ic = Invoke-Cmd ('icacls ' + $pq + ' /grant *S-1-5-32-544:(F) /T /C /Q') }
+    else { $ic = Invoke-Cmd ('icacls ' + $pq + ' /grant *S-1-5-32-544:(F) /C /Q') }
+    if ($isDir) { $at = Invoke-Cmd ('attrib -R -H -S ' + $pq + ' /S /D') }
+    else { $at = Invoke-Cmd ('attrib -R -H -S ' + $pq) }
+    $ver = Invoke-Cmd ('icacls ' + $pq)
+    $granted = ($ver.Out -match '(S-1-5-32-544|Administrators):[^\r\n]*\([FM]\)')
+    if (-not $granted) {
+        $ev = (('takeown=' + $to.Code + ' [' + $to.Out + '] icacls=' + $ic.Code + ' [' + $ic.Out + '] attr=' + $at.Code) -replace '\s+', ' ').Trim()
+        $acl = [string]$ver.Out
+        if ($acl.Length -gt 200) { $acl = $acl.Substring(0, 200) }
+        Log ('ACL FAIL on ' + $Path + ' :: ' + $ev + ' :: ' + $acl)
+    }
 }
 
 function Remove-ForceDir {
@@ -244,7 +297,7 @@ function Remove-ForceDir {
     if (-not (Test-Path -LiteralPath $Path)) { return $true }
     for ($i = 1; $i -le $Tries; $i++) {
         Clear-Restrictions $Path
-        try { & cmd.exe /c ('rd /s /q "' + $Path + '"') 2>$null | Out-Null } catch { }
+        $null = Invoke-Cmd ('rd /s /q "' + $Path + '"')
         if (-not (Test-Path -LiteralPath $Path)) { return $true }
         try { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue } catch { }
         if (-not (Test-Path -LiteralPath $Path)) { return $true }
@@ -279,7 +332,7 @@ function Remove-FileIfExists {
     if (Test-Path -LiteralPath $Path) {
         foreach ($attempt in 1..3) {
             Clear-Restrictions $Path
-            try { & attrib.exe -R -H -S $Path 2>$null | Out-Null } catch { }
+            $null = Invoke-Cmd ('attrib -R -H -S "' + $Path + '"')
             try { [IO.File]::SetAttributes($Path, [IO.FileAttributes]::Normal) } catch { }
             Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
             if (-not (Test-Path -LiteralPath $Path)) { break }
