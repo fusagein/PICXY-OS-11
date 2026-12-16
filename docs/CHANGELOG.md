@@ -8,6 +8,12 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## install UX: STOP at the disk selection page (user rule) - remove auto-wipe from autounattend
+
+- **User report (VMware):** `Windows cannot be installed to this disk. The selected disk is of the GPT partition style.` twice-rooted: (1) the VM was booting **Legacy BIOS while the disk is GPT** (firmware must be UEFI for GPT - host-side fix, the ISO cannot change it), (2) our `autounattend.xml` carried a `DiskConfiguration` block (`WillWipeDisk=true` + EFI/MSR layout + `InstallTo`) which **auto-skips the disk selection page** whenever it succeeds.
+- **Change:** removed `DiskConfiguration` and `InstallTo` entirely and set `OSImage/WillShowUI=Always` - Setup now **must stop at the disk selection page** and the user picks the target (edition still pinned to Windows 11 Pro via `InstallFrom`; EULA/key/OOBE/admin/LabConfig bypasses untouched).
+- On UEFI machines the user just selects the unallocated drive and Next (Setup builds GPT+EFI itself); on Legacy BIOS the disk must be MBR (diskpart clean + convert mbr) - documented to the user.
+
 ## build-27: phase 45 GREEN end-to-end (unmount fixed!) - hunt parse bug left the store intact (queued fix)
 
 - **The EAP fix worked:** `hives unloaded: True`, full flow completed, **phase 45 passed for the first time since b24** (phases 10-55 all green, WARN=0), and the WIM unmount no longer fails.
