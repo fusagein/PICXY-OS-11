@@ -8,6 +8,13 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## build-26: reg.exe writes landed, but native stderr threw under EAP=Stop mid-hunt (queued fix)
+
+- **Both AppxAllUserStore keys deleted again** (this time via `reg.exe`), hives loaded cleanly.
+- **The phase died 53 ms after the second delete** - the third hunt line (the Staged CHILD key whose parent was already gone) made `reg.exe` print to **stderr**, and `2>&1` under the global `$ErrorActionPreference='Stop'` (common.ps1:2) turned that into a **terminating error**, skipping: the hunt summary, the hive unload, the re-query, and everything after - so the WIM dismount again found loaded hives.
+- **XML strip still `zero-match` x6:** entries are bare `<PackageFamilyName>` leaves under `<EndOfLife>` (container matcher looked only at `*Package*` containers; `EndOfLife` is not one), and `hasSecHealth` was true for all six files including component-store copies.
+- **build-27 fix:** all native `reg.exe` calls in belt 3 now go through the existing EAP-safe helpers (`Invoke-Cmd` for query output, `Invoke-RegExe` for deletes); belt 2 additionally strips **leaf `PackageName`/`PackageFamilyName` nodes** whose text matches, and **skips writes to WinSxS copies** (component-store integrity) while still inventorying them.
+
 ## build-25: THE store found and deleted (AppxAllUserStore keys) - but hive handles killed the unmount (queued fix)
 
 - **cmdlet with full name:** `Removal failed. Please contact your software vendor.` (offline removal blocked by design) - DISM stays demoted to diagnostic (`Error 87` on the host's 26100 DISM).

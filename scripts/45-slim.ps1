@@ -201,10 +201,9 @@ try {
                             foreach ($n in @($doc.SelectNodes("//*[local-name()='Package']/@FamilyName"))) { if ($n.Value) { $names += $n.Value } }
                             Log ('apx inventory: ' + $rel + ' :: entries=' + $names.Count + ' :: hasSecHealth=' + $has)
                             if ($names.Count -gt 0) { Log ('apx sample: ' + (($names | Select-Object -First 4) -join ' | ')) }
-                            if ($has) {
+                            if ($has -and $f.FullName -notmatch '\\WinSxS\\') {
                                 $stripped = 0
-                                # structure-agnostic: any *Package* CONTAINER (Package/AppxPackage/...)
-                                # whose text or attribute values reference the target gets removed
+                                # 1) containers: any *Package* element whose text/attrs reference the target
                                 foreach ($pkg in @($doc.SelectNodes('//*'))) {
                                     if ($pkg.LocalName -notmatch 'Package$') { continue }
                                     $ref = [string]$pkg.InnerText
@@ -213,9 +212,13 @@ try {
                                         [void]$pkg.ParentNode.RemoveChild($pkg); $stripped++
                                     }
                                 }
+                                # 2) bare leaf entries: <PackageName>/<PackageFamilyName> text match -> drop the leaf
+                                foreach ($n in @($doc.SelectNodes("//*[local-name()='PackageName' or local-name()='PackageFamilyName']"))) {
+                                    if ($n.ParentNode -and $n.InnerText -like ('*' + $short + '*')) { [void]$n.ParentNode.RemoveChild($n); $stripped++ }
+                                }
                                 if ($stripped -gt 0) { $doc.Save($f.FullName); Log ('apx entries stripped: ' + $stripped + ' @ ' + $rel) }
                                 else { Log ('apx zero-match: ' + $rel) }
-                            }
+                            } elseif ($has) { Log ('apx strip skipped (component store copy): ' + $rel) }
                         } catch { Log ('apx inventory failed @ ' + $rel + ': ' + $_.Exception.Message) }
                     }
                     if (& $q) { Log ('provisioned removed (xml): ' + $short) }
@@ -225,14 +228,15 @@ try {
                         # hive file and that blocks the WIM dismount at phase end.
                         $mountedHere = $false
                         if (-not (Test-Path 'HKLM:\PICXY_SOFTWARE')) { Mount-OfflineHives; $mountedHere = $true }
-                        $rq = (& reg.exe query 'HKLM\PICXY_SOFTWARE' /f $short /k /s 2>&1 | Out-String)
+                        $rqC = Invoke-Cmd ('reg.exe query HKLM\PICXY_SOFTWARE /f ' + $short + ' /k /s')
+                        $rq = [string]$rqC.Out
                         $deleted = 0
                         foreach ($l in @($rq -split "`r?`n")) {
                             if ($l -match 'HKEY_LOCAL_MACHINE' -and $l -match 'SecHealthUI') {
                                 $kr = ($l.Trim() -replace '^HKEY_LOCAL_MACHINE', 'HKLM')
-                                $outD = (& reg.exe delete $kr /f 2>&1 | Out-String)
-                                if ($LASTEXITCODE -eq 0) { $deleted++; Log ('appx reg key deleted: ' + $kr) }
-                                else { Log ('appx reg delete rc=' + $LASTEXITCODE + ' (parent likely gone): ' + $kr) }
+                                $rc = Invoke-RegExe @('delete', $kr, '/f')
+                                if ($rc -eq 0) { $deleted++; Log ('appx reg key deleted: ' + $kr) }
+                                else { Log ('appx reg delete rc=' + $rc + ' (parent likely gone): ' + $kr) }
                             }
                         }
                         Log ('appx reg hunt deleted=' + $deleted)
