@@ -276,7 +276,7 @@ function Clear-Restrictions {
     $isDir = Test-Path -LiteralPath $Path -PathType Container
     $pq = '"' + $Path + '"'
     if ($isDir) { $to = Invoke-Cmd ('takeown /F ' + $pq + ' /R /A /D Y') }
-    else { $to = Invoke-Cmd ('takeown /F ' + $pq + ' /A /D Y') }
+    else { $to = Invoke-Cmd ('takeown /F ' + $pq + ' /A') }
     if ($isDir) { $ic = Invoke-Cmd ('icacls ' + $pq + ' /grant *S-1-5-32-544:(F) /T /C /Q') }
     else { $ic = Invoke-Cmd ('icacls ' + $pq + ' /grant *S-1-5-32-544:(F) /C /Q') }
     if ($isDir) { $at = Invoke-Cmd ('attrib -R -H -S ' + $pq + ' /S /D') }

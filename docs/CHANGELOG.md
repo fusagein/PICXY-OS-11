@@ -1,5 +1,13 @@
 # Changelog
 
+## build-20: THE one-line root cause - takeown /D without /R (queued fix)
+
+- The new `ACL FAIL` evidence line paid off immediately:
+  `takeown=1 [ERROR: /D should be specified only with /R.] icacls=0 [Access is denied ... Failed processing 1 files]`
+- **Root cause of every file-delete failure since day one:** the file branch ran `takeown /F <file> /A /D Y` - takeown rejects `/D` unless `/R` is present, so it exited 1 EVERY TIME, ownership was never taken, `icacls /grant` then hit "Access is denied" (no WRITE_DAC), the DACL stayed `TrustedInstaller:(F)/Administrators:(RX)`, and all file deletes died. The directory branch has `/R` (valid with `/D`) - which is exactly why locale dirs (80/80) and payload dirs always worked while 141 cursors + 114 payload files + 9 files never did.
+- **Fix:** drop `/D Y` from the single-file takeown (no confirmation prompt occurs without `/R`); dir branch unchanged.
+- Also in build-20: `Enable-ImagePrivileges` compiled clean (no `privilege helper unavailable` in the log) and `Invoke-Cmd` delivered exact codes+messages as designed.
+
 ## build-19: takeown/icacls never ran -> EAP-safe native execution (queued fix)
 
 - **takeown-first did not help:** stage log + the new ACL verify showed the DACL after the "grant" was still `TrustedInstaller:(F) / Administrators:(RX)` -> **the tools were never actually applying anything** (1194 ACL-verify failures across Cursors/System32/Themes; locale dirs still fine because their image ACLs are already permissive).
