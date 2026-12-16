@@ -8,6 +8,13 @@
 - **belt 3 was vacuous:** hives are not loaded in phase 45, so "key absent" proved nothing. Now: guarded `Mount-OfflineHives` -> probe both hives' `CurrentVersion\Appx` -> bounded full-name hunt in the SOFTWARE hive only (COMPONENTS walk would be minutes) -> **`Dismount-OfflineHives`** so phase 50's own mount stays clean.
 - **Primary bet for build-25:** belt 0 with the FULL name - the same cmdlet the gate uses for reading, so a successful remove is guaranteed to satisfy the gate. Phases 60/70 statically reviewed for their first-ever run (all `$P` paths, tweaks/oem/autounattend payloads, targetBytes, wimlib step, oscdimg, release split steps present).
 
+## build-27: phase 45 GREEN end-to-end (unmount fixed!) - hunt parse bug left the store intact (queued fix)
+
+- **The EAP fix worked:** `hives unloaded: True`, full flow completed, **phase 45 passed for the first time since b24** (phases 10-55 all green, WARN=0), and the WIM unmount no longer fails.
+- **Hunt `deleted=0`:** `Invoke-Cmd` **flattens newlines (joins with spaces)**, so line-splitting produced ONE giant line, one concatenated key path, and a single `rc=1` delete - the AppxAllUserStore keys stayed.
+- **XML still `zero-match` on the live files** (WinSxS copies now correctly skipped): `hasSecHealth` is true in the raw text but not inside any `PackageName`/`PackageFamilyName` leaf or `*Package*` container that the strip logic sees - need the exact context.
+- **build-28 fix:** key hunt calls `reg.exe` directly with EAP lowered (multiline preserved), plus a **data hunt** (`/f <target> /d /s`) that deletes VALUES whose data contains the target, and a 340-char **context dump around `SecHealth`** on zero-match for ground truth.
+
 ## build-26: reg.exe writes landed, but native stderr threw under EAP=Stop mid-hunt (queued fix)
 
 - **Both AppxAllUserStore keys deleted again** (this time via `reg.exe`), hives loaded cleanly.

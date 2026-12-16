@@ -217,7 +217,14 @@ try {
                                     if ($n.ParentNode -and $n.InnerText -like ('*' + $short + '*')) { [void]$n.ParentNode.RemoveChild($n); $stripped++ }
                                 }
                                 if ($stripped -gt 0) { $doc.Save($f.FullName); Log ('apx entries stripped: ' + $stripped + ' @ ' + $rel) }
-                                else { Log ('apx zero-match: ' + $rel) }
+                                else {
+                                    $idx = $raw.IndexOf('SecHealth', [System.StringComparison]::OrdinalIgnoreCase)
+                                    if ($idx -ge 0) {
+                                        $s0 = [Math]::Max(0, $idx - 150)
+                                        Log ('apx ctx: ' + $rel + ' :: ' + (($raw.Substring($s0, [Math]::Min(340, $raw.Length - $s0))) -replace '\s+', ' '))
+                                    }
+                                    Log ('apx zero-match: ' + $rel)
+                                }
                             } elseif ($has) { Log ('apx strip skipped (component store copy): ' + $rel) }
                         } catch { Log ('apx inventory failed @ ' + $rel + ': ' + $_.Exception.Message) }
                     }
@@ -228,8 +235,12 @@ try {
                         # hive file and that blocks the WIM dismount at phase end.
                         $mountedHere = $false
                         if (-not (Test-Path 'HKLM:\PICXY_SOFTWARE')) { Mount-OfflineHives; $mountedHere = $true }
-                        $rqC = Invoke-Cmd ('reg.exe query HKLM\PICXY_SOFTWARE /f ' + $short + ' /k /s')
-                        $rq = [string]$rqC.Out
+                        # NOTE: Invoke-Cmd flattens newlines (joins with spaces), which broke
+                        # line parsing in build-27 -> call reg.exe directly with EAP lowered
+                        $prevE = $ErrorActionPreference
+                        $ErrorActionPreference = 'Continue'
+                        try { $rq = (& reg.exe query 'HKLM\PICXY_SOFTWARE' /f $short /k /s 2>&1 | Out-String) } catch { $rq = '' }
+                        finally { $ErrorActionPreference = $prevE }
                         $deleted = 0
                         foreach ($l in @($rq -split "`r?`n")) {
                             if ($l -match 'HKEY_LOCAL_MACHINE' -and $l -match 'SecHealthUI') {
@@ -237,6 +248,21 @@ try {
                                 $rc = Invoke-RegExe @('delete', $kr, '/f')
                                 if ($rc -eq 0) { $deleted++; Log ('appx reg key deleted: ' + $kr) }
                                 else { Log ('appx reg delete rc=' + $rc + ' (parent likely gone): ' + $kr) }
+                            }
+                        }
+                        # data hunt: values whose DATA contains the target (keys may hold it as value data)
+                        try { $rd = (& reg.exe query 'HKLM\PICXY_SOFTWARE' /f $short /d /s 2>&1 | Out-String) } catch { $rd = '' }
+                        finally { $ErrorActionPreference = $prevE }
+                        $curKey = ''
+                        foreach ($l in @($rd -split "`r?`n")) {
+                            if ($l -match '^HKEY_LOCAL_MACHINE') { $curKey = ($l.Trim() -replace '^HKEY_LOCAL_MACHINE', 'HKLM') }
+                            elseif ($curKey -and $l -match 'SecHealthUI' -and $l -notmatch 'End of search') {
+                                $toks = @($l.Trim() -split '\s{2,}')
+                                if ($toks.Count -ge 1 -and $toks[0]) {
+                                    $rcv = Invoke-RegExe @('delete', $curKey, '/v', $toks[0], '/f')
+                                    if ($rcv -eq 0) { $deleted++; Log ('appx reg value deleted: ' + $curKey + ' :: ' + $toks[0]) }
+                                    else { Log ('appx reg value delete rc=' + $rcv + ': ' + $toks[0]) }
+                                }
                             }
                         }
                         Log ('appx reg hunt deleted=' + $deleted)
